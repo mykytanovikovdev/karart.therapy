@@ -1,5 +1,6 @@
-# Local working docs (not part of the repo)
-CLAUDE.md
-PLAN.md
-handoff.md
-DESIGN.md
+# Markdown is local by default: working docs never reach the public repo.
+# Public docs are README files and files under any docs/ folder.
+*.md
+!README.md
+!**/README.md
+!**/docs/*.md
