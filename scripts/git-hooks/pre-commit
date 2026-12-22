@@ -1,0 +1,11 @@
+#!/bin/sh
+# Installed by scripts/install-git-hooks.mjs. Stops a commit that contains a secret.
+# GitHub Desktop starts hooks with a short PATH, so Homebrew is added here.
+PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "gitleaks is not installed: brew install gitleaks" >&2
+  exit 1
+fi
+
+exec gitleaks git --pre-commit --staged --redact --no-banner

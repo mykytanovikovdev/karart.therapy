@@ -1,0 +1,49 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "karart-therapy",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-15",
+  // nodejs_compat: Payload and Next.js use Node.js APIs.
+  // global_fetch_strictly_public: fetch() goes through the public internet, never straight
+  // to an origin server of the same zone.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true },
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 },
+  },
+  "d1_databases": [
+    {
+      // Site content and accounts
+      "binding": "D1",
+      "database_name": "karart-therapy",
+    },
+    {
+      // OpenNext revalidation tags, kept apart from the content
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "karart-therapy-tags",
+    },
+  ],
+  "r2_buckets": [
+    {
+      // Uploaded files
+      "binding": "R2",
+      "bucket_name": "karart-therapy",
+    },
+    {
+      // Rendered pages
+      "binding": "NEXT_INC_CACHE_R2_BUCKET",
+      "bucket_name": "karart-therapy-cache",
+    },
+  ],
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "karart-therapy",
+    },
+  ],
+}

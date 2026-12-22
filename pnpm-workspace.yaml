@@ -1,0 +1,11 @@
+# Exact versions only: Payload, Next.js, OpenNext and wrangler have to move together.
+savePrefix: ''
+
+# Install scripts run only for packages listed as true (native binaries).
+allowBuilds:
+  # Ships prebuilt binaries, its script only compiles from source when there is none.
+  '@parcel/watcher': false
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  workerd: true
