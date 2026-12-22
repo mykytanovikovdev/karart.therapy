@@ -26,7 +26,7 @@ export const Users: CollectionConfig = {
     removeTokenFromResponses: true,
     cookies: {
       sameSite: 'Strict',
-      secure: process.env.SERVER_URL?.startsWith('https://') ?? true,
+      secure: process.env.SERVER_URL.startsWith('https:'),
     },
     // Against guessing from many addresses; one address is stopped earlier, by the guard.
     maxLoginAttempts: 10,

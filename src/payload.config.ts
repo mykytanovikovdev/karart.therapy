@@ -41,9 +41,9 @@ export default buildConfig({
       ? (workersLogger as unknown as Config['logger'])
       : undefined,
   plugins: [r2Storage({ bucket: env.R2, collections: { media: true } })],
-  secret: process.env.PAYLOAD_SECRET ?? '',
+  secret: process.env.PAYLOAD_SECRET,
   // Inside a Worker the request URL is plain http, so the origin cannot be taken from it.
-  serverURL: process.env.SERVER_URL ?? '',
+  serverURL: process.env.SERVER_URL,
   telemetry: false,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   upload: { abortOnLimit: true, limits: { fileSize: MAX_FILE_SIZE, files: 1 } },

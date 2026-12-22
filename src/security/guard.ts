@@ -28,7 +28,7 @@ const ANONYMOUS_API = new Set([
 const TECHNICAL_HOST = /\.workers\.dev\.?$/
 const PUBLIC_FILE = /^\/api\/media\/file\/[^/]+$/
 
-function reject(status: number, message: string, headers: HeadersInit = {}): Response {
+function reject(status: number, message: string, headers: Record<string, string> = {}): Response {
   // The same shape as Payload's own errors, so the admin panel shows them properly.
   return Response.json(
     { errors: [{ message }] },
