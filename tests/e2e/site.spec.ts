@@ -2,8 +2,8 @@ import { createServer, request as httpRequest, type IncomingMessage } from 'node
 
 import { expect, test } from '@playwright/test'
 
-import { createIssuer } from '../access-tokens'
-import { access } from './access'
+import { createIssuer } from '../access-token'
+import { access } from './cloudflare-access'
 
 /** Playwright cannot override the Host header, so this goes through node:http. */
 function open(

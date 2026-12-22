@@ -4,7 +4,6 @@ import { hasSession } from './session'
 
 export interface GuardContext {
   payloadSecret: string
-  /** Whether Cloudflare Access let the visitor in, see access.ts. */
   passedAccess: () => Promise<boolean>
   /** Sign-in and password reset attempts. Resolves to false when the limit is reached. */
   allowAuthAttempt: (key: string) => Promise<boolean>
@@ -14,7 +13,6 @@ export interface GuardContext {
 
 const METHODS = new Set(['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'])
 
-/** Sign-in endpoints: the only API calls that make sense without a session. */
 const AUTH_ATTEMPTS = new Set([
   'POST /api/users/login',
   'POST /api/users/forgot-password',
@@ -50,10 +48,8 @@ function normalizePath(pathname: string): string | undefined {
 const isInside = (path: string, root: string) => path === root || path.startsWith(`${root}/`)
 
 /**
- * Turns away requests that must not reach the application. Returns nothing when a request is fine.
- *
- * Payload checks access after it has read the whole request body into memory, and a Worker has
- * 128 MB. So size, session and frequency are checked here, before any of the body is read.
+ * Returns a rejection, or nothing when the request may go on. Must not read the body: that is the
+ * point of the guard, see docs/security.md.
  */
 export async function guard(
   request: Request,
@@ -70,6 +66,10 @@ export async function guard(
 
   const path = normalizePath(url.pathname)
   if (path === undefined) return reject(400, 'Bad request.')
+
+  // Static files never get here. The rest of /_next is rewritten by OpenNext after the guard:
+  // /_next/data/<build>/api/users.json becomes /api/users.
+  if (isInside(path, '/_next')) return reject(404, 'Not found.')
 
   // Payload lets anyone create the first account while there are none. Accounts are created with
   // `pnpm user:create` instead.

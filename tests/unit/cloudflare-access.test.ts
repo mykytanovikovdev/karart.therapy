@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { passedAccess } from '@/security/access'
+import { passedAccess } from '@/security/cloudflare-access'
 
-import { createIssuer, type TokenOptions } from '../access-tokens'
+import { createIssuer, type TokenOptions } from '../access-token'
 
 const issuer = await createIssuer()
 const stranger = await createIssuer()
 const audience = 'our-application'
-const fetchKeys = vi.fn<(url: string) => Promise<Response>>()
+const fetchKeys = vi.fn<(url: string, init: RequestInit) => Promise<Response>>()
 
 // Keys are cached per team, so every test gets a team of its own.
 let team = 0
@@ -33,7 +33,9 @@ const check = (token?: string, settings = { teamDomain, audience }) =>
 describe('passedAccess', () => {
   it('accepts a token that Access signed for this application', async () => {
     expect(await check(await sign())).toBe(true)
-    expect(fetchKeys).toHaveBeenCalledWith(`${teamDomain}/cdn-cgi/access/certs`)
+    expect(fetchKeys).toHaveBeenCalledWith(`${teamDomain}/cdn-cgi/access/certs`, {
+      signal: expect.any(AbortSignal) as AbortSignal,
+    })
   })
 
   it('rejects a missing or malformed token without asking for keys', async () => {
@@ -81,7 +83,6 @@ describe('passedAccess', () => {
     await check(await sign())
     expect(fetchKeys).toHaveBeenCalledTimes(1)
 
-    // Invented key names must not turn into a flood of requests to Cloudflare.
     fetchKeys.mockImplementation(() => Promise.resolve(Response.json(next.certs)))
     expect(await check(await sign({}, next))).toBe(false)
     expect(fetchKeys).toHaveBeenCalledTimes(1)
@@ -93,5 +94,15 @@ describe('passedAccess', () => {
     vi.setSystemTime(Date.now() + 3_601_000)
     await check(await sign({}, next))
     expect(fetchKeys).toHaveBeenCalledTimes(3)
+  })
+
+  it('keeps known keys while Cloudflare cannot return new ones', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    await check(await sign())
+
+    vi.setSystemTime(Date.now() + 3_601_000)
+    fetchKeys.mockRejectedValue(new DOMException('The operation timed out', 'TimeoutError'))
+    expect(await check(await sign())).toBe(true)
   })
 })

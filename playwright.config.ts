@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { access } from './tests/e2e/access'
-import { editor } from './tests/e2e/editor'
+import { access } from './tests/e2e/cloudflare-access'
+import { editor } from './tests/fixtures'
 
 const port = 3100
 const url = `http://localhost:${port}`

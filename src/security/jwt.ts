@@ -16,7 +16,7 @@ function decode(part: string): Uint8Array<ArrayBuffer> {
 const parse = (part: string) =>
   Object(JSON.parse(new TextDecoder().decode(decode(part)))) as Record<string, unknown>
 
-/** Splits a token into its parts. It checks nothing: the caller verifies the signature. */
+/** Checks nothing: the caller verifies the signature. */
 export function parseJwt(token: string | null | undefined): Jwt | undefined {
   const [header, claims, signature, ...rest] = token?.split('.') ?? []
   if (!header || !claims || !signature || rest.length > 0) return undefined

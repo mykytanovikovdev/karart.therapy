@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { editor } from './editor'
+import { editor } from '../fixtures'
 
 const login = '/api/users/login'
 
@@ -12,6 +12,15 @@ test('visitors cannot read accounts or list files', async ({ request }) => {
 test('nobody can register the first account from outside', async ({ request }) => {
   const response = await request.post('/api/users/first-register', { data: editor })
   expect(response.status()).toBe(404)
+})
+
+test('the data addresses of Next.js are not a way around the guard', async ({ request }) => {
+  const buildId = (await (await request.get('/BUILD_ID')).text()).trim()
+  const data = `/_next/data/${buildId}/api`
+
+  expect((await request.get(`${data}/media.json`)).status()).toBe(404)
+  expect((await request.get(`${data}/users/me.json`)).status()).toBe(404)
+  expect((await request.post(`${data}/users/login.json`, { data: editor })).status()).toBe(404)
 })
 
 test('large requests from visitors are turned away', async ({ request }) => {
@@ -41,7 +50,7 @@ test('pages carry security headers', async ({ request }) => {
     const headers = (await request.get(path)).headers()
 
     expect(headers['content-security-policy']).toContain("default-src 'self'")
-    expect(headers['content-security-policy']).toContain("frame-ancestors 'self'")
+    expect(headers['content-security-policy']).toContain("frame-ancestors 'none'")
     expect(headers['content-security-policy']).not.toContain('unsafe-eval')
     expect(headers['strict-transport-security']).toBeDefined()
     expect(headers['x-content-type-options']).toBe('nosniff')
