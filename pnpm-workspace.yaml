@@ -1,0 +1,9 @@
+# Exact versions only: Payload, Next.js, OpenNext and wrangler have to move together.
+savePrefix: ''
+
+# Packages allowed to run install scripts (native binaries).
+allowBuilds:
+  esbuild: true
+  sharp: true
+  unrs-resolver: true
+  workerd: true

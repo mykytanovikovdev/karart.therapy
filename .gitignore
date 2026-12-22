@@ -4,3 +4,27 @@
 !README.md
 !**/README.md
 !**/docs/*.md
+
+# Dependencies
+node_modules/
+
+# Build output
+.next/
+.open-next/
+.wrangler/
+next-env.d.ts
+cloudflare-env.d.ts
+*.tsbuildinfo
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+.dev.vars*
+
+# Test output
+test-results/
+playwright-report/
+
+# System
+.DS_Store
