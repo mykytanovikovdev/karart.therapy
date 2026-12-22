@@ -18,6 +18,7 @@
     "payload": "NODE_OPTIONS=--no-deprecation payload",
     "migrate": "pnpm payload migrate",
     "migrate:create": "pnpm payload migrate:create",
+    "user:create": "pnpm payload run scripts/create-user.ts",
     "generate": "pnpm generate:env && pnpm payload generate:types && pnpm payload generate:importmap",
     "generate:env": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts",
     "format": "prettier --write .",
@@ -26,9 +27,11 @@
     "lint:styles": "stylelint 'src/**/*.scss'",
     "typecheck": "pnpm generate:env && next typegen && tsc --noEmit",
     "check:licenses": "node scripts/check-licenses.mjs",
-    "test:int": "vitest run",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:int": "vitest run --project int",
     "test:e2e": "playwright test",
-    "check": "pnpm format:check && pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm check:licenses && pnpm test:int && pnpm build:worker",
+    "check": "pnpm format:check && pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm check:licenses && pnpm test && pnpm build:worker",
     "prepare": "node scripts/install-git-hooks.mjs"
   },
   "dependencies": {
