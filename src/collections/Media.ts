@@ -1,21 +1,52 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionBeforeOperationHook, type CollectionConfig } from 'payload'
+
+import { stripMetadata } from '@/lib/strip-metadata'
 
 import { anyone, signedIn } from './access'
 
+/** The original file is public, and phones write the place of shooting into it. */
+const removeMetadata: CollectionBeforeOperationHook = ({ req }) => {
+  if (!req.file) return
+
+  try {
+    req.file.data = stripMetadata(req.file.data)
+    req.file.size = req.file.data.length
+  } catch {
+    throw new APIError(
+      'Файл повреждён. Сохраните фото заново и загрузите ещё раз.',
+      400,
+      null,
+      true,
+    )
+  }
+}
+
 export const Media: CollectionConfig = {
   slug: 'media',
+  labels: { singular: 'Фото', plural: 'Фото' },
+  admin: { defaultColumns: ['filename', 'alt', 'updatedAt'], hideAPIURL: true },
   access: {
     create: signedIn,
     read: anyone,
     update: signedIn,
     delete: signedIn,
   },
-  fields: [{ name: 'alt', type: 'text', required: true }],
+  hooks: { beforeOperation: [removeMetadata] },
+  fields: [
+    {
+      name: 'alt',
+      type: 'text',
+      label: 'Что на фото',
+      required: true,
+      admin: { description: 'Одна короткая фраза: для поиска и для тех, кто не видит картинку.' },
+    },
+  ],
   upload: {
     // Cropping needs sharp, which does not run on Workers.
     crop: false,
     focalPoint: true,
-    // Formats that Cloudflare Images can transform, so no HEIC.
-    mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
+    // removeMetadata has to know every format in this list.
+    mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+    pasteURL: false,
   },
 }
