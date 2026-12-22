@@ -5,6 +5,7 @@ import { MAX_ANONYMOUS_BODY, MAX_EDITOR_BODY } from '@/security/limits'
 
 import { makeToken, payloadSecret } from './helpers'
 
+const passedAccess = vi.fn<GuardContext['passedAccess']>()
 const allowAuthAttempt = vi.fn<GuardContext['allowAuthAttempt']>()
 const allowAdminRequest = vi.fn<GuardContext['allowAdminRequest']>()
 
@@ -13,26 +14,33 @@ interface Options {
   bodySize?: number | 'unknown'
   signedIn?: boolean
   ip?: string
+  host?: string
 }
 
 /** Status of the rejection, or 'passed'. */
-async function send(path: string, { method, bodySize, signedIn, ip }: Options = {}) {
+async function send(path: string, { method, bodySize, signedIn, ip, host }: Options = {}) {
   const headers = new Headers({ 'cf-connecting-ip': ip ?? '203.0.113.7' })
   if (signedIn) headers.set('cookie', `payload-token=${makeToken()}`)
   if (typeof bodySize === 'number') headers.set('content-length', String(bodySize))
 
-  const request = new Request(`https://example.com${path}`, {
+  const request = new Request(`https://${host ?? 'example.com'}${path}`, {
     method: method ?? (bodySize === undefined ? 'GET' : 'POST'),
     headers,
     body: bodySize === undefined ? undefined : 'x',
   })
-  const rejection = await guard(request, { payloadSecret, allowAuthAttempt, allowAdminRequest })
+  const rejection = await guard(request, {
+    payloadSecret,
+    passedAccess,
+    allowAuthAttempt,
+    allowAdminRequest,
+  })
   // The point of the guard: nothing is read from the request before the decision.
   expect(request.bodyUsed).toBe(false)
   return rejection?.status ?? 'passed'
 }
 
 beforeEach(() => {
+  passedAccess.mockReset().mockResolvedValue(false)
   allowAuthAttempt.mockReset().mockResolvedValue(true)
   allowAdminRequest.mockReset().mockResolvedValue(true)
 })
@@ -75,6 +83,25 @@ describe('visitors', () => {
   it('cannot use unusual methods or broken addresses', async () => {
     expect(await send('/', { method: 'PROPFIND' })).toBe(405)
     expect(await send('/%E0%A4%A')).toBe(400)
+  })
+})
+
+describe('the technical address', () => {
+  it.each(['site.account.workers.dev', 'SITE.ACCOUNT.WORKERS.DEV', 'site.account.workers.dev.'])(
+    'opens only through Cloudflare Access: %s',
+    async (host) => {
+      for (const path of ['/', '/admin/login', '/api/media/file/photo.jpg']) {
+        expect(await send(path, { host, signedIn: true })).toBe(403)
+      }
+      passedAccess.mockResolvedValue(true)
+      expect(await send('/admin/login', { host })).toBe('passed')
+      // Access opens the door, the other rules still apply.
+      expect(await send('/api/users', { host })).toBe(403)
+    },
+  )
+
+  it('is not confused with a similar domain', async () => {
+    expect(await send('/', { host: 'site.workers.dev.example.com' })).toBe('passed')
   })
 })
 

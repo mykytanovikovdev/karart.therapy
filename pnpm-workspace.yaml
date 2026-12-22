@@ -9,3 +9,14 @@ allowBuilds:
   sharp: true
   unrs-resolver: true
   workerd: true
+
+overrides:
+  # The code editor field of the admin panel pins a version with known bypasses.
+  monaco-editor>dompurify: 3.5.0
+
+auditConfig:
+  # happy-dom comes with @lexical/headless, which needs it only to parse HTML on the server. The
+  # site does not do that. Review when Payload updates Lexical.
+  ignoreGhsas:
+    - GHSA-834v-8h66-3h79
+    - GHSA-c8p4-j97h-3vg8

@@ -8,6 +8,18 @@
   // global_fetch_strictly_public: fetch() goes through the public internet, never straight
   // to an origin server of the same zone.
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // The technical address stays behind Cloudflare Access, see docs/deployment.md
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": {
+    // Public origin of the site, no trailing slash. A local .env overrides it.
+    "SERVER_URL": "https://karart-therapy.mykyta-novikov-dev.workers.dev",
+    "ZERO_TRUST_TEAM_DOMAIN": "https://plain-frog-8671.cloudflareaccess.com",
+    // Audience tag of the Access application. While it is empty, *.workers.dev is closed to all.
+    "ZERO_TRUST_AUD": "4062c48f6f14e3c50e6bd10f99f80314b85514d6e8f09672a5ba3cf7a435eb31",
+  },
+  // A deploy fails while one of these is not set in Cloudflare
+  "secrets": { "required": ["PAYLOAD_SECRET"] },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
@@ -40,11 +52,13 @@
       // Site content and accounts
       "binding": "D1",
       "database_name": "karart-therapy",
+      "database_id": "06414465-b9ed-41e3-ac87-c46efb631a83",
     },
     {
       // OpenNext revalidation tags, kept apart from the content
       "binding": "NEXT_TAG_CACHE_D1",
       "database_name": "karart-therapy-tags",
+      "database_id": "86ac3e37-d1a9-4e99-a3d4-e0e352f73e81",
     },
   ],
   "r2_buckets": [
