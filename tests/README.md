@@ -9,7 +9,7 @@ Prove that private data stays private and that the application starts and works 
 | Suite   | Covers                                                                                  |
 | ------- | --------------------------------------------------------------------------------------- |
 | `unit/` | Every rule of the request guard, session and Access tokens, address grouping            |
-| `int/`  | Access rules of every collection for visitors and editors, password policy              |
+| `int/`  | What visitors and editors may do with each collection, password policy, file types      |
 | `e2e/`  | The built Worker in the Cloudflare runtime: sign-in, uploading a photo, attacks, Access |
 
 Not covered yet: page revalidation, the contact form and visual appearance. They arrive together
@@ -22,7 +22,7 @@ pnpm test
 pnpm build:worker && pnpm test:e2e
 ```
 
-On GitHub both run for every pull request, see `.github/workflows/ci.yml`. When a browser test fails
+On GitHub both run for every pull request, see [ci.yml](../.github/workflows/ci.yml). When a browser test fails
 there, its trace is attached to the run as `test-results`.
 
 Each suite creates its own empty database (`.wrangler/state-int`, `.wrangler/state-e2e`) and applies
