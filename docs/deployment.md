@@ -75,6 +75,10 @@ out one deploy later than the code that stopped using it.
 
 ## Failure modes
 
+- **No build starts after a merge:** the Cloudflare app on GitHub has no access to the repository, and
+  Worker → Settings → Builds says that the project is disconnected. Add the repository in GitHub →
+  Settings → Applications → Cloudflare Workers and Pages. Merges made before that are not picked up:
+  the next one deploys everything.
 - **A migration fails:** the deploy stops, the old version keeps running. D1 migrations are not
   atomic, so the database may be half changed: restore the bookmark, then fix the migration.
 - **The build fails after a migration:** the old version runs on the new schema until the next deploy.
