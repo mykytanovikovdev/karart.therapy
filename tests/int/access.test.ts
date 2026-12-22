@@ -4,11 +4,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { User } from '@/payload-types'
 
-// A 1x1 transparent PNG
-const png = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-  'base64',
-)
+import { editor, png } from '../fixtures'
+
 const file = { data: png, mimetype: 'image/png', name: 'pixel.png', size: png.length }
 
 let payload: Payload
@@ -16,10 +13,7 @@ let user: User
 
 beforeAll(async () => {
   payload = await getPayload({ config })
-  user = await payload.create({
-    collection: 'users',
-    data: { email: 'editor@example.com', password: 'made-up-password' },
-  })
+  user = await payload.create({ collection: 'users', data: editor })
 })
 
 afterAll(async () => {
@@ -33,7 +27,7 @@ describe('users', () => {
     )
   })
 
-  it('cannot be created, changed or deleted by anonymous visitors', async () => {
+  it('cannot be created, changed, unlocked or deleted by anonymous visitors', async () => {
     const asVisitor = { collection: 'users', overrideAccess: false } as const
 
     await expect(
@@ -42,12 +36,28 @@ describe('users', () => {
     await expect(
       payload.update({ ...asVisitor, id: user.id, data: { password: 'x' } }),
     ).rejects.toThrow(/not allowed/i)
+    await expect(
+      payload.unlock({ ...asVisitor, data: { email: editor.email, password: '' } }),
+    ).rejects.toThrow(/not allowed/i)
     await expect(payload.delete({ ...asVisitor, id: user.id })).rejects.toThrow(/not allowed/i)
   })
 
-  it('are visible to a signed-in editor', async () => {
-    const { docs } = await payload.find({ collection: 'users', overrideAccess: false, user })
-    expect(docs.map((doc) => doc.email)).toEqual(['editor@example.com'])
+  it('are managed by a signed-in editor', async () => {
+    const asEditor = { collection: 'users', overrideAccess: false, user } as const
+    const { id } = await payload.create({
+      ...asEditor,
+      data: { email: 'second@example.com', password: editor.password },
+    })
+
+    await payload.update({ ...asEditor, id, data: { email: 'renamed@example.com' } })
+    await payload.unlock({ ...asEditor, data: { email: 'renamed@example.com', password: '' } })
+    expect((await payload.find(asEditor)).docs.map(({ email }) => email).sort()).toEqual([
+      editor.email,
+      'renamed@example.com',
+    ])
+
+    await payload.delete({ ...asEditor, id })
+    expect((await payload.count(asEditor)).totalDocs).toBe(1)
   })
 })
 
@@ -106,6 +116,23 @@ describe('media', () => {
       overrideAccess: false,
     })
     expect(found.alt).toBe('A pixel')
+  })
+
+  it('is changed and deleted by a signed-in editor', async () => {
+    const image = await payload.create({ collection: 'media', data: { alt: 'Before' }, file })
+    const asEditor = { collection: 'media', id: image.id, overrideAccess: false, user } as const
+
+    expect((await payload.update({ ...asEditor, data: { alt: 'After' } })).alt).toBe('After')
+    expect((await payload.delete(asEditor)).id).toBe(image.id)
+  })
+
+  it('accepts only images that can be shown in a browser', async () => {
+    const page = Buffer.from('<script>alert(1)</script>')
+    const disguised = { data: page, mimetype: 'image/png', name: 'photo.png', size: page.length }
+
+    await expect(
+      payload.create({ collection: 'media', data: { alt: 'Not an image' }, file: disguised }),
+    ).rejects.toThrow()
   })
 
   it('cannot be changed or deleted by anonymous visitors', async () => {
