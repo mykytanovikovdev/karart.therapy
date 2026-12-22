@@ -1,0 +1,83 @@
+# Deployment
+
+## Purpose
+
+How a change gets from a pull request to the live site, how to go back, and how to work with live
+data without breaking it.
+
+## How it works
+
+```
+pull request → GitHub Actions: checks, secrets, audit → merge to main
+            → Cloudflare Workers Builds: pnpm run deploy → live site
+```
+
+`pnpm run deploy` (`scripts/deploy.mjs`) does four things and stops at the first failure:
+
+1. Prints the Time Travel bookmark of the database, the point to return to.
+2. Applies new migrations to the live database.
+3. Builds the site. Pages are rendered from live content.
+4. Uploads the Worker, its static files and the rendered pages.
+
+Until the last step the previous version keeps serving visitors.
+
+## Checks on GitHub
+
+| Job     | What it does                                               | When                       |
+| ------- | ---------------------------------------------------------- | -------------------------- |
+| Check   | `pnpm check` and browser tests on the built Worker         | Pull requests and `main`   |
+| Secrets | gitleaks over the whole history                            | Pull requests and `main`   |
+| Audit   | Known vulnerabilities of high severity in the dependencies | The same, and every Monday |
+
+Workflows have read-only access to the repository and use no secrets, so a pull request from a fork
+has nothing to steal. Actions are pinned by commit.
+
+## Settings in Cloudflare
+
+| Where                          | Value                                                                                               |
+| ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Worker → Settings → Builds     | Production branch `main`, build command empty, deploy command `pnpm run deploy`, preview builds off |
+| Build API token                | A token of its own with edit rights to Workers, R2 and D1 only                                      |
+| Worker secret `PAYLOAD_SECRET` | `openssl rand -hex 32`, passed to `wrangler secret put` through a pipe                              |
+| Worker → Access                | The whole Worker, allowed for the owners' addresses                                                 |
+
+`ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in `wrangler.jsonc` tell the Worker whose signature to expect.
+They are not secret. While `ACCESS_AUD` is empty, the `*.workers.dev` address answers 403 to
+everybody.
+
+## Working with live data
+
+`pnpm live <command>` runs a command against the live database and files. It needs `wrangler login`.
+Everything without `pnpm live` stays local.
+
+```bash
+pnpm live pnpm user:create    # an account in the live admin panel
+```
+
+## Going back
+
+- **Bad code:** Worker → Deployments → roll back to the previous version, or revert the pull request.
+- **Bad migration:** `pnpm exec wrangler d1 time-travel restore karart-therapy --bookmark=<from the
+build log>`. It discards everything saved after that moment, including requests from visitors.
+  Bookmarks live for 30 days.
+
+A rollback of the code does not roll the database back. A migration that removes something should go
+out one deploy later than the code that stopped using it.
+
+## Decisions and alternatives
+
+- **Workers Builds, not GitHub Actions, deploys.** The Cloudflare token never leaves Cloudflare, so
+  the repository holds no secrets at all.
+- **Never from a developer's machine.** OpenNext copies the values from `.env` into the Worker. The
+  script refuses to run outside Workers Builds or next to an `.env` file.
+- **`remote` bindings only in a generated file.** With that mark in `wrangler.jsonc`, a local preview
+  would work with live data.
+
+## Failure modes
+
+- **A migration fails:** the deploy stops, the old version keeps running. D1 migrations are not
+  atomic, so the database may be half changed: restore the bookmark, then fix the migration.
+- **The build fails after a migration:** the old version runs on the new schema until the next deploy.
+- **`PAYLOAD_SECRET` is not set:** the upload is refused.
+
+Last reviewed: 2026-12-22

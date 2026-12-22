@@ -16,6 +16,7 @@ next.
 | Data        | D1 (SQLite) for content, R2 for files and rendered pages     |
 | Styles      | SCSS modules                                                 |
 | Checks      | ESLint, Stylelint, Prettier, Vitest, Playwright, gitleaks    |
+| Delivery    | GitHub Actions for checks, Workers Builds for deployment     |
 
 ## Getting started
 
@@ -47,6 +48,7 @@ needed.
 | `pnpm migrate:create` | Writes a migration from the current collections                              |
 | `pnpm migrate`        | Applies migrations to the local database                                     |
 | `pnpm user:create`    | Creates an admin account; asks for the password in the terminal              |
+| `pnpm live <command>` | Runs a command against the live database and files                           |
 
 ## How it works
 
@@ -70,7 +72,7 @@ that changed, so visitors get static HTML with current content.
 ## Why this way
 
 - **Local by default.** `next build`, migrations and tests use a local database. The live one is
-  reached only when `REMOTE_BINDINGS=true` is set, so no routine command can change it by accident.
+  reached only through `pnpm live`, so no routine command can change it by accident.
 - **Migrations only.** Payload can push schema changes straight to a development database. That is
   off: on a migrated database it fails, and it hides mistakes that would surface in production.
 - **OpenNext, not vinext.** Cloudflare now suggests vinext for new projects, but Payload supports it
@@ -89,9 +91,15 @@ that changed, so visitors get static HTML with current content.
   600,000, which fails only after deployment.
 - **Versions are exact.** Payload, Next.js, OpenNext and wrangler depend on each other closely.
   Update them together, in a separate pull request, and run `pnpm preview`.
+- **Overrides.** `pnpm-workspace.yaml` replaces a vulnerable transitive package. Remove the override
+  when the package that pins it catches up.
 - **ESLint stays on 9** until the React plugin in `eslint-config-next` supports 10.
-
 - **Never deploy from your machine.** OpenNext copies the values from a local `.env` into the Worker.
+
+## Deployment
+
+A merge to `main` deploys the site. How it works, how to go back and how to reach live data:
+[docs/deployment.md](docs/deployment.md).
 
 ## Security
 

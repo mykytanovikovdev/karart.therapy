@@ -6,11 +6,11 @@ Prove that private data stays private and that the application starts and works 
 
 ## What is covered
 
-| Suite   | Covers                                                                                     |
-| ------- | ------------------------------------------------------------------------------------------ |
-| `unit/` | Every rule of the request guard, session tokens, address grouping                          |
-| `int/`  | Access rules of every collection for visitors and editors, password policy                 |
-| `e2e/`  | The built Worker in the Cloudflare runtime: sign-in, uploading a photo, attacks, `noindex` |
+| Suite   | Covers                                                                                  |
+| ------- | --------------------------------------------------------------------------------------- |
+| `unit/` | Every rule of the request guard, session and Access tokens, address grouping            |
+| `int/`  | Access rules of every collection for visitors and editors, password policy              |
+| `e2e/`  | The built Worker in the Cloudflare runtime: sign-in, uploading a photo, attacks, Access |
 
 Not covered yet: page revalidation, the contact form and visual appearance. They arrive together
 with those features.
@@ -21,6 +21,9 @@ with those features.
 pnpm test
 pnpm build:worker && pnpm test:e2e
 ```
+
+On GitHub both run for every pull request, see `.github/workflows/ci.yml`. When a browser test fails
+there, its trace is attached to the run as `test-results`.
 
 Each suite creates its own empty database (`.wrangler/state-int`, `.wrangler/state-e2e`) and applies
 all migrations to it, so tests never touch development data and also check the migrations.
@@ -40,5 +43,6 @@ all migrations to it, so tests never touch development data and also check the m
 - **An old build.** E2e tests use whatever is in `.open-next`. Build first.
 - **Rate limits.** Sign-in attempts are counted per address. A test that makes many of them sends its
   own `cf-connecting-ip`.
+- **Access keys.** The Worker remembers them for an hour, so only one browser project plays Access.
 
 Last reviewed: 2026-12-22
