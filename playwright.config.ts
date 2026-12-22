@@ -1,13 +1,13 @@
 import { defineConfig, devices } from '@playwright/test'
 
-const port = 3100
-const env = {
-  LOCAL_STATE_DIR: '.wrangler/state-e2e',
-  PAYLOAD_SECRET: 'e2e-tests-only',
-  SERVER_URL: `http://localhost:${port}`,
-}
+import { editor } from './tests/e2e/editor'
 
-// Runs against the production build: `pnpm build` first.
+const port = 3100
+const url = `http://localhost:${port}`
+const state = '.wrangler/state-e2e'
+const secret = 'e2e-tests-only'
+
+// Runs the built Worker in the Cloudflare runtime: `pnpm build:worker` first.
 export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
@@ -15,15 +15,28 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   // One server and one database, and SQLite takes one writer at a time.
   workers: 1,
-  use: { baseURL: env.SERVER_URL, trace: 'retain-on-failure' },
+  use: { baseURL: url, trace: 'retain-on-failure' },
   projects: [
     { name: 'phone', use: { ...devices['iPhone 15'], browserName: 'chromium' } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] }, dependencies: ['phone'] },
   ],
   webServer: {
-    command: `rm -rf ${env.LOCAL_STATE_DIR} && pnpm migrate && pnpm start --port ${port}`,
-    url: env.SERVER_URL,
-    env,
+    command: [
+      `rm -rf ${state}`,
+      'pnpm migrate',
+      `printf '%s\\n%s\\n' '${editor.email}' '${editor.password}' | pnpm user:create`,
+      `pnpm exec opennextjs-cloudflare preview -- --local --port ${port} --persist-to ${state}` +
+        ` --var PAYLOAD_SECRET:${secret} --var SERVER_URL:${url}` +
+        ' --show-interactive-dev-session=false --log-level warn',
+    ].join(' && '),
+    url,
+    env: {
+      LOCAL_STATE_DIR: `${state}/v3`,
+      PAYLOAD_SECRET: secret,
+      SERVER_URL: url,
+      WRANGLER_HIDE_BANNER: 'true',
+      WRANGLER_SEND_METRICS: 'false',
+    },
     reuseExistingServer: false,
     timeout: 60_000,
   },

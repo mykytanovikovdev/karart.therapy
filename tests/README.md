@@ -6,19 +6,20 @@ Prove that private data stays private and that the application starts and works 
 
 ## What is covered
 
-| Suite         | Covers                                                                                     |
-| ------------- | ------------------------------------------------------------------------------------------ |
-| `int/` Vitest | Access rules of every collection, for visitors and signed-in editors                       |
-| `e2e/`        | The home page, `noindex` on `*.workers.dev`, sign-in, the admin panel, anonymous API calls |
+| Suite   | Covers                                                                                     |
+| ------- | ------------------------------------------------------------------------------------------ |
+| `unit/` | Every rule of the request guard, session tokens, address grouping                          |
+| `int/`  | Access rules of every collection for visitors and editors, password policy                 |
+| `e2e/`  | The built Worker in the Cloudflare runtime: sign-in, uploading a photo, attacks, `noindex` |
 
 Not covered yet: page revalidation, the contact form and visual appearance. They arrive together
-with those features. E2e runs in Node, not in the Workers runtime: use `pnpm preview` for that.
+with those features.
 
 ## How to run
 
 ```bash
-pnpm test:int
-pnpm build && pnpm test:e2e
+pnpm test
+pnpm build:worker && pnpm test:e2e
 ```
 
 Each suite creates its own empty database (`.wrangler/state-int`, `.wrangler/state-e2e`) and applies
@@ -36,6 +37,8 @@ all migrations to it, so tests never touch development data and also check the m
 
 - **Parallel files.** Every integration test file starts its own Miniflare on the same SQLite file,
   so files run one at a time.
-- **An old build.** E2e tests use whatever is in `.next`. Build first.
+- **An old build.** E2e tests use whatever is in `.open-next`. Build first.
+- **Rate limits.** Sign-in attempts are counted per address. A test that makes many of them sends its
+  own `cf-connecting-ip`.
 
 Last reviewed: 2026-12-22

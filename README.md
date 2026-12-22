@@ -26,11 +26,12 @@ corepack enable
 pnpm install                  # also installs the pre-commit hook
 cp .env.example .env          # then fill in PAYLOAD_SECRET
 pnpm migrate                  # creates the local database
+pnpm user:create              # creates your admin account
 pnpm dev                      # http://localhost:3000, admin at /admin
 ```
 
-The first visit to `/admin` offers to create the first account. Everything is local: the database
-and files live in `.wrangler/state`, and no Cloudflare account is needed.
+Everything is local: the database and files live in `.wrangler/state`, and no Cloudflare account is
+needed.
 
 ## Commands
 
@@ -38,13 +39,14 @@ and files live in `.wrangler/state`, and no Cloudflare account is needed.
 | --------------------- | ---------------------------------------------------------------------------- |
 | `pnpm dev`            | Development server                                                           |
 | `pnpm check`          | Everything except e2e: format, linters, types, licences, tests, Worker build |
-| `pnpm test:int`       | Integration tests on a fresh local database                                  |
-| `pnpm test:e2e`       | Browser tests against the production build; run `pnpm build` first           |
+| `pnpm test`           | Unit and integration tests, the latter on a fresh local database             |
+| `pnpm test:e2e`       | Browser tests against the built Worker; run `pnpm build:worker` first        |
 | `pnpm build:worker`   | Builds the Worker and lets wrangler bundle it without deploying              |
 | `pnpm preview`        | Runs the Worker locally in the Cloudflare runtime                            |
 | `pnpm generate`       | Types and the admin import map; run after changing collections               |
 | `pnpm migrate:create` | Writes a migration from the current collections                              |
 | `pnpm migrate`        | Applies migrations to the local database                                     |
+| `pnpm user:create`    | Creates an admin account; asks for the password in the terminal              |
 
 ## How it works
 
@@ -56,7 +58,9 @@ src/
   content/ui.ru.ts     interface strings
   lib/cloudflare.ts    access to D1 and R2 in every environment
   migrations/          database schema history
+  security/            request guard, limits and security headers
   payload.config.ts
+worker.ts              entry point of the Worker
 tests/                 see tests/README.md
 ```
 
@@ -86,6 +90,13 @@ that changed, so visitors get static HTML with current content.
 - **Versions are exact.** Payload, Next.js, OpenNext and wrangler depend on each other closely.
   Update them together, in a separate pull request, and run `pnpm preview`.
 - **ESLint stays on 9** until the React plugin in `eslint-config-next` supports 10.
+
+- **Never deploy from your machine.** OpenNext copies the values from a local `.env` into the Worker.
+
+## Security
+
+Requests are checked before they reach the application, and the admin panel, uploads and sign-in have
+limits. See [docs/security.md](docs/security.md).
 
 ## Search engines
 

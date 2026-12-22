@@ -1,6 +1,8 @@
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 
+import { securityHeaders } from './src/security/headers'
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Packages with a separate build for Cloudflare Workers:
@@ -11,6 +13,15 @@ const nextConfig: NextConfig = {
   experimental: { cpus: 1 },
   headers: () =>
     Promise.resolve([
+      {
+        source: '/:path*',
+        headers: securityHeaders(process.env.NODE_ENV === 'development'),
+      },
+      {
+        // Private pages and data must not stay in any cache.
+        source: '/admin/:path*',
+        headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
+      },
       {
         // The *.workers.dev copy must never compete with the real domain in search results.
         source: '/:path*',

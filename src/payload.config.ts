@@ -10,12 +10,15 @@ import { Media } from '@/collections/Media'
 import { Users } from '@/collections/Users'
 import { getCloudflare } from '@/lib/cloudflare'
 import { workersLogger } from '@/lib/logger'
+import { MAX_FILE_SIZE } from '@/security/limits'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const { env } = await getCloudflare()
 
 export default buildConfig({
   admin: {
+    // The default avatar sends a hash of the account's email to gravatar.com.
+    avatar: 'default',
     user: Users.slug,
     importMap: { baseDir: dirname },
   },
@@ -28,6 +31,9 @@ export default buildConfig({
     // migrated database fails on existing indexes.
     push: false,
   }),
+  // How deep a request may ask for related documents
+  defaultDepth: 1,
+  maxDepth: 4,
   editor: lexicalEditor(),
   // The site reads content through the Local API, the admin panel through REST.
   graphQL: { disable: true },
@@ -39,5 +45,7 @@ export default buildConfig({
   secret: process.env.PAYLOAD_SECRET ?? '',
   // Inside a Worker the request URL is plain http, so the origin cannot be taken from it.
   serverURL: process.env.SERVER_URL ?? '',
+  telemetry: false,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
+  upload: { abortOnLimit: true, limits: { fileSize: MAX_FILE_SIZE, files: 1 } },
 })

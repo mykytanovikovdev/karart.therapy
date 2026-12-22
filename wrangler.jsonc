@@ -1,7 +1,8 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "karart-therapy",
-  "main": ".open-next/worker.js",
+  // Wraps the worker that OpenNext generates
+  "main": "worker.ts",
   "compatibility_date": "2026-12-15",
   // nodejs_compat: Payload and Next.js use Node.js APIs.
   // global_fetch_strictly_public: fetch() goes through the public internet, never straight
@@ -11,6 +12,24 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS",
   },
+  // A normal request takes a few milliseconds. The limit stops one that got stuck or was made to
+  // be expensive; the platform default is 30 seconds.
+  "limits": { "cpu_ms": 5000 },
+  // Counted per visitor and per Cloudflare location, see src/security/guard.ts
+  "ratelimits": [
+    {
+      // Sign-in and password reset
+      "name": "AUTH_RATE_LIMITER",
+      "namespace_id": "2001",
+      "simple": { "limit": 10, "period": 60 },
+    },
+    {
+      // Admin pages and API
+      "name": "ADMIN_RATE_LIMITER",
+      "namespace_id": "2002",
+      "simple": { "limit": 600, "period": 60 },
+    },
+  ],
   "observability": {
     "enabled": true,
     "logs": { "enabled": true },
