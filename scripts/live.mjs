@@ -19,7 +19,9 @@ mkdirSync(path.join(root, '.wrangler'), { recursive: true })
 writeFileSync(
   path.join(root, '.wrangler', 'live.json'),
   JSON.stringify({
-    name: config.name,
+    // wrangler reaches live data through a temporary session on <name>.<account>.workers.dev. The
+    // address of the site itself is behind Cloudflare Access, which would stop the session.
+    name: `${config.name}-live-data`,
     compatibility_date: config.compatibility_date,
     compatibility_flags: config.compatibility_flags,
     d1_databases: remote(config.d1_databases),

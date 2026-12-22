@@ -75,6 +75,10 @@ out one deploy later than the code that stopped using it.
 
 ## Failure modes
 
+- **"The domain … is behind Cloudflare Access" in a build:** wrangler and OpenNext reach live data
+  through temporary sessions with names of their own, `karart-therapy-live-data` and
+  `open-next-cache-populate`. Access must protect only the `karart-therapy` Worker. "Protect all
+  Workers" would stop every deploy.
 - **No build starts after a merge:** the Cloudflare app on GitHub has no access to the repository, and
   Worker → Settings → Builds says that the project is disconnected. Add the repository in GitHub →
   Settings → Applications → Cloudflare Workers and Pages. Merges made before that are not picked up:
