@@ -51,6 +51,46 @@ describe('users', () => {
   })
 })
 
+describe('passwords', () => {
+  const weak = 'thirteen-char'
+  const message = /password/i
+
+  it('must be long when an account is created or changed', async () => {
+    await expect(
+      payload.create({ collection: 'users', data: { email: 'weak@example.com', password: weak } }),
+    ).rejects.toThrow(message)
+    await expect(
+      payload.update({ collection: 'users', id: user.id, data: { password: weak } }),
+    ).rejects.toThrow(message)
+  })
+
+  it('must be long when reset by email', async () => {
+    const token = await payload.forgotPassword({
+      collection: 'users',
+      data: { email: user.email },
+      disableEmail: true,
+    })
+    const reset = (password: string) =>
+      payload.resetPassword({
+        collection: 'users',
+        data: { token, password },
+        overrideAccess: true,
+      })
+
+    await expect(reset(weak)).rejects.toThrow(message)
+    await expect(reset('another-made-up-password')).resolves.toBeTruthy()
+  })
+
+  it('are never returned', async () => {
+    const found = await payload.findByID({
+      collection: 'users',
+      id: user.id,
+      showHiddenFields: true,
+    })
+    expect(found.password ?? null).toBeNull()
+  })
+})
+
 describe('media', () => {
   it('is uploaded only by a signed-in editor and can be read by anyone', async () => {
     const upload = { collection: 'media', data: { alt: 'A pixel' }, file } as const
