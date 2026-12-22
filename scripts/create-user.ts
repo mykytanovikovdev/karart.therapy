@@ -35,7 +35,7 @@ terminal.close()
 
 const payload = await getPayload({ config })
 try {
-  await payload.create({ collection: 'users', data: { email, password } })
+  await payload.create({ collection: 'users', data: { email, password, role: 'admin' } })
   console.log(`Account created: ${email}`)
 } catch (error) {
   console.error(error instanceof Error ? error.message : error)

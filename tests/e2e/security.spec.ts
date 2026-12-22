@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { editor } from '../fixtures'
+import { admin } from '../fixtures'
 
 const login = '/api/users/login'
 
@@ -10,7 +10,7 @@ test('visitors cannot read accounts or list files', async ({ request }) => {
 })
 
 test('nobody can register the first account from outside', async ({ request }) => {
-  const response = await request.post('/api/users/first-register', { data: editor })
+  const response = await request.post('/api/users/first-register', { data: admin })
   expect(response.status()).toBe(404)
 })
 
@@ -20,12 +20,12 @@ test('the data addresses of Next.js are not a way around the guard', async ({ re
 
   expect((await request.get(`${data}/media.json`)).status()).toBe(404)
   expect((await request.get(`${data}/users/me.json`)).status()).toBe(404)
-  expect((await request.post(`${data}/users/login.json`, { data: editor })).status()).toBe(404)
+  expect((await request.post(`${data}/users/login.json`, { data: admin })).status()).toBe(404)
 })
 
 test('large requests from visitors are turned away', async ({ request }) => {
   const password = 'x'.repeat(1024 * 1024)
-  const response = await request.post(login, { data: { ...editor, password } })
+  const response = await request.post(login, { data: { ...admin, password } })
   expect(response.status()).toBe(413)
 
   const file = { name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(5 * 1024 * 1024) }
@@ -59,7 +59,7 @@ test('pages carry security headers', async ({ request }) => {
 })
 
 test('sign-in keeps the session token out of scripts', async ({ request }) => {
-  const response = await request.post(login, { data: editor })
+  const response = await request.post(login, { data: admin })
   expect(response.status()).toBe(200)
   expect(await response.json()).not.toHaveProperty('token')
   expect(response.headers()['set-cookie']).toMatch(/payload-token=.*HttpOnly.*SameSite=Strict/i)

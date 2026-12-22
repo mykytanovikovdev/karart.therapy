@@ -123,6 +123,10 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: number;
+  /**
+   * Администратор управляет аккаунтами, редактор — только содержимым сайта.
+   */
+  role: 'admin' | 'editor';
   password?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -149,6 +153,9 @@ export interface User {
  */
 export interface Media {
   id: number;
+  /**
+   * Одна короткая фраза: для поиска и для тех, кто не видит картинку.
+   */
   alt: string;
   _objectKey?: string | null;
   updatedAt: string;
@@ -242,6 +249,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  role?: T;
   password?: T;
   updatedAt?: T;
   createdAt?: T;

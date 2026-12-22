@@ -1,8 +1,33 @@
-/** Playwright creates this account before the tests, integration tests create it themselves. */
-export const editor = { email: 'editor@example.com', password: 'made-up-password' }
+const password = 'made-up-password'
+
+/** Playwright creates this account before the tests, integration tests create both themselves. */
+export const admin = { email: 'admin@example.com', password, role: 'admin' as const }
+export const editor = { email: 'editor@example.com', password, role: 'editor' as const }
 
 /** 1x1, transparent */
 export const png = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64',
+)
+
+/** 16x8, one color, no metadata */
+export const jpeg = Buffer.from(
+  '/9j/2wBDAAgoKC8oLzc3Nzc3N0E8QUNDQ0FBQUFDQ0NISEhVVVVISEhDQ0hIUFBVVVxfXFdXVVdfX2RkZHh4c3OM' +
+    'jJGsrM//xABNAAEBAAAAAAAAAAAAAAAAAAAABgEBAQEAAAAAAAAAAAAAAAAAAAUGEAEAAAAAAAAAAAAAAAAAAAAA' +
+    'EQEAAAAAAAAAAAAAAAAAAAAA/8AAEQgACAAQAwESAAISAAMSAP/aAAwDAQACEQMRAD8AnxEG5AAH/9k=',
+  'base64',
+)
+
+/** 16x8, one color, no metadata */
+export const webp = Buffer.from(
+  'UklGRhYCAABXRUJQVlA4WAoAAAAgAAAADwAABwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AAB' +
+    'AAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAA' +
+    'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFla' +
+    'AAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAA' +
+    'AChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1' +
+    'AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBh' +
+    'cmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAc' +
+    'AEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggKAAAAJABAJ0BKhAACAACwEwloAJ0ugADmAD+6Wke' +
+    'vgCnqj/4hzoc6HMkgAA=',
   'base64',
 )

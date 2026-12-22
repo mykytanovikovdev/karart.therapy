@@ -4,144 +4,156 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import type { User } from '@/payload-types'
 
-import { editor, png } from '../fixtures'
+import * as accounts from '../fixtures'
+import { photoFromPhone } from '../photo-from-phone'
 
+const { png } = accounts
 const file = { data: png, mimetype: 'image/png', name: 'pixel.png', size: png.length }
+const forbidden = { status: 403 }
+const weakPassword = { data: { errors: [{ path: 'password' }] } }
 
 let payload: Payload
-let user: User
+let admin: User
+let editor: User
 
 beforeAll(async () => {
   payload = await getPayload({ config })
-  user = await payload.create({ collection: 'users', data: editor })
+  admin = await payload.create({ collection: 'users', data: accounts.admin })
+  editor = await payload.create({ collection: 'users', data: accounts.editor })
 })
 
 afterAll(async () => {
   await payload.destroy()
 })
 
-describe('users', () => {
-  it('are hidden from anonymous visitors', async () => {
-    await expect(payload.find({ collection: 'users', overrideAccess: false })).rejects.toThrow(
-      /not allowed/i,
-    )
+describe('accounts', () => {
+  const users = { collection: 'users', overrideAccess: false } as const
+  const intruder = { ...accounts.admin, email: 'intruder@example.com' }
+  const unlock = { email: accounts.admin.email, password: '' }
+
+  it('are closed for visitors', async () => {
+    const { id } = admin
+
+    await expect(payload.find(users)).rejects.toMatchObject(forbidden)
+    await expect(payload.create({ ...users, data: intruder })).rejects.toMatchObject(forbidden)
+    await expect(payload.update({ ...users, id, data: {} })).rejects.toMatchObject(forbidden)
+    await expect(payload.unlock({ ...users, data: unlock })).rejects.toMatchObject(forbidden)
+    await expect(payload.delete({ ...users, id })).rejects.toMatchObject(forbidden)
   })
 
-  it('cannot be created, changed, unlocked or deleted by anonymous visitors', async () => {
-    const asVisitor = { collection: 'users', overrideAccess: false } as const
+  it('of other people are closed for an editor', async () => {
+    const asEditor = { ...users, user: editor }
+    const { id } = admin
 
-    await expect(
-      payload.create({ ...asVisitor, data: { email: 'intruder@example.com', password: 'x' } }),
-    ).rejects.toThrow(/not allowed/i)
-    await expect(
-      payload.update({ ...asVisitor, id: user.id, data: { password: 'x' } }),
-    ).rejects.toThrow(/not allowed/i)
-    await expect(
-      payload.unlock({ ...asVisitor, data: { email: editor.email, password: '' } }),
-    ).rejects.toThrow(/not allowed/i)
-    await expect(payload.delete({ ...asVisitor, id: user.id })).rejects.toThrow(/not allowed/i)
+    expect((await payload.find(asEditor)).docs.map((doc) => doc.id)).toEqual([editor.id])
+    await expect(payload.create({ ...asEditor, data: intruder })).rejects.toMatchObject(forbidden)
+    await expect(payload.update({ ...asEditor, id, data: {} })).rejects.toMatchObject(forbidden)
+    await expect(payload.unlock({ ...asEditor, data: unlock })).rejects.toMatchObject(forbidden)
+    await expect(payload.delete({ ...asEditor, id })).rejects.toMatchObject(forbidden)
   })
 
-  it('are managed by a signed-in editor', async () => {
-    const asEditor = { collection: 'users', overrideAccess: false, user } as const
-    const { id } = await payload.create({
+  it('let an editor change the own password, nothing else', async () => {
+    const asEditor = { ...users, user: editor }
+    const own = { email: editor.email, password: '' }
+    await expect(payload.unlock({ ...asEditor, data: own })).rejects.toMatchObject(forbidden)
+    await expect(payload.delete({ ...asEditor, id: editor.id })).rejects.toMatchObject(forbidden)
+
+    const updated = await payload.update({
       ...asEditor,
-      data: { email: 'second@example.com', password: editor.password },
+      id: editor.id,
+      data: { password: 'another-made-up-password', role: 'admin' },
+    })
+    expect(updated.role).toBe('editor')
+
+    const login = { email: editor.email, password: 'another-made-up-password' }
+    await expect(payload.login({ collection: 'users', data: login })).resolves.toBeTruthy()
+  })
+
+  it('are managed by an administrator', async () => {
+    const asAdmin = { ...users, user: admin }
+    const { id } = await payload.create({
+      ...asAdmin,
+      data: { ...accounts.editor, email: 'second@example.com' },
     })
 
-    await payload.update({ ...asEditor, id, data: { email: 'renamed@example.com' } })
-    await payload.unlock({ ...asEditor, data: { email: 'renamed@example.com', password: '' } })
-    expect((await payload.find(asEditor)).docs.map(({ email }) => email).sort()).toEqual([
-      editor.email,
-      'renamed@example.com',
-    ])
-
-    await payload.delete({ ...asEditor, id })
-    expect((await payload.count(asEditor)).totalDocs).toBe(1)
+    expect((await payload.update({ ...asAdmin, id, data: { role: 'admin' } })).role).toBe('admin')
+    await payload.unlock({ ...asAdmin, data: { email: 'second@example.com', password: '' } })
+    await payload.delete({ ...asAdmin, id })
+    expect((await payload.count(asAdmin)).totalDocs).toBe(2)
   })
 })
 
 describe('passwords', () => {
-  const weak = 'thirteen-char'
-  const message = /password/i
+  const password = 'thirteen-char'
 
   it('must be long when an account is created or changed', async () => {
+    const data = { ...accounts.editor, email: 'weak@example.com', password }
+
+    await expect(payload.create({ collection: 'users', data })).rejects.toMatchObject(weakPassword)
     await expect(
-      payload.create({ collection: 'users', data: { email: 'weak@example.com', password: weak } }),
-    ).rejects.toThrow(message)
-    await expect(
-      payload.update({ collection: 'users', id: user.id, data: { password: weak } }),
-    ).rejects.toThrow(message)
+      payload.update({ collection: 'users', id: editor.id, data: { password } }),
+    ).rejects.toMatchObject(weakPassword)
   })
 
   it('must be long when reset by email', async () => {
     const token = await payload.forgotPassword({
       collection: 'users',
-      data: { email: user.email },
+      data: { email: editor.email },
       disableEmail: true,
     })
-    const reset = (password: string) =>
+    const reset = (newPassword: string) =>
       payload.resetPassword({
         collection: 'users',
-        data: { token, password },
+        data: { token, password: newPassword },
         overrideAccess: true,
       })
 
-    await expect(reset(weak)).rejects.toThrow(message)
-    await expect(reset('another-made-up-password')).resolves.toBeTruthy()
+    await expect(reset(password)).rejects.toMatchObject(weakPassword)
+    await expect(reset(accounts.editor.password)).resolves.toBeTruthy()
   })
 
   it('are never returned', async () => {
     const found = await payload.findByID({
       collection: 'users',
-      id: user.id,
+      id: editor.id,
       showHiddenFields: true,
     })
     expect(found.password ?? null).toBeNull()
   })
 })
 
-describe('media', () => {
-  it('is uploaded only by a signed-in editor and can be read by anyone', async () => {
-    const upload = { collection: 'media', data: { alt: 'A pixel' }, file } as const
+describe('photos', () => {
+  const media = { collection: 'media', overrideAccess: false } as const
 
-    await expect(payload.create({ ...upload, overrideAccess: false })).rejects.toThrow(
-      /not allowed/i,
+  it('can be seen by anyone and changed only by an editor', async () => {
+    const asEditor = { ...media, user: editor }
+    const { id } = await payload.create({ ...asEditor, data: { alt: 'Before' }, file })
+
+    expect((await payload.findByID({ ...media, id })).alt).toBe('Before')
+    await expect(payload.create({ ...media, data: { alt: '' }, file })).rejects.toMatchObject(
+      forbidden,
     )
+    await expect(payload.update({ ...media, id, data: {} })).rejects.toMatchObject(forbidden)
+    await expect(payload.delete({ ...media, id })).rejects.toMatchObject(forbidden)
 
-    const image = await payload.create({ ...upload, overrideAccess: false, user })
-    const found = await payload.findByID({
-      collection: 'media',
-      id: image.id,
-      overrideAccess: false,
+    expect((await payload.update({ ...asEditor, id, data: { alt: 'After' } })).alt).toBe('After')
+    expect((await payload.delete({ ...asEditor, id })).id).toBe(id)
+  })
+
+  it('are accepted only in formats that lose their metadata', async () => {
+    const upload = (data: Buffer, mimetype: string) =>
+      payload.create({
+        collection: 'media',
+        data: { alt: 'A photo' },
+        file: { data, mimetype, name: 'photo', size: data.length },
+      })
+    const phone = photoFromPhone({ secret: 'GPS', orientation: 6 })
+
+    expect((await upload(phone, 'image/jpeg')).filesize).toBeLessThan(phone.length)
+    await expect(upload(phone.subarray(0, -2), 'image/jpeg')).rejects.toMatchObject({ status: 400 })
+    await expect(upload(Buffer.from('<script>'), 'image/png')).rejects.toMatchObject({
+      status: 400,
     })
-    expect(found.alt).toBe('A pixel')
-  })
-
-  it('is changed and deleted by a signed-in editor', async () => {
-    const image = await payload.create({ collection: 'media', data: { alt: 'Before' }, file })
-    const asEditor = { collection: 'media', id: image.id, overrideAccess: false, user } as const
-
-    expect((await payload.update({ ...asEditor, data: { alt: 'After' } })).alt).toBe('After')
-    expect((await payload.delete(asEditor)).id).toBe(image.id)
-  })
-
-  it('accepts only images that can be shown in a browser', async () => {
-    const page = Buffer.from('<script>alert(1)</script>')
-    const disguised = { data: page, mimetype: 'image/png', name: 'photo.png', size: page.length }
-
-    await expect(
-      payload.create({ collection: 'media', data: { alt: 'Not an image' }, file: disguised }),
-    ).rejects.toThrow()
-  })
-
-  it('cannot be changed or deleted by anonymous visitors', async () => {
-    const image = await payload.create({ collection: 'media', data: { alt: 'Kept' }, file })
-    const asVisitor = { collection: 'media', id: image.id, overrideAccess: false } as const
-
-    await expect(payload.update({ ...asVisitor, data: { alt: 'Changed' } })).rejects.toThrow(
-      /not allowed/i,
-    )
-    await expect(payload.delete(asVisitor)).rejects.toThrow(/not allowed/i)
+    await expect(upload(Buffer.from('GIF89a'), 'image/gif')).rejects.toMatchObject({ status: 400 })
   })
 })

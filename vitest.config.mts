@@ -1,6 +1,6 @@
 import { defineConfig } from 'vitest/config'
 
-import { environment } from './tests/int/environment'
+import { environment } from './tests/int/environment.ts'
 
 export default defineConfig({
   test: {

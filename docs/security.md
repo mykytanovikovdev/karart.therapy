@@ -32,11 +32,30 @@ visitor → Cloudflare DDoS protection → Access (technical address) → guard 
 | Request body from a signed-in editor | 21 MB, one file of up to 20 MB                |
 | Sign-in and password reset attempts  | 10 per minute from one address                |
 | Admin pages and API                  | 600 requests per minute from one address      |
+| Session without activity             | 7 days                                        |
 | Failed sign-ins to one account       | 10, then the account is locked for 10 minutes |
 | Password length                      | At least 14 characters                        |
 
 An IPv6 address is counted together with its whole /64 network. Cloudflare counts separately in each
 of its locations and approximately, so these limits slow an attack down; they are not exact quotas.
+
+## Roles
+
+| Role                    | Content and photos | Own account             | Other accounts |
+| ----------------------- | ------------------ | ----------------------- | -------------- |
+| Administrator (`admin`) | Yes                | Yes                     | Yes            |
+| Editor (`editor`)       | Yes                | Email and password only | No             |
+
+`pnpm user:create` makes administrators; everybody else gets an account from the admin panel. The rules
+are in [src/collections/access.ts](../src/collections/access.ts).
+
+## Photos
+
+Phones write the place, the time and the device into a photo, and the original file is public. Every
+uploaded photo loses that data before it is stored:
+[src/lib/strip-metadata.ts](../src/lib/strip-metadata.ts). It keeps only what changes the picture: the
+rotation of a JPEG and the color profile. The picture is not compressed again. A damaged file is
+refused, because there is no way to tell what it contains.
 
 ## Invariants
 
@@ -48,7 +67,8 @@ of its locations and approximately, so these limits slow an attack down; they ar
    are served before the Worker and are covered by Access alone.
 6. Nothing under `/_next` reaches the application. OpenNext turns `/_next/data/<build>/api/users.json`
    into `/api/users` after the guard, which would lift every rule for the API.
-7. Deployment happens [from a clean checkout only](deployment.md#decisions-and-alternatives).
+7. A format is accepted for upload only if `strip-metadata.ts` can clean it. AVIF and HEIC are not.
+8. Deployment happens [from a clean checkout only](deployment.md#decisions-and-alternatives).
 
 ## Decisions and alternatives
 
@@ -79,7 +99,7 @@ of its locations and approximately, so these limits slow an attack down; they ar
 
 ## How it is tested
 
-- [tests/unit/](../tests/unit/) covers every guard rule, forged and expired tokens, Access keys and address grouping.
+- [tests/unit/](../tests/unit/) covers every guard rule, removing metadata from photos, forged and expired tokens, Access keys and address grouping.
 - [tests/int/access.test.ts](../tests/int/access.test.ts) covers access rules and the password policy.
 - [tests/e2e/security.spec.ts](../tests/e2e/security.spec.ts) attacks the built Worker: oversized bodies, password guessing,
   registering the first account, listing files, going around the guard, entering `*.workers.dev` without Access.

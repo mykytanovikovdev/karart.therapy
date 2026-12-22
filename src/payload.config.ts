@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { r2Storage } from '@payloadcms/storage-r2'
+import { ru } from '@payloadcms/translations/languages/ru'
 import { buildConfig, type Config } from 'payload'
 
 import { Media } from '@/collections/Media'
@@ -20,6 +21,7 @@ export default buildConfig({
     // The default avatar sends a hash of the account's email to gravatar.com.
     avatar: 'default',
     user: Users.slug,
+    dateFormat: 'd MMMM yyyy, HH:mm',
     importMap: { baseDir: dirname },
   },
   // WebCrypto on Workers allows at most 100k PBKDF2 iterations; Payload's default is 600k.
@@ -34,6 +36,7 @@ export default buildConfig({
   defaultDepth: 1,
   maxDepth: 4,
   editor: lexicalEditor(),
+  i18n: { supportedLanguages: { ru }, fallbackLanguage: 'ru' },
   // The site reads content through the Local API, the admin panel through REST.
   graphQL: { disable: true },
   logger:
