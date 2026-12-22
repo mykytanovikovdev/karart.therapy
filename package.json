@@ -33,7 +33,8 @@
     "test:unit": "vitest run --project unit",
     "test:int": "vitest run --project int",
     "test:e2e": "playwright test",
-    "check": "pnpm format:check && pnpm lint && pnpm lint:styles && pnpm typecheck && pnpm check:licenses && pnpm check:unused && pnpm test && pnpm build:worker",
+    "check:code": "pnpm format:check && pnpm typecheck && pnpm lint && pnpm lint:styles && pnpm check:licenses && pnpm check:unused",
+    "check": "pnpm check:code && pnpm test && pnpm build:worker",
     "prepare": "node scripts/install-git-hooks.mjs"
   },
   "dependencies": {

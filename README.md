@@ -40,6 +40,7 @@ needed.
 | --------------------- | ----------------------------------------------------------------------------------------- |
 | `pnpm dev`            | Development server                                                                        |
 | `pnpm check`          | Everything except e2e: format, linters, types, licences, unused code, tests, Worker build |
+| `pnpm check:code`     | The part of it without tests and the build                                                |
 | `pnpm test`           | Unit and integration tests, the latter on a fresh local database                          |
 | `pnpm test:e2e`       | Browser tests against the built Worker; run `pnpm build:worker` first                     |
 | `pnpm build:worker`   | Builds the Worker and lets wrangler bundle it without deploying                           |
