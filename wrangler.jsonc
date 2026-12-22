@@ -14,6 +14,9 @@
   "vars": {
     // Public origin of the site, no trailing slash. A local .env overrides it.
     "SERVER_URL": "https://karart-therapy.mykyta-novikov-dev.workers.dev",
+    "ACCESS_TEAM_DOMAIN": "https://plain-frog-8671.cloudflareaccess.com",
+    // Audience tag of the Access application. While it is empty, *.workers.dev is closed to all.
+    "ACCESS_AUD": "",
   },
   // A deploy fails while one of these is not set in Cloudflare
   "secrets": { "required": ["PAYLOAD_SECRET"] },

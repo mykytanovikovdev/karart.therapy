@@ -4,6 +4,8 @@ import { hasSession } from './session'
 
 export interface GuardContext {
   payloadSecret: string
+  /** Whether Cloudflare Access let the visitor in, see access.ts. */
+  passedAccess: () => Promise<boolean>
   /** Sign-in and password reset attempts. Resolves to false when the limit is reached. */
   allowAuthAttempt: (key: string) => Promise<boolean>
   /** Everything that runs application code for the admin panel. */
@@ -24,6 +26,8 @@ const ANONYMOUS_API = new Set([
   'GET /api/users/me',
   'GET /api/users/init',
 ])
+/** The technical address, with or without the final dot that DNS allows. */
+const TECHNICAL_HOST = /\.workers\.dev\.?$/
 const PUBLIC_FILE = /^\/api\/media\/file\/[^/]+$/
 
 function reject(status: number, message: string, headers: HeadersInit = {}): Response {
@@ -58,7 +62,13 @@ export async function guard(
   const { method, headers } = request
   if (!METHODS.has(method)) return reject(405, 'Method not allowed.')
 
-  const path = normalizePath(new URL(request.url).pathname)
+  const url = new URL(request.url)
+  // The technical address is for the owners only, the public site gets its own domain.
+  if (TECHNICAL_HOST.test(url.hostname) && !(await context.passedAccess())) {
+    return reject(403, 'You are not allowed to perform this action.')
+  }
+
+  const path = normalizePath(url.pathname)
   if (path === undefined) return reject(400, 'Bad request.')
 
   // Payload lets anyone create the first account while there are none. Accounts are created with
