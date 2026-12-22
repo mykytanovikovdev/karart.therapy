@@ -12,7 +12,6 @@
   "scripts": {
     "dev": "next dev",
     "build": "pnpm generate:env && NODE_OPTIONS='--no-deprecation --max-old-space-size=8000' next build --webpack",
-    "start": "next start",
     "build:worker": "opennextjs-cloudflare build && wrangler deploy --dry-run --outdir .wrangler/dry-run",
     "live": "node scripts/live.mjs",
     "deploy": "node scripts/deploy.mjs",

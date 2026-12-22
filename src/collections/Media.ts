@@ -12,11 +12,10 @@ export const Media: CollectionConfig = {
   },
   fields: [{ name: 'alt', type: 'text', required: true }],
   upload: {
-    // Cropping needs sharp, which Workers do not have. The focal point is only stored here
-    // and applied with CSS when the image is rendered.
+    // Cropping needs sharp, which does not run on Workers.
     crop: false,
     focalPoint: true,
-    // HEIC and other formats that Cloudflare Images cannot transform are rejected on upload.
+    // Formats that Cloudflare Images can transform, so no HEIC.
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp', 'image/avif'],
   },
 }

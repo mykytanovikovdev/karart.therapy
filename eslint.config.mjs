@@ -19,6 +19,7 @@ export default defineConfig([
     'sandbox/',
     '.playwright-mcp/',
   ]),
+  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   ...nextVitals,
   ...nextTypescript,
   {
