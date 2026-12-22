@@ -26,7 +26,7 @@ async function loadKeys(teamDomain: string): Promise<Map<string, CryptoKey>> {
   })
   if (!response.ok) throw new Error(`Access keys: HTTP ${response.status}`)
 
-  const { keys } = (await response.json()) as { keys: (JsonWebKey & { kid: string })[] }
+  const { keys } = await response.json<{ keys: (JsonWebKey & { kid: string })[] }>()
   return new Map(
     await Promise.all(
       keys.map(

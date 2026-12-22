@@ -8,15 +8,15 @@ next.
 
 ## Stack
 
-| Part        | Choice                                                       |
-| ----------- | ------------------------------------------------------------ |
-| Application | Next.js 16 (App Router), React 19, TypeScript in strict mode |
-| CMS         | Payload 3, inside the same application, at `/admin`          |
-| Hosting     | Cloudflare Workers through OpenNext                          |
-| Data        | D1 (SQLite) for content, R2 for files and rendered pages     |
-| Styles      | SCSS modules                                                 |
-| Checks      | ESLint, Stylelint, Prettier, Vitest, Playwright, gitleaks    |
-| Delivery    | GitHub Actions for checks, Workers Builds for deployment     |
+| Part        | Choice                                                          |
+| ----------- | --------------------------------------------------------------- |
+| Application | Next.js 16 (App Router), React 19, TypeScript in strict mode    |
+| CMS         | Payload 3, inside the same application, at `/admin`             |
+| Hosting     | Cloudflare Workers through OpenNext                             |
+| Data        | D1 (SQLite) for content, R2 for files and rendered pages        |
+| Styles      | SCSS modules                                                    |
+| Checks      | ESLint, Stylelint, Prettier, knip, Vitest, Playwright, gitleaks |
+| Delivery    | GitHub Actions for checks, Workers Builds for deployment        |
 
 ## Getting started
 
@@ -36,19 +36,20 @@ needed.
 
 ## Commands
 
-| Command               | What it does                                                                 |
-| --------------------- | ---------------------------------------------------------------------------- |
-| `pnpm dev`            | Development server                                                           |
-| `pnpm check`          | Everything except e2e: format, linters, types, licences, tests, Worker build |
-| `pnpm test`           | Unit and integration tests, the latter on a fresh local database             |
-| `pnpm test:e2e`       | Browser tests against the built Worker; run `pnpm build:worker` first        |
-| `pnpm build:worker`   | Builds the Worker and lets wrangler bundle it without deploying              |
-| `pnpm preview`        | Runs the Worker locally in the Cloudflare runtime                            |
-| `pnpm generate`       | Types and the admin import map; run after changing collections               |
-| `pnpm migrate:create` | Writes a migration from the current collections                              |
-| `pnpm migrate`        | Applies migrations to the local database                                     |
-| `pnpm user:create`    | Creates an admin account; asks for the password in the terminal              |
-| `pnpm live <command>` | Runs a command against the live database and files                           |
+| Command               | What it does                                                                              |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| `pnpm dev`            | Development server                                                                        |
+| `pnpm check`          | Everything except e2e: format, linters, types, licences, unused code, tests, Worker build |
+| `pnpm check:code`     | The part of it without tests and the build                                                |
+| `pnpm test`           | Unit and integration tests, the latter on a fresh local database                          |
+| `pnpm test:e2e`       | Browser tests against the built Worker; run `pnpm build:worker` first                     |
+| `pnpm build:worker`   | Builds the Worker and lets wrangler bundle it without deploying                           |
+| `pnpm preview`        | Runs the Worker locally in the Cloudflare runtime                                         |
+| `pnpm generate`       | Types and the admin import map; run after changing collections                            |
+| `pnpm migrate:create` | Writes a migration from the current collections                                           |
+| `pnpm migrate`        | Applies migrations to the local database                                                  |
+| `pnpm user:create`    | Creates an admin account; asks for the password in the terminal                           |
+| `pnpm live <command>` | Runs a command against the live database and files                                        |
 
 ## How it works
 

@@ -4,7 +4,7 @@ import { getCloudflareContext, type CloudflareContext } from '@opennextjs/cloudf
 import type { GetPlatformProxyOptions } from 'wrangler'
 
 // Next.js renders pages in child processes, so neither argv nor NODE_ENV tells a build from a Worker.
-const isWorker = globalThis.navigator?.userAgent === 'Cloudflare-Workers'
+const isWorker = navigator.userAgent === 'Cloudflare-Workers'
 
 /** Local data, unless `pnpm live` asked for live data: see docs/deployment.md. */
 async function getNodeContext(): Promise<CloudflareContext> {
