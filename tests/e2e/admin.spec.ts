@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { admin, editor } from '../fixtures'
+import { admin, editor, jpeg } from '../fixtures'
 import { photoFromPhone } from '../photo-from-phone'
 
 async function signIn(page: Page, { email, password }: { email: string; password: string }) {
@@ -54,6 +54,31 @@ test('a photo from a phone is published upright and without coordinates', async 
   expect(size).toEqual([8, 16])
 
   expect(blockedByPolicy).toEqual([])
+})
+
+test('the main place of a photo is set with a finger, a mouse or arrows', async ({
+  page,
+  hasTouch,
+}) => {
+  await signIn(page, admin)
+  await page.goto('/admin/collections/media/create')
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: 'point.jpg', mimeType: 'image/jpeg', buffer: jpeg })
+
+  const photo = page.getByRole('button', { name: /Главное место/ })
+  await expect(photo).toHaveAccessibleName(/50% слева, 50% сверху/)
+  // The picture is 16 by 8 pixels, so only the horizontal position is exact.
+  const position = { x: 4, y: 1 }
+  await (hasTouch ? photo.tap({ position }) : photo.click({ position }))
+  await expect(photo).toHaveAccessibleName(/25% слева, [12]\d% сверху/)
+  await photo.press('ArrowRight')
+
+  await page.getByLabel('Что на фото').fill('Кисти на столе')
+  await page.locator('#action-save').click()
+  await expect(page).toHaveURL(/\/admin\/collections\/media\/\d+/)
+  await page.reload()
+  await expect(photo).toHaveAccessibleName(/30% слева, [12]\d% сверху/)
 })
 
 test('an editor works with photos but not with accounts', async ({ page, browser }, testInfo) => {

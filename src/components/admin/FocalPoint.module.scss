@@ -1,0 +1,79 @@
+.field {
+  margin-bottom: var(--base);
+}
+
+.label,
+.hint {
+  margin: 0;
+}
+
+.hint,
+.crops figcaption {
+  color: var(--theme-elevation-500);
+}
+
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--base);
+  margin-top: calc(var(--base) / 2);
+}
+
+.photo {
+  position: relative;
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: crosshair;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline: 2px solid var(--theme-elevation-800);
+    outline-offset: 2px;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+    max-height: 60vh;
+  }
+}
+
+.point {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #000;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.crops {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  align-content: flex-start;
+  gap: calc(var(--base) / 2);
+  max-width: 260px;
+  margin: 0;
+
+  figcaption {
+    width: 100%;
+  }
+
+  img {
+    height: 120px;
+    object-fit: cover;
+  }
+}
+
+.tall {
+  aspect-ratio: 3 / 4;
+}
+
+.wide {
+  aspect-ratio: 5 / 4;
+}
