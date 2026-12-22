@@ -157,6 +157,8 @@ export interface Media {
    * Одна короткая фраза: для поиска и для тех, кто не видит картинку.
    */
   alt: string;
+  focalX?: number | null;
+  focalY?: number | null;
   _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -167,8 +169,6 @@ export interface Media {
   filesize?: number | null;
   width?: number | null;
   height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -275,6 +275,8 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  focalX?: T;
+  focalY?: T;
   _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -285,8 +287,6 @@ export interface MediaSelect<T extends boolean = true> {
   filesize?: T;
   width?: T;
   height?: T;
-  focalX?: T;
-  focalY?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

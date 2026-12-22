@@ -1,4 +1,9 @@
-import { APIError, type CollectionBeforeOperationHook, type CollectionConfig } from 'payload'
+import {
+  APIError,
+  type CollectionBeforeOperationHook,
+  type CollectionConfig,
+  type NumberField,
+} from 'payload'
 
 import { stripMetadata } from '@/lib/strip-metadata'
 
@@ -21,6 +26,17 @@ const removeMetadata: CollectionBeforeOperationHook = ({ req }) => {
   }
 }
 
+/** Percent from the left or from the top. The component focalPoint sets both. */
+const coordinate = (name: 'focalX' | 'focalY'): NumberField => ({
+  name,
+  type: 'number',
+  // A plain number would become a part of the schema and rebuild the table.
+  defaultValue: () => 50,
+  min: 0,
+  max: 100,
+  admin: { hidden: true },
+})
+
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Фото', plural: 'Фото' },
@@ -40,11 +56,21 @@ export const Media: CollectionConfig = {
       required: true,
       admin: { description: 'Одна короткая фраза: для поиска и для тех, кто не видит картинку.' },
     },
+    coordinate('focalX'),
+    coordinate('focalY'),
+    {
+      name: 'focalPoint',
+      type: 'ui',
+      admin: {
+        components: { Field: '/components/admin/FocalPoint#FocalPoint' },
+        disableListColumn: true,
+      },
+    },
   ],
   upload: {
-    // Cropping needs sharp, which does not run on Workers.
+    // Both need sharp, which does not run on Workers. The fields above replace the focal point.
     crop: false,
-    focalPoint: true,
+    focalPoint: false,
     // removeMetadata has to know every format in this list.
     mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
     pasteURL: false,

@@ -5,7 +5,7 @@ const config: KnipConfig = {
   payload: false,
   entry: ['open-next.config.ts', 'scripts/*', 'src/payload.config.ts', 'src/migrations/index.ts'],
   ignore: ['src/payload-types.ts'],
-  project: ['*.{ts,mts,mjs}', '{scripts,src,tests}/**/*.{ts,tsx,mjs}'],
+  project: ['*.{ts,mts,mjs}', '{scripts,src,tests}/**/*.{ts,tsx,js,mjs}'],
 }
 
 export default config
