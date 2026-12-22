@@ -24,11 +24,13 @@ function isCli(): boolean {
  * Bindings for code that runs in Node: dev server, build, migrations, tests.
  *
  * Everything is local by default. The live database and files are used only when
- * REMOTE_BINDINGS=true is set explicitly, so a build or a test can never touch them by accident.
+ * REMOTE_BINDINGS=true is set explicitly (`pnpm live`, which also writes live.json), so a build or a test can never touch them by accident.
  */
 async function getLocalContext(): Promise<CloudflareContext> {
+  const isLive = process.env.REMOTE_BINDINGS === 'true'
   const options: GetPlatformProxyOptions = {
-    remoteBindings: process.env.REMOTE_BINDINGS === 'true',
+    remoteBindings: isLive,
+    configPath: isLive ? path.join('.wrangler', 'live.json') : undefined,
     persist: process.env.LOCAL_STATE_DIR ? { path: process.env.LOCAL_STATE_DIR } : true,
   }
 
