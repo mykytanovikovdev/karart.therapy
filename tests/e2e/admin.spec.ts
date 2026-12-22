@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-import { editor } from './editor'
+import { editor, png } from '../fixtures'
 
 test('an editor signs in, uploads a photo and visitors can see it', async ({
   page,
@@ -25,10 +25,7 @@ test('an editor signs in, uploads a photo and visitors can see it', async ({
   await page.locator('input[type="file"]').setInputFiles({
     name,
     mimeType: 'image/png',
-    buffer: Buffer.from(
-      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
-      'base64',
-    ),
+    buffer: png,
   })
   await page.locator('#field-alt').fill('A pixel')
   await page.locator('#action-save').click()

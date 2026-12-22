@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { hasSession } from '@/security/session'
 
-import { makeToken, payloadSecret } from './helpers'
+import { makeToken, payloadSecret } from '../session-token'
 
 const check = (headers: HeadersInit) => hasSession(new Headers(headers), payloadSecret)
 

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { guard, type GuardContext } from '@/security/guard'
 import { MAX_ANONYMOUS_BODY, MAX_EDITOR_BODY } from '@/security/limits'
 
-import { makeToken, payloadSecret } from './helpers'
+import { makeToken, payloadSecret } from '../session-token'
 
 const passedAccess = vi.fn<GuardContext['passedAccess']>()
 const allowAuthAttempt = vi.fn<GuardContext['allowAuthAttempt']>()
@@ -72,6 +72,15 @@ describe('visitors', () => {
     '/api/media/file/%2e%2e%2f%2e%2e%2fusers',
   ])('cannot reach %s', async (path) => {
     expect(await send(path)).toBe(403)
+  })
+
+  it.each([
+    '/_next/data/build/api/media.json',
+    '//_next/data/build/api',
+    '/%5fnext/data/build/api',
+  ])('cannot go around the rules through %s', async (path) => {
+    expect(await send(path)).toBe(404)
+    expect(await send(path, { signedIn: true })).toBe(404)
   })
 
   it('cannot create the first account, even signed in', async () => {

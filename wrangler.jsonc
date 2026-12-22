@@ -1,7 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "karart-therapy",
-  // Wraps the worker that OpenNext generates
   "main": "worker.ts",
   "compatibility_date": "2026-12-15",
   // nodejs_compat: Payload and Next.js use Node.js APIs.
@@ -30,13 +29,11 @@
   // Counted per visitor and per Cloudflare location, see src/security/guard.ts
   "ratelimits": [
     {
-      // Sign-in and password reset
       "name": "AUTH_RATE_LIMITER",
       "namespace_id": "2001",
       "simple": { "limit": 10, "period": 60 },
     },
     {
-      // Admin pages and API
       "name": "ADMIN_RATE_LIMITER",
       "namespace_id": "2002",
       "simple": { "limit": 600, "period": 60 },
@@ -49,7 +46,6 @@
   },
   "d1_databases": [
     {
-      // Site content and accounts
       "binding": "D1",
       "database_name": "karart-therapy",
       "database_id": "06414465-b9ed-41e3-ac87-c46efb631a83",
@@ -63,12 +59,10 @@
   ],
   "r2_buckets": [
     {
-      // Uploaded files
       "binding": "R2",
       "bucket_name": "karart-therapy",
     },
     {
-      // Rendered pages
       "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "karart-therapy-cache",
     },

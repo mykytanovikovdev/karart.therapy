@@ -31,7 +31,6 @@ export default buildConfig({
     // migrated database fails on existing indexes.
     push: false,
   }),
-  // How deep a request may ask for related documents
   defaultDepth: 1,
   maxDepth: 4,
   editor: lexicalEditor(),

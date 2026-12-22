@@ -1,9 +1,4 @@
-/**
- * Who a rate limit is counted for.
- *
- * An IPv6 subscriber gets a whole /64 network, so counting single addresses would let one person
- * start over with a new address every time.
- */
+/** An IPv6 subscriber owns a whole /64 network and could take a new address for every attempt. */
 export function clientKey(ip: string): string {
   if (!ip.includes(':')) return ip
 

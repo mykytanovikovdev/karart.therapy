@@ -20,7 +20,7 @@ next.
 
 ## Getting started
 
-You need Node.js from `.nvmrc`, pnpm through Corepack, and gitleaks (`brew install gitleaks`).
+You need Node.js from [.nvmrc](.nvmrc), pnpm through Corepack, and gitleaks (`brew install gitleaks`).
 
 ```bash
 corepack enable
@@ -60,14 +60,13 @@ src/
   content/ui.ru.ts     interface strings
   lib/cloudflare.ts    access to D1 and R2 in every environment
   migrations/          database schema history
-  security/            request guard, limits and security headers
+  security/            request guard, limits and security headers, see docs/security.md
   payload.config.ts
 worker.ts              entry point of the Worker
 tests/                 see tests/README.md
 ```
 
-Pages are rendered once and stored in R2. Publishing in the admin panel refreshes only the pages
-that changed, so visitors get static HTML with current content.
+Pages are rendered during a build, stored in R2 and served as static HTML.
 
 ## Why this way
 
@@ -75,26 +74,27 @@ that changed, so visitors get static HTML with current content.
   reached only through `pnpm live`, so no routine command can change it by accident.
 - **Migrations only.** Payload can push schema changes straight to a development database. That is
   off: on a migrated database it fails, and it hides mistakes that would surface in production.
-- **OpenNext, not vinext.** Cloudflare now suggests vinext for new projects, but Payload supports it
-  only through an experimental community plugin, while the official Payload template uses OpenNext.
+- **OpenNext, not vinext.** Cloudflare now suggests [vinext](https://github.com/cloudflare/vinext) for
+  new projects, but Payload supports it
+  only through an [experimental community
+  plugin](https://github.com/block65/vite-plugin-vinext-payload), while the official Payload template uses OpenNext.
 - **No GraphQL.** The site reads content through the Local API, the admin panel through REST.
 
 ## Pitfalls & gotchas
 
-- **D1 migrations are not atomic.** A failed migration leaves the schema half changed. Read the
-  generated SQL and try it on a copy of the data first.
+- **D1 migrations are not atomic.** Read the generated SQL and try it on a copy of the data first.
+  What to do when one fails: [docs/deployment.md](docs/deployment.md#failure-modes).
 - **One build worker.** Next.js would start several processes, each opening the same SQLite file,
-  and fail with `SQLITE_BUSY_RECOVERY`. See `next.config.ts`.
-- **wrangler must stay out of the bundle.** `src/lib/cloudflare.ts` imports it by a computed name.
-  Do not simplify that line: minifiers evaluate simpler forms, and the Worker stops building.
+  and fail with `SQLITE_BUSY_RECOVERY`. See [next.config.ts](next.config.ts).
+- **wrangler must stay out of the bundle.** [src/lib/cloudflare.ts](src/lib/cloudflare.ts) imports it by a
+  computed name: bundled, it adds 10 MB and the Worker stops building.
 - **Password hashing.** Workers allow 100,000 PBKDF2 iterations at most; Payload defaults to
   600,000, which fails only after deployment.
 - **Versions are exact.** Payload, Next.js, OpenNext and wrangler depend on each other closely.
   Update them together, in a separate pull request, and run `pnpm preview`.
-- **Overrides.** `pnpm-workspace.yaml` replaces a vulnerable transitive package. Remove the override
+- **Overrides.** [pnpm-workspace.yaml](pnpm-workspace.yaml) replaces a vulnerable transitive package. Remove the override
   when the package that pins it catches up.
 - **ESLint stays on 9** until the React plugin in `eslint-config-next` supports 10.
-- **Never deploy from your machine.** OpenNext copies the values from a local `.env` into the Worker.
 
 ## Deployment
 

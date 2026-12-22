@@ -1,8 +1,4 @@
-// Runs a command against the live database and files: `pnpm live pnpm user:create`.
-//
-// wrangler connects to live data only for bindings marked `remote`. That mark must not be in
-// wrangler.jsonc, or `pnpm preview` would use live data too, so it goes into a temporary copy that
-// src/lib/cloudflare.ts reads when REMOTE_BINDINGS=true.
+// Runs a command against the live database and files, see docs/deployment.md.
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -19,8 +15,7 @@ mkdirSync(path.join(root, '.wrangler'), { recursive: true })
 writeFileSync(
   path.join(root, '.wrangler', 'live.json'),
   JSON.stringify({
-    // wrangler reaches live data through a temporary session on <name>.<account>.workers.dev. The
-    // address of the site itself is behind Cloudflare Access, which would stop the session.
+    // The session of wrangler uses this name as its address; that of the site is behind Access.
     name: `${config.name}-live-data`,
     compatibility_date: config.compatibility_date,
     compatibility_flags: config.compatibility_flags,

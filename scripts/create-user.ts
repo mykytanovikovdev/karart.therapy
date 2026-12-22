@@ -1,14 +1,11 @@
-/**
- * Creates an admin account: `pnpm user:create`.
- *
- * Asks for the email and password in the terminal. Without a terminal it reads two lines from
- * standard input. The password never appears in command arguments, output or shell history.
- */
+// The password never appears in command arguments, output or shell history.
 import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
 
 import config from '@payload-config'
 import { getPayload } from 'payload'
+
+import { MIN_PASSWORD_LENGTH } from '@/security/limits'
 
 let muted = false
 const output = new Writable({
@@ -30,7 +27,10 @@ async function ask(question: string, secret = false): Promise<string> {
 }
 
 const email = await ask('Email: ')
-const password = await ask('Password (at least 14 characters, not shown): ', true)
+const password = await ask(
+  `Password (at least ${MIN_PASSWORD_LENGTH} characters, not shown): `,
+  true,
+)
 terminal.close()
 
 const payload = await getPayload({ config })

@@ -4,10 +4,7 @@ import { MIN_PASSWORD_LENGTH } from '@/security/limits'
 
 import { signedIn } from './access'
 
-/**
- * Payload accepts passwords from three characters. This field overrides its rule for new accounts,
- * password changes and password resets. It is virtual: only the hash is ever stored.
- */
+/** Overrides the rule of Payload, which accepts three characters. Only the hash is ever stored. */
 const password: TextField = {
   name: 'password',
   type: 'text',
@@ -31,8 +28,7 @@ export const Users: CollectionConfig = {
       sameSite: 'Strict',
       secure: process.env.SERVER_URL?.startsWith('https://') ?? true,
     },
-    // Slows down guessing one account from many addresses. Guessing from one address is stopped
-    // earlier, by the rate limit in src/security/guard.ts.
+    // Against guessing from many addresses; one address is stopped earlier, by the guard.
     maxLoginAttempts: 10,
     lockTime: 10 * 60 * 1000,
   },

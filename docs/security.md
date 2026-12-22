@@ -8,21 +8,21 @@ it safely.
 
 ## How it works
 
-Every request that is not a static file goes through `worker.ts`:
+Every request that is not a static file goes through [worker.ts](../worker.ts):
 
 ```
 visitor → Cloudflare DDoS protection → Access (technical address) → guard → Next.js and Payload → access rules → D1 / R2
 ```
 
-| Layer           | Where                      | What it does                                                           |
-| --------------- | -------------------------- | ---------------------------------------------------------------------- |
-| Request guard   | `src/security/guard.ts`    | Rejects by session, size, method and frequency before reading the body |
-| Access check    | `src/security/access.ts`   | On `*.workers.dev`, verifies that Cloudflare Access let the visitor in |
-| Session check   | `src/security/session.ts`  | Verifies the signature and expiry of the session token                 |
-| Access rules    | `src/collections/`         | Payload decides what an account may read and change                    |
-| Browser headers | `src/security/headers.ts`  | Content Security Policy, HSTS, no embedding in other sites             |
-| Limits          | `src/security/limits.ts`   | Sizes and password length in one place                                 |
-| CPU limit       | `wrangler.jsonc`, `limits` | Stops a single request that takes too long                             |
+| Layer           | Where                                                                     | What it does                                                           |
+| --------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Request guard   | [src/security/guard.ts](../src/security/guard.ts)                         | Rejects by session, size, method and frequency before reading the body |
+| Access check    | [src/security/cloudflare-access.ts](../src/security/cloudflare-access.ts) | On `*.workers.dev`, verifies that Cloudflare Access let the visitor in |
+| Session check   | [src/security/session.ts](../src/security/session.ts)                     | Verifies the signature and expiry of the session token                 |
+| Access rules    | [src/collections/](../src/collections/)                                   | Payload decides what an account may read and change                    |
+| Browser headers | [src/security/headers.ts](../src/security/headers.ts)                     | Content Security Policy, HSTS, no embedding in other sites             |
+| Limits          | [src/security/limits.ts](../src/security/limits.ts)                       | Sizes and password length in one place                                 |
+| CPU limit       | [wrangler.jsonc](../wrangler.jsonc), `limits`                             | Stops a single request that takes too long                             |
 
 ## Limits
 
@@ -46,8 +46,9 @@ of its locations and approximately, so these limits slow an attack down; they ar
 4. A new collection is closed by default: its access rules are written out and tested.
 5. `*.workers.dev` answers only to people whom Cloudflare Access let in. Static files (scripts, styles)
    are served before the Worker and are covered by Access alone.
-6. Deployment happens from a clean checkout, never from a developer's machine: OpenNext copies the
-   values from a local `.env` into the Worker.
+6. Nothing under `/_next` reaches the application. OpenNext turns `/_next/data/<build>/api/users.json`
+   into `/api/users` after the guard, which would lift every rule for the API.
+7. Deployment happens [from a clean checkout only](deployment.md#decisions-and-alternatives).
 
 ## Decisions and alternatives
 
@@ -57,8 +58,9 @@ of its locations and approximately, so these limits slow an attack down; they ar
   has the rate limit bindings at hand.
 - **Access is checked twice.** Cloudflare stops strangers before the Worker runs, and the Worker
   verifies the signature again. If Access is switched off by mistake, the address closes instead of
-  opening. `ctx.access` would be simpler, but Cloudflare does not pass it to Workers with static
-  assets.
+  opening. `ctx.access` would be simpler, but Cloudflare [does not pass
+  it](https://developers.cloudflare.com/workers/configuration/cloudflare-access/#ctxaccess-limitations)
+  to Workers with static assets.
 - **`'unsafe-inline'` for scripts.** A nonce would make every page dynamic. The policy still blocks
   scripts, forms and requests that point to other sites.
 - **A length instead of character rules for passwords.** Length matters more, and a long phrase is
@@ -68,7 +70,7 @@ of its locations and approximately, so these limits slow an attack down; they ar
 
 - **`PAYLOAD_SECRET` is missing:** no session is valid and the admin panel is closed. The public site
   keeps working.
-- **`ZERO_TRUST_AUD` is empty or wrong, or the keys of Access cannot be loaded:** `*.workers.dev` answers
+- **`ZERO_TRUST_AUD` is empty or wrong, or the keys of Access were never loaded:** `*.workers.dev` answers
   403 to everybody.
 - **`PAYLOAD_SECRET` is changed:** everybody has to sign in again. This is also how to end all
   sessions after a leak.
@@ -77,14 +79,14 @@ of its locations and approximately, so these limits slow an attack down; they ar
 
 ## How it is tested
 
-- `tests/unit/` covers every guard rule, forged and expired tokens, Access keys and address grouping.
-- `tests/int/access.test.ts` covers access rules and the password policy.
-- `tests/e2e/security.spec.ts` attacks the built Worker: oversized bodies, password guessing,
-  registering the first account, listing files, entering `*.workers.dev` without Access.
+- [tests/unit/](../tests/unit/) covers every guard rule, forged and expired tokens, Access keys and address grouping.
+- [tests/int/access.test.ts](../tests/int/access.test.ts) covers access rules and the password policy.
+- [tests/e2e/security.spec.ts](../tests/e2e/security.spec.ts) attacks the built Worker: oversized bodies, password guessing,
+  registering the first account, listing files, going around the guard, entering `*.workers.dev` without Access.
 
 ## How to change it safely
 
-- When a page needs a new external service, extend the policy in `headers.ts` by that one address.
+- When a page needs a new external service, extend the policy in [headers.ts](../src/security/headers.ts) by that one address.
 - When visitors need a new API address, add the exact method and path to `ANONYMOUS_API`.
 - After any change here, break the rule by hand and make sure a test fails.
 

@@ -14,13 +14,16 @@ interface CachedKeys {
 
 const ALGORITHM = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }
 const KEYS_LIFETIME = 60 * 60 * 1000
-/** A token with an unknown key makes the Worker look for new keys, but not more often than this. */
+/** Invented key names must not turn into a flood of requests to Cloudflare. */
 const RELOAD_PAUSE = 60 * 1000
+const RELOAD_TIMEOUT = 5 * 1000
 
 const cache = new Map<string, CachedKeys>()
 
 async function loadKeys(teamDomain: string): Promise<Map<string, CryptoKey>> {
-  const response = await fetch(`${teamDomain}/cdn-cgi/access/certs`)
+  const response = await fetch(`${teamDomain}/cdn-cgi/access/certs`, {
+    signal: AbortSignal.timeout(RELOAD_TIMEOUT),
+  })
   if (!response.ok) throw new Error(`Access keys: HTTP ${response.status}`)
 
   const { keys } = (await response.json()) as { keys: (JsonWebKey & { kid: string })[] }
@@ -44,17 +47,19 @@ async function findKey(teamDomain: string, kid: string): Promise<CryptoKey | und
   if (known && age < KEYS_LIFETIME) return known
   if (cached && !known && age < RELOAD_PAUSE) return undefined
 
-  const keys = await loadKeys(teamDomain)
-  cache.set(teamDomain, { keys, loadedAt: Date.now() })
-  return keys.get(kid)
+  try {
+    const keys = await loadKeys(teamDomain)
+    cache.set(teamDomain, { keys, loadedAt: Date.now() })
+    return keys.get(kid)
+  } catch (error) {
+    console.error('Cannot load the keys of Cloudflare Access', error)
+    return known
+  }
 }
 
 /**
- * Whether Cloudflare Access let this visitor in.
- *
- * Access stands in front of the Worker, so normally only such requests arrive. The check is for the
- * day when Access is switched off or set up wrongly: then nobody gets in instead of everybody.
- * `ctx.access` would be simpler, but it does not reach a Worker that has static assets.
+ * Whether Cloudflare Access let this visitor in. The second lock for the day when Access itself is
+ * switched off or set up wrongly, see docs/security.md.
  */
 export async function passedAccess(
   headers: Headers,
@@ -68,11 +73,6 @@ export async function passedAccess(
   if (claims.iss !== teamDomain || !isCurrent(claims)) return false
   if (!Array.isArray(claims.aud) || !claims.aud.includes(audience)) return false
 
-  try {
-    const key = await findKey(teamDomain, header.kid)
-    return key !== undefined && (await crypto.subtle.verify(ALGORITHM, key, signature, signed))
-  } catch (error) {
-    console.error('Cannot check the Access token', error)
-    return false
-  }
+  const key = await findKey(teamDomain, header.kid)
+  return key !== undefined && (await crypto.subtle.verify(ALGORITHM, key, signature, signed))
 }

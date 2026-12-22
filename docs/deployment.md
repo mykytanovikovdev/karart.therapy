@@ -12,9 +12,9 @@ pull request → GitHub Actions: checks, secrets, audit → merge to main
             → Cloudflare Workers Builds: pnpm run deploy → live site
 ```
 
-`pnpm run deploy` (`scripts/deploy.mjs`) does four things and stops at the first failure:
+`pnpm run deploy` ([scripts/deploy.mjs](../scripts/deploy.mjs)) does four things and stops at the first failure:
 
-1. Prints the Time Travel bookmark of the database, the point to return to.
+1. Prints the [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) bookmark of the database, the point to return to.
 2. Applies new migrations to the live database.
 3. Builds the site. Pages are rendered from live content.
 4. Uploads the Worker, its static files and the rendered pages.
@@ -29,7 +29,7 @@ Until the last step the previous version keeps serving visitors.
 | Secrets | gitleaks over the whole history                            | Pull requests and `main`   |
 | Audit   | Known vulnerabilities of high severity in the dependencies | The same, and every Monday |
 
-Workflows have read-only access to the repository and use no secrets, so a pull request from a fork
+The workflow is [ci.yml](../.github/workflows/ci.yml). It has read-only access to the repository and uses no secrets, so a pull request from a fork
 has nothing to steal. Actions are pinned by commit.
 
 ## Settings in Cloudflare
@@ -41,7 +41,7 @@ has nothing to steal. Actions are pinned by commit.
 | Worker secret `PAYLOAD_SECRET` | `openssl rand -hex 32`, passed to `wrangler secret put` through a pipe                              |
 | Worker → Security → Access     | The whole Worker, allowed for the owners' addresses                                                 |
 
-`ZERO_TRUST_TEAM_DOMAIN` and `ZERO_TRUST_AUD` in `wrangler.jsonc` tell the Worker whose signature to expect.
+`ZERO_TRUST_TEAM_DOMAIN` and `ZERO_TRUST_AUD` in [wrangler.jsonc](../wrangler.jsonc) tell the Worker whose signature to expect.
 They are not secret. While `ZERO_TRUST_AUD` is empty, the `*.workers.dev` address answers 403 to
 everybody.
 
@@ -75,6 +75,8 @@ out one deploy later than the code that stopped using it.
 
 ## Failure modes
 
+- **Two merges in a row:** their builds may overlap, and D1 has no lock for migrations. Merge the next
+  pull request after the previous deploy has finished.
 - **"The domain … is behind Cloudflare Access" in a build:** wrangler and OpenNext reach live data
   through temporary sessions with names of their own, `karart-therapy-live-data` and
   `open-next-cache-populate`. Access must protect only the `karart-therapy` Worker. "Protect all
