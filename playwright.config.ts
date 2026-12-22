@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 import { access } from './tests/e2e/cloudflare-access'
-import { editor } from './tests/fixtures'
+import { admin } from './tests/fixtures'
 
 const port = 3100
 const url = `http://localhost:${port}`
@@ -25,7 +25,7 @@ export default defineConfig({
     command: [
       `rm -rf ${state}`,
       'pnpm migrate',
-      `printf '%s\\n%s\\n' '${editor.email}' '${editor.password}' | pnpm user:create`,
+      `printf '%s\\n%s\\n' '${admin.email}' '${admin.password}' | pnpm user:create`,
       `pnpm exec opennextjs-cloudflare preview -- --local --port ${port} --persist-to ${state}` +
         ` --var PAYLOAD_SECRET:${secret} --var SERVER_URL:${url}` +
         ` --var ZERO_TRUST_TEAM_DOMAIN:${access.issuer} --var ZERO_TRUST_AUD:${access.audience}` +

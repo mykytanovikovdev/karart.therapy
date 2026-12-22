@@ -1,8 +1,10 @@
-import type { CollectionConfig, TextField } from 'payload'
+import type { CollectionConfig, SelectField, TextField } from 'payload'
 
 import { MIN_PASSWORD_LENGTH } from '@/security/limits'
 
-import { signedIn } from './access'
+import { adminOrSelf, isAdmin } from './access'
+
+const WEEK = 7 * 24 * 60 * 60
 
 /** Overrides the rule of Payload, which accepts three characters. Only the hash is ever stored. */
 const password: TextField = {
@@ -19,9 +21,25 @@ const password: TextField = {
     `Пароль должен быть не короче ${MIN_PASSWORD_LENGTH} символов.`,
 }
 
+const role: SelectField = {
+  name: 'role',
+  type: 'select',
+  label: 'Роль',
+  required: true,
+  defaultValue: 'editor',
+  options: [
+    { label: 'Администратор', value: 'admin' },
+    { label: 'Редактор', value: 'editor' },
+  ],
+  access: { update: isAdmin },
+  admin: { description: 'Администратор управляет аккаунтами, редактор — только содержимым сайта.' },
+}
+
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: { singular: 'Аккаунт', plural: 'Аккаунты' },
   auth: {
+    tokenExpiration: WEEK,
     // The session lives in an httpOnly cookie, so the token is not needed in responses.
     removeTokenFromResponses: true,
     cookies: {
@@ -32,14 +50,19 @@ export const Users: CollectionConfig = {
     maxLoginAttempts: 10,
     lockTime: 10 * 60 * 1000,
   },
-  admin: { useAsTitle: 'email' },
+  admin: {
+    useAsTitle: 'email',
+    defaultColumns: ['email', 'role', 'updatedAt'],
+    hidden: ({ user }) => user.role !== 'admin',
+    hideAPIURL: true,
+  },
   access: {
-    create: signedIn,
-    read: signedIn,
-    update: signedIn,
-    delete: signedIn,
-    unlock: signedIn,
+    create: isAdmin,
+    read: adminOrSelf,
+    update: adminOrSelf,
+    delete: isAdmin,
+    unlock: isAdmin,
     admin: ({ req }) => Boolean(req.user),
   },
-  fields: [password],
+  fields: [role, password],
 }
