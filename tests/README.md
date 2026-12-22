@@ -9,7 +9,7 @@ Prove that private data stays private and that the application starts and works 
 | Suite   | Covers                                                                                  |
 | ------- | --------------------------------------------------------------------------------------- |
 | `unit/` | Every rule of the request guard, session and Access tokens, address grouping            |
-| `int/`  | What visitors and editors may do with each collection, password policy, file types      |
+| `int/`  | What each role may do with each collection, password policy, uploaded photos            |
 | `e2e/`  | The built Worker in the Cloudflare runtime: sign-in, uploading a photo, attacks, Access |
 
 Not covered yet: page revalidation, the contact form and visual appearance. They arrive together
