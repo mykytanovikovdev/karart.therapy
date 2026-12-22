@@ -14,8 +14,8 @@ const worker: ExportedHandler<CloudflareEnv> = {
       payloadSecret: env.PAYLOAD_SECRET,
       passedAccess: () =>
         passedAccess(request.headers, {
-          teamDomain: env.ACCESS_TEAM_DOMAIN,
-          audience: env.ACCESS_AUD,
+          teamDomain: env.ZERO_TRUST_TEAM_DOMAIN,
+          audience: env.ZERO_TRUST_AUD,
         }),
       allowAuthAttempt: async (key) => (await env.AUTH_RATE_LIMITER.limit({ key })).success,
       allowAdminRequest: async (key) => (await env.ADMIN_RATE_LIMITER.limit({ key })).success,

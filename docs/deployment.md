@@ -39,10 +39,10 @@ has nothing to steal. Actions are pinned by commit.
 | Worker → Settings → Builds     | Production branch `main`, build command empty, deploy command `pnpm run deploy`, preview builds off |
 | Build API token                | A token of its own with edit rights to Workers, R2 and D1 only                                      |
 | Worker secret `PAYLOAD_SECRET` | `openssl rand -hex 32`, passed to `wrangler secret put` through a pipe                              |
-| Worker → Access                | The whole Worker, allowed for the owners' addresses                                                 |
+| Worker → Security → Access     | The whole Worker, allowed for the owners' addresses                                                 |
 
-`ACCESS_TEAM_DOMAIN` and `ACCESS_AUD` in `wrangler.jsonc` tell the Worker whose signature to expect.
-They are not secret. While `ACCESS_AUD` is empty, the `*.workers.dev` address answers 403 to
+`ZERO_TRUST_TEAM_DOMAIN` and `ZERO_TRUST_AUD` in `wrangler.jsonc` tell the Worker whose signature to expect.
+They are not secret. While `ZERO_TRUST_AUD` is empty, the `*.workers.dev` address answers 403 to
 everybody.
 
 ## Working with live data

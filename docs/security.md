@@ -68,7 +68,7 @@ of its locations and approximately, so these limits slow an attack down; they ar
 
 - **`PAYLOAD_SECRET` is missing:** no session is valid and the admin panel is closed. The public site
   keeps working.
-- **`ACCESS_AUD` is empty or wrong, or the keys of Access cannot be loaded:** `*.workers.dev` answers
+- **`ZERO_TRUST_AUD` is empty or wrong, or the keys of Access cannot be loaded:** `*.workers.dev` answers
   403 to everybody.
 - **`PAYLOAD_SECRET` is changed:** everybody has to sign in again. This is also how to end all
   sessions after a leak.

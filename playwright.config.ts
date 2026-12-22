@@ -28,7 +28,7 @@ export default defineConfig({
       `printf '%s\\n%s\\n' '${editor.email}' '${editor.password}' | pnpm user:create`,
       `pnpm exec opennextjs-cloudflare preview -- --local --port ${port} --persist-to ${state}` +
         ` --var PAYLOAD_SECRET:${secret} --var SERVER_URL:${url}` +
-        ` --var ACCESS_TEAM_DOMAIN:${access.issuer} --var ACCESS_AUD:${access.audience}` +
+        ` --var ZERO_TRUST_TEAM_DOMAIN:${access.issuer} --var ZERO_TRUST_AUD:${access.audience}` +
         ' --show-interactive-dev-session=false --log-level warn',
     ].join(' && '),
     url,
