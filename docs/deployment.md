@@ -23,14 +23,17 @@ Until the last step the previous version keeps serving visitors.
 
 ## Checks on GitHub
 
-| Job     | What it does                                               | When                       |
-| ------- | ---------------------------------------------------------- | -------------------------- |
-| Check   | `pnpm check` and browser tests on the built Worker         | Pull requests and `main`   |
-| Secrets | gitleaks over the whole history                            | Pull requests and `main`   |
-| Audit   | Known vulnerabilities of high severity in the dependencies | The same, and every Monday |
+| Job     | What it does                                                     | When                       |
+| ------- | ---------------------------------------------------------------- | -------------------------- |
+| Code    | `pnpm check:code`: format, types, linters, licences, unused code | Pull requests and `main`   |
+| Site    | Tests, the Worker build and browser tests on it                  | Pull requests and `main`   |
+| Secrets | gitleaks over the whole history                                  | Pull requests and `main`   |
+| Audit   | Known vulnerabilities of high severity in the dependencies       | The same, and every Monday |
 
-The workflow is [ci.yml](../.github/workflows/ci.yml). It has read-only access to the repository and uses no secrets, so a pull request from a fork
-has nothing to steal. Actions are pinned by commit.
+A change of documents alone skips Code and Site.
+
+The workflow is [ci.yml](../.github/workflows/ci.yml). It has read-only access to the repository and
+uses no secrets, so a pull request from a fork has nothing to steal. Actions are pinned by commit.
 
 ## Settings in Cloudflare
 
