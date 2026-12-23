@@ -77,6 +77,12 @@ In the admin panel every page of the site is one entry, and its sections go in t
 page: the design decides the order, the editor changes the content. What repeats on several pages lives in
 a collection. Pages and lists have drafts, and visitors get only what is published.
 
+The panel is made for a person who is not a developer. Its start page
+([Dashboard.tsx](src/components/admin/Dashboard.tsx)) begins with everyday tasks, and every section says where it
+is on the site: a new collection or global needs an `admin.description`. Unclear Russian strings of Payload are
+corrected in [payload.ru.ts](src/content/payload.ru.ts). Controls that only a developer needs are hidden in
+[custom.scss](<src/app/(payload)/custom.scss>).
+
 ## Why this way
 
 - **Local by default.** `next build`, migrations and tests use a local database. The live one is
