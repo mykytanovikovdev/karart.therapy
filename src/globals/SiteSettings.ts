@@ -9,7 +9,7 @@ export const SiteSettings: GlobalConfig = {
   typescript: { interface: 'SiteSettings' },
   admin: {
     group: 'Настройки',
-    description: 'Имя и подпись, которые видны на каждой странице.',
+    description: 'Имя и подпись на каждой странице, картинка для ссылок на сайт.',
     hideAPIURL: true,
   },
   access: { read: anyone, update: signedIn },

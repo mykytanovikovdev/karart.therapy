@@ -27,11 +27,12 @@ export const wording = {
     chooseFromExisting: 'Выбрать из загруженных',
   },
   version: {
-    aboutToRestore: 'Вернуть {{label}} к тому, что было {{versionDate}}?',
+    aboutToRestore: 'Вернуть запись ({{label}}) к тому, что было {{versionDate}}?',
     aboutToRestoreGlobal: 'Вернуть «{{label}}» к тому, что было {{versionDate}}?',
     aboutToRevertToPublished: 'Черновик пропадёт, останется то, что сейчас на сайте. Продолжить?',
     aboutToUnpublish: 'Посетители перестанут это видеть. Здесь всё останется как черновик. Убрать?',
     changed: 'Есть изменения, которых ещё нет на сайте',
+    confirmRevertToSaved: 'Вернуть то, что сейчас на сайте?',
     confirmUnpublish: 'Убрать с сайта',
     currentDraft: 'Черновик сейчас',
     draftSavedSuccessfully: 'Черновик сохранён. На сайте его пока не видно.',

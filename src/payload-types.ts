@@ -1017,7 +1017,7 @@ export interface PrivacyPage {
   createdAt?: string | null;
 }
 /**
- * Имя и подпись, которые видны на каждой странице.
+ * Имя и подпись на каждой странице, картинка для ссылок на сайт.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".

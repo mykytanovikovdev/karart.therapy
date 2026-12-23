@@ -202,9 +202,11 @@ test('requests older than 90 days are deleted at night', async ({ request }, tes
 test('the start page leads to everyday tasks and says where things are', async ({ page }) => {
   await signIn(page, admin.email)
   await page.goto('/admin')
-  await expect(page.getByRole('link', { name: /^Цены: тексты страницы/ })).toContainText(
-    'Сами цены — в разделе «Услуги и цены»',
-  )
+  await expect(
+    page.getByRole('link', {
+      name: /^Цены: тексты страницы.+Сами цены — в разделе «Услуги и цены»/,
+    }),
+  ).toBeVisible()
   await page.getByRole('link', { name: /^Добавить анонс/ }).click()
   await expect(page).toHaveURL(/\/admin\/collections\/events\/create/)
   await expect(page.getByRole('button', { name: 'Опубликовать на сайте' })).toBeVisible()

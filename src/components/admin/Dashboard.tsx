@@ -47,7 +47,7 @@ export function Dashboard({ navGroups = [], i18n, payload, user }: DashboardView
     <Gutter className={styles.dashboard}>
       <NewRequests payload={payload} user={user} />
       <section>
-        <h2>{ui.dashboard.question}</h2>
+        <h1>{ui.dashboard.question}</h1>
         <Links items={tasks} className={styles.tasks} />
       </section>
       {navGroups.map(({ label, entities }) => (
