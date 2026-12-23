@@ -1,9 +1,10 @@
-/** Plays Cloudflare Access in tests: signs tokens and publishes the keys to check them with. */
+/** Plays Cloudflare Access: signs tokens and publishes the keys to check them with. */
 const ALGORITHM = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }
 
 export interface TokenOptions {
   issuer: string
   audience: string
+  email?: string
   expiresIn?: number
   alg?: string
   kid?: string
@@ -21,11 +22,11 @@ export async function createIssuer(kid = 'key-1') {
 
   return {
     certs: { keys: [{ ...jwk, kid }] },
-    async sign({ issuer, audience, expiresIn = 60, alg = 'RS256', ...rest }: TokenOptions) {
+    async sign({ issuer, audience, email, expiresIn = 60, alg = 'RS256', ...rest }: TokenOptions) {
       const exp = Math.floor(Date.now() / 1000) + expiresIn
       const signed = [
         encode({ alg, kid: rest.kid ?? kid }),
-        encode({ iss: issuer, aud: [audience], exp, email: 'editor@example.com' }),
+        encode({ iss: issuer, aud: [audience], exp, email }),
       ].join('.')
       const signature = await crypto.subtle.sign(ALGORITHM, privateKey, Buffer.from(signed))
       return `${signed}.${Buffer.from(signature).toString('base64url')}`

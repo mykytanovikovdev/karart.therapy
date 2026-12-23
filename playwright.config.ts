@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { access } from './tests/e2e/cloudflare-access'
+import { access } from './tests/e2e/access'
 import { admin } from './tests/fixtures'
 
 const port = 3100
@@ -21,25 +21,28 @@ export default defineConfig({
     { name: 'phone', use: { ...devices['iPhone 15'], browserName: 'chromium' } },
     { name: 'desktop', use: { ...devices['Desktop Chrome'] }, dependencies: ['phone'] },
   ],
-  webServer: {
-    command: [
-      `rm -rf ${state}`,
-      'pnpm migrate',
-      `printf '%s\\n%s\\n' '${admin.email}' '${admin.password}' | pnpm user:create`,
-      `pnpm exec opennextjs-cloudflare preview -- --local --port ${port} --persist-to ${state}` +
-        ` --var PAYLOAD_SECRET:${secret} --var SERVER_URL:${url}` +
-        ` --var ZERO_TRUST_TEAM_DOMAIN:${access.issuer} --var ZERO_TRUST_AUD:${access.audience}` +
-        ' --show-interactive-dev-session=false --log-level warn',
-    ].join(' && '),
-    url,
-    env: {
-      LOCAL_STATE_DIR: `${state}/v3`,
-      PAYLOAD_SECRET: secret,
-      SERVER_URL: url,
-      WRANGLER_HIDE_BANNER: 'true',
-      WRANGLER_SEND_METRICS: 'false',
+  webServer: [
+    { command: 'node tests/e2e/access-server.ts', url: `${access.issuer}/cdn-cgi/access/certs` },
+    {
+      command: [
+        `rm -rf ${state}`,
+        'pnpm migrate',
+        `pnpm user:create ${admin.email}`,
+        `pnpm exec opennextjs-cloudflare preview -- --local --port ${port} --persist-to ${state}` +
+          ` --var PAYLOAD_SECRET:${secret} --var SERVER_URL:${url}` +
+          ` --var ZERO_TRUST_TEAM_DOMAIN:${access.issuer} --var ZERO_TRUST_AUD:${access.audience}` +
+          ' --show-interactive-dev-session=false --log-level warn',
+      ].join(' && '),
+      url,
+      env: {
+        LOCAL_STATE_DIR: `${state}/v3`,
+        PAYLOAD_SECRET: secret,
+        SERVER_URL: url,
+        WRANGLER_HIDE_BANNER: 'true',
+        WRANGLER_SEND_METRICS: 'false',
+      },
+      reuseExistingServer: false,
+      timeout: 60_000,
     },
-    reuseExistingServer: false,
-    timeout: 60_000,
-  },
+  ],
 })

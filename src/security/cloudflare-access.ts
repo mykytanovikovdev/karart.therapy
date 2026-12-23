@@ -1,12 +1,5 @@
 import { isCurrent, parseJwt } from './jwt'
 
-export interface AccessSettings {
-  /** https://<team>.cloudflareaccess.com */
-  teamDomain: string
-  /** Audience tag of the Access application that protects this Worker. */
-  audience: string
-}
-
 interface CachedKeys {
   keys: Map<string, CryptoKey>
   loadedAt: number
@@ -57,22 +50,18 @@ async function findKey(teamDomain: string, kid: string): Promise<CryptoKey | und
   }
 }
 
-/**
- * Whether Cloudflare Access let this visitor in. The second lock for the day when Access itself is
- * switched off or set up wrongly, see docs/security.md.
- */
-export async function passedAccess(
-  headers: Headers,
-  { teamDomain, audience }: AccessSettings,
-): Promise<boolean> {
+/** Email of the person whom Cloudflare Access let in, see docs/security.md. */
+export async function getAccessEmail(headers: Headers): Promise<string | undefined> {
+  const { ZERO_TRUST_TEAM_DOMAIN: teamDomain, ZERO_TRUST_AUD: audience } = process.env
   const token = parseJwt(headers.get('cf-access-jwt-assertion'))
-  if (!teamDomain || !audience || !token) return false
+  if (!teamDomain || !audience || !token) return undefined
 
   const { header, claims, signed, signature } = token
-  if (header.alg !== 'RS256' || typeof header.kid !== 'string') return false
-  if (claims.iss !== teamDomain || !isCurrent(claims)) return false
-  if (!Array.isArray(claims.aud) || !claims.aud.includes(audience)) return false
+  if (header.alg !== 'RS256' || typeof header.kid !== 'string') return undefined
+  if (claims.iss !== teamDomain || !isCurrent(claims)) return undefined
+  if (!Array.isArray(claims.aud) || !claims.aud.includes(audience)) return undefined
 
   const key = await findKey(teamDomain, header.kid)
-  return key !== undefined && (await crypto.subtle.verify(ALGORITHM, key, signature, signed))
+  if (!key || !(await crypto.subtle.verify(ALGORITHM, key, signature, signed))) return undefined
+  return typeof claims.email === 'string' ? claims.email.toLowerCase() : undefined
 }

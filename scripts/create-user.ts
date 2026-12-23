@@ -1,44 +1,10 @@
-// The password never appears in command arguments, output or shell history.
-import { createInterface } from 'node:readline/promises'
-import { Writable } from 'node:stream'
-
 import config from '@payload-config'
 import { getPayload } from 'payload'
 
-import { MIN_PASSWORD_LENGTH } from '@/security/limits'
-
-let muted = false
-const output = new Writable({
-  write(chunk: Buffer, _encoding, done) {
-    if (!muted) process.stdout.write(chunk)
-    done()
-  },
-})
-const terminal = createInterface({ input: process.stdin, output, terminal: process.stdin.isTTY })
-const lines = terminal[Symbol.asyncIterator]()
-
-async function ask(question: string, secret = false): Promise<string> {
-  process.stdout.write(question)
-  muted = secret
-  const { value } = (await lines.next()) as { value?: string }
-  muted = false
-  if (secret) process.stdout.write('\n')
-  return value?.trim() ?? ''
-}
-
-const email = await ask('Email: ')
-const password = await ask(
-  `Password (at least ${MIN_PASSWORD_LENGTH} characters, not shown): `,
-  true,
-)
-terminal.close()
+const email = process.argv.at(-1) ?? ''
+if (!email.includes('@')) throw new Error('Usage: pnpm user:create name@example.com')
 
 const payload = await getPayload({ config })
-try {
-  await payload.create({ collection: 'users', data: { email, password, role: 'admin' } })
-  console.log(`Account created: ${email}`)
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error)
-  process.exitCode = 1
-}
+await payload.create({ collection: 'users', data: { email, role: 'admin' } })
+console.log(`Administrator created: ${email}`)
 process.exit()

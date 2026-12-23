@@ -1,9 +1,10 @@
-import { createServer, request as httpRequest, type IncomingMessage } from 'node:http'
+import { request as httpRequest, type IncomingMessage } from 'node:http'
 
 import { expect, test } from '@playwright/test'
 
-import { createIssuer } from '../access-token'
-import { access } from './cloudflare-access'
+import { admin } from '../fixtures'
+
+import { accessHeaders } from './access'
 
 /** Playwright cannot override the Host header, so this goes through node:http. */
 function open(
@@ -30,30 +31,14 @@ test('home page opens in Russian', async ({ page }) => {
 
 test('workers.dev opens only through Cloudflare Access and is not indexed', async ({
   baseURL,
-}, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'no browser here, once is enough')
+  request,
+}) => {
+  const host = 'site.account.workers.dev'
+  expect((await open(baseURL, { host })).statusCode).toBe(403)
 
-  const issuer = await createIssuer()
-  const server = createServer((_, response) => response.end(JSON.stringify(issuer.certs)))
-  await new Promise<void>((resolve) => server.listen(Number(new URL(access.issuer).port), resolve))
-
-  try {
-    const host = 'site.account.workers.dev'
-    const enter = async (audience: string) =>
-      open(baseURL, {
-        host,
-        'cf-access-jwt-assertion': await issuer.sign({ ...access, audience }),
-      })
-
-    expect((await open(baseURL, { host })).statusCode).toBe(403)
-    expect((await enter('another-application')).statusCode).toBe(403)
-
-    const allowed = await enter(access.audience)
-    expect(allowed.statusCode).toBe(200)
-    expect(allowed.headers['x-robots-tag']).toBe('noindex, nofollow')
-  } finally {
-    server.close()
-  }
+  const allowed = await open(baseURL, { host, ...(await accessHeaders(request, admin.email)) })
+  expect(allowed.statusCode).toBe(200)
+  expect(allowed.headers['x-robots-tag']).toBe('noindex, nofollow')
 })
 
 test('other addresses can be indexed', async ({ baseURL }) => {

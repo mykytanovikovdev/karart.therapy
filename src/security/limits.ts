@@ -9,5 +9,3 @@ export const MAX_ANONYMOUS_BODY = 32 * KB
 
 /** Largest request body from a signed-in editor: one file plus its form fields. */
 export const MAX_EDITOR_BODY = MAX_FILE_SIZE + MB
-
-export const MIN_PASSWORD_LENGTH = 14

@@ -20,12 +20,14 @@ export default buildConfig({
   admin: {
     // The default avatar sends a hash of the account's email to gravatar.com.
     avatar: 'default',
+    components: {
+      beforeLogin: ['/components/admin/NoAccount#NoAccount'],
+      logout: { Button: '/components/admin/LogoutLink#LogoutLink' },
+    },
     user: Users.slug,
     dateFormat: 'd MMMM yyyy, HH:mm',
     importMap: { baseDir: dirname },
   },
-  // WebCrypto on Workers allows at most 100k PBKDF2 iterations; Payload's default is 600k.
-  auth: { passwordHashIterations: 100_000 },
   collections: [Users, Media],
   db: sqliteD1Adapter({
     binding: env.D1,

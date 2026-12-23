@@ -1,16 +1,12 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { admin, editor, jpeg } from '../fixtures'
+import { admin, jpeg } from '../fixtures'
 import { photoFromPhone } from '../photo-from-phone'
 
-async function signIn(page: Page, { email, password }: { email: string; password: string }) {
-  await page.goto('/admin')
-  await expect(page).toHaveURL(/\/admin\/login/)
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
-  await page.locator('#field-email').fill(email)
-  await page.locator('#field-password').fill(password)
-  await page.getByRole('button', { name: 'Войти' }).click()
-  await expect(page).toHaveURL(/\/admin$/)
+import { accessHeaders } from './access'
+
+async function signIn(page: Page, email: string) {
+  await page.setExtraHTTPHeaders(await accessHeaders(page.request, email))
 }
 
 test('a photo from a phone is published upright and without coordinates', async ({
@@ -22,11 +18,12 @@ test('a photo from a phone is published upright and without coordinates', async 
   page.on('console', (message) => {
     if (/content security policy/i.test(message.text())) blockedByPolicy.push(message.text())
   })
-  await signIn(page, admin)
+  await signIn(page, admin.email)
 
   // Phones and people name files in Russian, with spaces.
   const name = `Моё фото ${testInfo.project.name}.jpg`
   await page.goto('/admin/collections/media/create')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru')
   await page.locator('input[type="file"]').setInputFiles({
     name,
     mimeType: 'image/jpeg',
@@ -60,7 +57,7 @@ test('the main place of a photo is set with a finger, a mouse or arrows', async 
   page,
   hasTouch,
 }) => {
-  await signIn(page, admin)
+  await signIn(page, admin.email)
   await page.goto('/admin/collections/media/create')
   await page
     .locator('input[type="file"]')
@@ -81,19 +78,27 @@ test('the main place of a photo is set with a finger, a mouse or arrows', async 
   await expect(photo).toHaveAccessibleName(/30% слева, [12]\d% сверху/)
 })
 
-test('an editor works with photos but not with accounts', async ({ page, browser }, testInfo) => {
-  const { origin } = new URL(testInfo.project.use.baseURL ?? '')
-  await signIn(page, admin)
-  const account = { ...editor, email: `${testInfo.project.name}@example.com` }
-  const created = await page.request.post('/api/users', { data: account, headers: { origin } })
-  expect(created.status()).toBe(201)
+test('an editor works with photos but not with accounts', async ({ page }, testInfo) => {
+  const email = `${testInfo.project.name}@example.com`
+  await signIn(page, admin.email)
+  await page.goto('/admin/collections/users/create')
+  await page.getByLabel('Почта Google').fill(email)
+  await page.locator('#action-save').click()
+  await expect(page).toHaveURL(/\/admin\/collections\/users\/\d+/)
 
-  const context = await browser.newContext()
-  const editorPage = await context.newPage()
-  await signIn(editorPage, account)
-  await expect(editorPage.locator('a[href="/admin/collections/media"]').first()).toBeAttached()
-  await expect(editorPage.locator('a[href="/admin/collections/users"]')).toHaveCount(0)
-  await editorPage.goto('/admin/account')
-  await expect(editorPage.locator('#field-email')).toHaveValue(account.email)
-  await context.close()
+  await signIn(page, email)
+  await page.goto('/admin')
+  await expect(page.locator('a[href="/admin/collections/media"]').first()).toBeAttached()
+  await expect(page.locator('a[href="/admin/collections/users"]')).toHaveCount(0)
+  await expect(page.getByTitle('Выйти')).toHaveAttribute('href', '/cdn-cgi/access/logout')
+  await page.goto('/admin/account')
+  await expect(page.getByLabel('Почта Google')).toHaveValue(email)
+})
+
+test('a person without an account is told so', async ({ page }) => {
+  await signIn(page, 'stranger@example.com')
+  await page.goto('/admin')
+
+  await expect(page.getByText('Для этой почты нет аккаунта')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Войти с другой почтой' })).toBeVisible()
 })

@@ -1,8 +1,6 @@
-const password = 'made-up-password'
-
 /** Playwright creates this account before the tests, integration tests create both themselves. */
-export const admin = { email: 'admin@example.com', password, role: 'admin' as const }
-export const editor = { email: 'editor@example.com', password, role: 'editor' as const }
+export const admin = { email: 'admin@example.com', role: 'admin' as const }
+export const editor = { email: 'editor@example.com', role: 'editor' as const }
 
 /** 1x1, transparent */
 export const png = Buffer.from(
