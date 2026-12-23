@@ -6,13 +6,13 @@ Prove that private data stays private and that the application starts and works 
 
 ## What is covered
 
-| Suite   | Covers                                                                                                           |
-| ------- | ---------------------------------------------------------------------------------------------------------------- |
-| `unit/` | Every rule of the request guard, Access tokens, removing metadata from photos                                    |
-| `int/`  | Signing in, what each role may do, drafts, requests, uploaded files, mistakes that cannot be published           |
-| `e2e/`  | The built Worker in the Cloudflare runtime: the admin panel of both roles, attacks, Access, the nightly deletion |
+| Suite   | Covers                                                                                                                                           |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `unit/` | Every rule of the request guard, Access tokens, removing metadata from photos                                                                    |
+| `int/`  | Signing in, what each role may do, drafts, requests, uploaded files, mistakes that cannot be published                                           |
+| `e2e/`  | The built Worker in the Cloudflare runtime: the admin panel of both roles, attacks, Access, the nightly deletion, publishing without a new build |
 
-Not covered yet: page revalidation, the contact form and visual appearance. They arrive together
+Not covered yet: the contact form and visual appearance. They arrive together
 with those features.
 
 ## How to run

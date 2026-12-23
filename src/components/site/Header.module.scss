@@ -1,0 +1,66 @@
+@use 'mixins' as *;
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--header-height);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.row {
+  @include container;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 100%;
+}
+
+.logo {
+  padding: 4px 0;
+  font-family: var(--font-display), georgia, serif;
+  font-size: 23px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.nav {
+  display: none;
+
+  @include desktop {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    font-size: 15px;
+  }
+
+  a:not(:last-child) {
+    text-decoration: none;
+
+    @include hover {
+      text-decoration: underline var(--thread);
+    }
+
+    &[aria-current] {
+      text-decoration: underline 2px var(--thread);
+    }
+  }
+}
+
+.skip {
+  position: absolute;
+  top: -80px;
+  left: 12px;
+  z-index: 30;
+  padding: 14px 20px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+
+  &:focus {
+    top: 8px;
+  }
+}

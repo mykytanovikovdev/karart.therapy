@@ -1,0 +1,77 @@
+@use 'mixins' as *;
+
+.page {
+  @include container;
+
+  display: grid;
+  gap: 48px;
+  padding-block: 40px 88px;
+
+  @include desktop {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 0 24px;
+    padding-block: 72px 128px;
+  }
+}
+
+.contents {
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+
+  @include desktop {
+    position: sticky;
+    top: 100px;
+    grid-column: 1 / 5;
+    align-self: start;
+    padding: 0;
+    border: 0;
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    width: fit-content;
+    padding: 9px 0;
+    text-decoration-color: var(--line);
+  }
+}
+
+.text {
+  display: grid;
+  gap: 52px;
+
+  @include desktop {
+    grid-column: 6 / 13;
+    gap: 64px;
+  }
+
+  section {
+    display: grid;
+    gap: 14px;
+    max-width: 36em;
+  }
+
+  h2 {
+    margin-bottom: 4px;
+    font-size: clamp(27px, 2.8vw, 36px);
+  }
+
+  ul,
+  ol {
+    display: grid;
+    gap: 6px;
+    padding-left: 1.3em;
+  }
+
+  a {
+    text-decoration-color: var(--thread);
+  }
+}
+
+.download {
+  justify-self: start;
+  padding: 11px 0;
+}

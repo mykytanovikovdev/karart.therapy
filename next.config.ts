@@ -10,7 +10,9 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ['jose'],
   // Every build worker opens the same local SQLite database, and starting several at once
   // fails with SQLITE_BUSY_RECOVERY. One worker is enough for a site of this size.
-  experimental: { cpus: 1 },
+  // globalNotFound: the site and the admin panel have separate root layouts, so there is no common 404.
+  experimental: { cpus: 1, globalNotFound: true },
+  sassOptions: { loadPaths: ['src/styles'] },
   headers: () =>
     Promise.resolve([
       {
