@@ -27,7 +27,7 @@ corepack enable
 pnpm install                  # also installs the pre-commit hook
 cp .env.example .env          # then fill in PAYLOAD_SECRET
 pnpm migrate                  # creates the local database
-pnpm user:create              # creates your admin account
+pnpm user:create me@site.com  # creates an administrator
 pnpm dev                      # http://localhost:3000, admin at /admin
 ```
 
@@ -48,7 +48,7 @@ needed.
 | `pnpm generate`       | Types and the admin import map; run after changing collections                            |
 | `pnpm migrate:create` | Writes a migration from the current collections                                           |
 | `pnpm migrate`        | Applies migrations to the local database                                                  |
-| `pnpm user:create`    | Creates an admin account; asks for the password in the terminal                           |
+| `pnpm user:create`    | Creates an administrator: `pnpm user:create name@example.com`                             |
 | `pnpm live <command>` | Runs a command against the live database and files                                        |
 
 ## How it works
@@ -89,8 +89,6 @@ Pages are rendered during a build, stored in R2 and served as static HTML.
   and fail with `SQLITE_BUSY_RECOVERY`. See [next.config.ts](next.config.ts).
 - **wrangler must stay out of the bundle.** [src/lib/cloudflare.ts](src/lib/cloudflare.ts) imports it by a
   computed name: bundled, it adds 10 MB and the Worker stops building.
-- **Password hashing.** Workers allow 100,000 PBKDF2 iterations at most; Payload defaults to
-  600,000, which fails only after deployment.
 - **Versions are exact.** Payload, Next.js, OpenNext and wrangler depend on each other closely.
   Update them together, in a separate pull request, and run `pnpm preview`.
 - **Overrides.** [pnpm-workspace.yaml](pnpm-workspace.yaml) replaces a vulnerable transitive package. Remove the override
@@ -104,12 +102,12 @@ A merge to `main` deploys the site. How it works, how to go back and how to reac
 
 ## Security
 
-Requests are checked before they reach the application, and the admin panel, uploads and sign-in have
-limits. See [docs/security.md](docs/security.md).
+Editors sign in with Google through Cloudflare Access, and every request is checked before it reaches
+the application. See [docs/security.md](docs/security.md).
 
 ## Search engines
 
 Every response on `*.workers.dev` carries `X-Robots-Tag: noindex`, so the technical address never
 competes with the real domain. The rule depends on the host name and needs no change at launch.
 
-Last reviewed: 2026-12-22
+Last reviewed: 2026-12-23
