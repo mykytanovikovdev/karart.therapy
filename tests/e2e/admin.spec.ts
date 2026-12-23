@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
+import type { EventItem } from '@/payload-types'
+
 import { admin, jpeg } from '../fixtures'
 import { photoFromPhone } from '../photo-from-phone'
 
@@ -76,6 +78,64 @@ test('the main place of a photo is set with a finger, a mouse or arrows', async 
   await expect(page).toHaveURL(/\/admin\/collections\/media\/\d+/)
   await page.reload()
   await expect(photo).toHaveAccessibleName(/30% слева, [12]\d% сверху/)
+})
+
+test('a document can be downloaded by a visitor', async ({
+  page,
+  playwright,
+  baseURL,
+}, testInfo) => {
+  await signIn(page, admin.email)
+  const name = `Согласие ${testInfo.project.name}.pdf`
+  const buffer = Buffer.from('%PDF-1.4\nxref\n%%EOF')
+  await page.goto('/admin/collections/documents/create')
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name, mimeType: 'application/pdf', buffer })
+  await page.getByLabel('Название').fill('Согласие')
+  await page.locator('#action-save').click()
+  await expect(page).toHaveURL(/\/admin\/collections\/documents\/\d+/)
+
+  const visitor = await playwright.request.newContext({ baseURL })
+  const file = await visitor.get(`/api/documents/file/${encodeURIComponent(name)}`)
+  expect(file.status()).toBe(200)
+  expect(file.headers()['content-type']).toBe('application/pdf')
+  expect((await file.body()).equals(buffer)).toBe(true)
+  await visitor.dispose()
+})
+
+test.describe('far from Batumi', () => {
+  test.use({ timezoneId: 'Europe/Lisbon' })
+
+  test('an event is published with the time of Batumi', async ({ page }) => {
+    await signIn(page, admin.email)
+    await page.goto('/admin/collections/events/create')
+    await page.getByLabel('Название').fill('Группа')
+    for (const [field, value] of [
+      ['startsAt', '10 января 2027, 12:00'],
+      ['endsAt', '10 января 2027, 15:30'],
+    ]) {
+      const input = page.locator(`#field-${field} input`).first()
+      await input.fill(value ?? '')
+      await input.press('Enter')
+    }
+    await page.getByLabel('Цена, лари').fill('70')
+    await page.getByLabel('О встрече').fill('Рисуем и разговариваем.')
+    await page.locator('#action-save').click()
+    await expect(page).toHaveURL(/\/admin\/collections\/events\/\d+/)
+    await expect(page.getByText('Опубликовано').first()).toBeVisible()
+
+    const id = new URL(page.url()).pathname.split('/').at(-1)
+    const headers = await accessHeaders(page.request, admin.email)
+    const event = (await (
+      await page.request.get(`/api/events/${id}`, { headers })
+    ).json()) as EventItem
+    expect(event).toMatchObject({
+      _status: 'published',
+      startsAt: '2027-01-10T08:00:00.000Z',
+      endsAt: '2027-01-10T11:30:00.000Z',
+    })
+  })
 })
 
 test('an editor works with photos but not with accounts', async ({ page }, testInfo) => {
