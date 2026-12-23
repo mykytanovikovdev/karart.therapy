@@ -212,6 +212,9 @@ test('the start page leads to everyday tasks and says where things are', async (
   await expect(page.getByRole('button', { name: 'Опубликовать на сайте' })).toBeVisible()
   await page.getByLabel('Название').fill('Черновик')
   await page.getByRole('button', { name: 'Сохранить черновик' }).click()
+  await expect(page).toHaveURL(/\/admin\/collections\/events\/\d+/)
+  await page.getByLabel('Название').fill('Другое название')
+  await page.getByRole('button', { name: 'Сохранить черновик' }).click()
   await expect(page.getByText('Черновик сохранён. На сайте его пока не видно.')).toBeVisible()
 })
 
