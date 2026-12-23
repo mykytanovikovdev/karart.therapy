@@ -5,7 +5,7 @@ import { admin } from '../fixtures'
 import { accessHeaders } from './access'
 
 test('visitors cannot open the admin panel or the API', async ({ request }) => {
-  for (const path of ['/admin', '/api/users', '/api/media?limit=0&depth=10']) {
+  for (const path of ['/admin', '/api/users', '/api/requests', '/api/media?limit=0&depth=10']) {
     expect((await request.get(path)).status()).toBe(403)
   }
 })
