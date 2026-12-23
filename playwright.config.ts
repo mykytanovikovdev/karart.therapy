@@ -27,6 +27,7 @@ export default defineConfig({
       command: [
         `rm -rf ${state}`,
         'pnpm migrate',
+        `pnpm exec wrangler d1 execute NEXT_TAG_CACHE_D1 --local --persist-to ${state} --file tests/e2e/tag-cache.sql`,
         `pnpm user:create ${admin.email}`,
         'pnpm seed',
         `pnpm exec opennextjs-cloudflare preview -- --local --port ${port} --persist-to ${state}` +
