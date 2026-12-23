@@ -1,8 +1,46 @@
-/** Payload's own Russian strings that are wrong or unclear. */
+/** Payload's own Russian strings that are wrong or unclear to a person who is not a developer. */
 export const wording = {
   general: {
-    noResultsDescription: 'Если вы что-то искали, очистите поиск и фильтры.',
+    aboutToDelete: 'Удалить «<1>{{title}}</1>» ({{label}})? Вернуть будет нельзя.',
+    backToDashboard: 'Вернуться в начало',
+    clear: 'Очистить',
+    createNew: 'Добавить',
+    createNewLabel: 'Добавить: {{label}}',
+    creatingNewLabel: 'Новая запись: {{label}}',
+    currentlyEditing:
+      'сейчас правит эту запись. Если вы возьмёте её на себя, несохранённые изменения этого человека могут пропасть.',
+    dashboard: 'Начало',
+    deletedSuccessfully: 'Удалено.',
+    duplicate: 'Сделать копию',
+    false: 'Нет',
+    noResultsDescription: 'Если вы что-то искали, очистите поиск.',
     noResultsFound: 'Здесь пока пусто',
+    none: 'Ничего',
     searchBy: 'Искать по полю «{{label}}»',
+    successfullyCreated: 'Сохранено: {{label}}.',
+    successfullyDuplicated: 'Копия готова: {{label}}.',
+    titleDeleted: 'Удалено: {{label}} «{{title}}».',
+    true: 'Да',
+    updatedSuccessfully: 'Сохранено.',
+  },
+  fields: {
+    chooseFromExisting: 'Выбрать из загруженных',
+  },
+  version: {
+    aboutToRestore: 'Вернуть {{label}} к тому, что было {{versionDate}}?',
+    aboutToRestoreGlobal: 'Вернуть «{{label}}» к тому, что было {{versionDate}}?',
+    aboutToRevertToPublished: 'Черновик пропадёт, останется то, что сейчас на сайте. Продолжить?',
+    aboutToUnpublish: 'Посетители перестанут это видеть. Здесь всё останется как черновик. Убрать?',
+    changed: 'Есть изменения, которых ещё нет на сайте',
+    confirmUnpublish: 'Убрать с сайта',
+    currentDraft: 'Черновик сейчас',
+    draftSavedSuccessfully: 'Черновик сохранён. На сайте его пока не видно.',
+    publish: 'Опубликовать',
+    publishChanges: 'Опубликовать на сайте',
+    revertToPublished: 'Вернуть то, что сейчас на сайте',
+    unpublish: 'Убрать с сайта',
+    unpublishedSuccessfully: 'Убрано с сайта.',
+    unpublishing: 'Убираем с сайта…',
+    versions: 'Прошлые версии',
   },
 }
