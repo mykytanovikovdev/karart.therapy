@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { refuseTaken } from '@/fields/refuse-taken'
 import { accessStrategy } from '@/security/access-strategy'
 
 import { adminOrSelf, isAdmin } from './access'
@@ -32,6 +33,7 @@ export const Users: CollectionConfig = {
         // Phones start a line with a capital letter.
         beforeValidate: [
           ({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : undefined),
+          refuseTaken,
         ],
       },
     },
