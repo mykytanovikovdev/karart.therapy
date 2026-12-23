@@ -2,10 +2,17 @@ import type { AuthStrategy, Where } from 'payload'
 
 import { getAccessEmail } from './cloudflare-access'
 
+/** Not a phone in the same network and not another site that is open in the browser. */
+function isSameComputer(headers: Headers): boolean {
+  const host = headers.get('host') ?? ''
+  const origin = headers.get('origin')
+  return host.startsWith('localhost:') && (origin === null || origin === `http://${host}`)
+}
+
 async function whoIsIt(headers: Headers): Promise<Where | undefined> {
   // The development server has no Cloudflare Access in front of it. A build drops this branch.
   if (process.env.NODE_ENV === 'development' && process.env.REMOTE_BINDINGS !== 'true') {
-    return { role: { equals: 'admin' } }
+    return isSameComputer(headers) ? { role: { equals: 'admin' } } : undefined
   }
   const email = await getAccessEmail(headers)
   return email ? { email: { equals: email } } : undefined

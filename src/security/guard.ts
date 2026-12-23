@@ -32,12 +32,6 @@ function isPublic(method: string, hostname: string, path: string): boolean {
   return true
 }
 
-/** Browsers name the page that sends a change, and other sites cannot fake it. */
-function comesFromThisSite(request: Request, host: string): boolean {
-  const origin = request.headers.get('origin')
-  return origin !== null && URL.canParse(origin) && new URL(origin).host === host
-}
-
 /**
  * Returns a rejection, or nothing when the request may go on. Must not read the body: that is the
  * point of the guard, see docs/security.md.
@@ -63,7 +57,8 @@ export async function guard(
   // /_next/data/<build>/api/users.json becomes /api/users.
   if (isInside(path, '/_next')) return reject(404, 'Not found.')
 
-  if (isChange && !comesFromThisSite(request, url.host)) {
+  // Browsers name the site that sends a change, and other sites cannot fake it.
+  if (isChange && request.headers.get('origin') !== url.origin) {
     return reject(403, 'Changes are accepted only from the pages of this site.')
   }
 

@@ -28,7 +28,7 @@ visitor → Cloudflare DDoS protection → Access → guard → Next.js and Payl
 
 There are no passwords. A person signs in with Google at Cloudflare Access, and the admin panel opens the
 account with the same email. Someone who passes Access without an account sees an explanation and nothing
-else. Deleting the account, or the address in the Access policy, ends access with the next request.
+else.
 
 | Role                    | Content and photos | Accounts       |
 | ----------------------- | ------------------ | -------------- |
@@ -38,8 +38,11 @@ else. Deleting the account, or the address in the Access policy, ends access wit
 The first administrator is created in the terminal, see [deployment.md](deployment.md). To give access to
 one more person, add the address to the Access policy and create an account in the admin panel.
 
-`next dev` has no Access in front of it, so it signs in the first administrator of the local database.
-The branch depends on `NODE_ENV`, and a build removes it.
+To take access away, first delete the account: that works with the next request. Then remove the address
+from the policy. The Access session itself lives until it expires or is revoked in Zero Trust.
+
+`next dev` has no Access in front of it, so on the same computer it signs in the first administrator of
+the local database. The branch depends on `NODE_ENV`, and a build removes it.
 
 ## Photos
 

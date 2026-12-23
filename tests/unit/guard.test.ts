@@ -99,15 +99,18 @@ describe('the technical address', () => {
 
 describe('changes from other sites', () => {
   // Cloudflare Access recognizes a person by a cookie, which browsers send from other sites, too.
-  it.each(['https://evil.com', 'https://example.com.evil.com', 'https://example.com:8443', 'null'])(
-    'are refused: %s',
-    async (origin) => {
-      for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
-        expect(await send('/api/media/1', { method, origin, signedIn: true })).toBe(403)
-      }
-      expect(await send('/contacts', { bodySize: 10, origin })).toBe(403)
-    },
-  )
+  it.each([
+    'https://evil.com',
+    'https://example.com.evil.com',
+    'https://example.com:8443',
+    'http://example.com',
+    'null',
+  ])('are refused: %s', async (origin) => {
+    for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+      expect(await send('/api/media/1', { method, origin, signedIn: true })).toBe(403)
+    }
+    expect(await send('/contacts', { bodySize: 10, origin })).toBe(403)
+  })
 
   it('are refused without an origin, reading is not', async () => {
     expect(await send('/api/media', { bodySize: 10, origin: null, signedIn: true })).toBe(403)

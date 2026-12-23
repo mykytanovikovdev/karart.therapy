@@ -90,6 +90,23 @@ describe('sign-in', () => {
     expect((await payload.auth({ headers: new Headers() })).user).toBeNull()
   })
 
+  it('is not needed for development, but only on the same computer', async () => {
+    const signIn = async (headers: Record<string, string>) =>
+      (await payload.auth({ headers: new Headers(headers) })).user
+    const host = 'localhost:3000'
+
+    vi.stubEnv('NODE_ENV', 'development')
+    expect(await signIn({ host, origin: `http://${host}` })).toMatchObject({ role: 'admin' })
+    expect(await signIn({ host: '192.168.1.2:3000' })).toBeNull()
+    expect(await signIn({ host, origin: 'https://evil.com' })).toBeNull()
+
+    vi.stubEnv('REMOTE_BINDINGS', 'true')
+    expect(await signIn({ host })).toBeNull()
+    vi.stubEnv('REMOTE_BINDINGS', '')
+    vi.stubEnv('NODE_ENV', 'production')
+    expect(await signIn({ host })).toBeNull()
+  })
+
   it('with a password does not exist', async () => {
     const data = { email: admin.email, password: '' }
     await expect(payload.login({ collection: 'users', data })).rejects.toMatchObject(forbidden)
