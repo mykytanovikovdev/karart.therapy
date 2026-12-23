@@ -26,6 +26,8 @@
   // A normal request takes a few milliseconds. The limit stops one that got stuck or was made to
   // be expensive; the platform default is 30 seconds.
   "limits": { "cpu_ms": 5000 },
+  // Every night: requests older than their lifetime are deleted
+  "triggers": { "crons": ["0 1 * * *"] },
   "observability": {
     "enabled": true,
     "logs": { "enabled": true },

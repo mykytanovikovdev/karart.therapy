@@ -67,6 +67,7 @@ export interface Config {
   };
   blocks: {};
   collections: {
+    requests: VisitorRequest;
     services: Service;
     methods: Method;
     events: EventItem;
@@ -80,6 +81,7 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
+    requests: RequestsSelect<false> | RequestsSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     methods: MethodsSelect<false> | MethodsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
@@ -148,6 +150,26 @@ export interface UserAuthOperations {
     email: string;
     password: string;
   };
+}
+/**
+ * Сюда приходят заявки из формы на сайте. Когда ответите человеку, отметьте заявку обработанной и сохраните. Через 90 дней после отправки заявка удаляется сама.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "requests".
+ */
+export interface VisitorRequest {
+  id: string;
+  status: 'new' | 'processed';
+  name: string;
+  contactMethod: 'telegram' | 'whatsapp' | 'phone' | 'email';
+  contact: string;
+  preferredTime: string;
+  message?: string | null;
+  age?: number | null;
+  gender?: ('female' | 'male' | 'other') | null;
+  consent: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -345,6 +367,10 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
+        relationTo: 'requests';
+        value: string | VisitorRequest;
+      } | null)
+    | ({
         relationTo: 'services';
         value: number | Service;
       } | null)
@@ -409,6 +435,24 @@ export interface PayloadMigration {
   batch?: number | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "requests_select".
+ */
+export interface RequestsSelect<T extends boolean = true> {
+  id?: T;
+  status?: T;
+  name?: T;
+  contactMethod?: T;
+  contact?: T;
+  preferredTime?: T;
+  message?: T;
+  age?: T;
+  gender?: T;
+  consent?: T;
+  createdAt?: T;
+  updatedAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

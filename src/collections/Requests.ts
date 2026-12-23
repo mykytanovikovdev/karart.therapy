@@ -1,0 +1,93 @@
+import type { CheckboxFieldValidation, CollectionConfig, Field } from 'payload'
+
+import { REQUEST_LIFETIME_DAYS } from '@/lib/delete-expired-requests'
+
+import { nobody, signedIn } from './access'
+
+/** What a visitor has written stays as it was sent. */
+const sent = <T extends Field>(field: T, component = 'Answer'): T => ({
+  ...field,
+  access: { update: () => false },
+  admin: { ...field.admin, components: { Field: `/components/admin/Answer#${component}` } },
+})
+
+const isGiven: CheckboxFieldValidation = (value) =>
+  value === true || 'Без согласия заявку сохранять нельзя.'
+
+export const Requests: CollectionConfig = {
+  slug: 'requests',
+  labels: { singular: 'Заявка', plural: 'Заявки' },
+  typescript: { interface: 'VisitorRequest' },
+  defaultSort: ['status', '-createdAt'],
+  disableBulkEdit: true,
+  admin: {
+    group: 'Посетители',
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'status', 'createdAt', 'contactMethod'],
+    description:
+      'Сюда приходят заявки из формы на сайте. Когда ответите человеку, отметьте заявку обработанной и сохраните. ' +
+      `Через ${REQUEST_LIFETIME_DAYS} дней после отправки заявка удаляется сама.`,
+    hideAPIURL: true,
+  },
+  // Only the server creates requests, through the Local API.
+  access: { create: nobody, read: signedIn, update: signedIn, delete: signedIn },
+  fields: [
+    // A number would go to the next visitor after the last request is deleted, with every link to it.
+    { name: 'id', type: 'text', defaultValue: () => crypto.randomUUID(), admin: { hidden: true } },
+    {
+      name: 'status',
+      type: 'radio',
+      label: 'Статус',
+      required: true,
+      defaultValue: 'new',
+      options: [
+        { label: 'Новая', value: 'new' },
+        { label: 'Обработана', value: 'processed' },
+      ],
+    },
+    sent({ name: 'name', type: 'text', label: 'Имя', required: true, maxLength: 100 }),
+    sent({
+      name: 'contactMethod',
+      type: 'select',
+      label: 'Где удобнее общаться',
+      required: true,
+      options: [
+        { label: 'Telegram', value: 'telegram' },
+        { label: 'WhatsApp', value: 'whatsapp' },
+        { label: 'Телефон', value: 'phone' },
+        { label: 'Email', value: 'email' },
+      ],
+    }),
+    sent(
+      { name: 'contact', type: 'text', label: 'Контакт', required: true, maxLength: 200 },
+      'ContactAnswer',
+    ),
+    sent({
+      name: 'preferredTime',
+      type: 'text',
+      label: 'Когда удобно встречаться',
+      required: true,
+      maxLength: 200,
+    }),
+    sent({ name: 'message', type: 'textarea', label: 'Кратко о запросе', maxLength: 600 }),
+    sent({ name: 'age', type: 'number', label: 'Возраст', min: 1, max: 120 }),
+    sent({
+      name: 'gender',
+      type: 'select',
+      label: 'Пол',
+      options: [
+        { label: 'Женский', value: 'female' },
+        { label: 'Мужской', value: 'male' },
+        { label: 'Другой', value: 'other' },
+      ],
+    }),
+    sent({
+      name: 'consent',
+      type: 'checkbox',
+      label: 'Согласие на обработку персональных данных',
+      required: true,
+      validate: isGiven,
+    }),
+    sent({ name: 'createdAt', type: 'date', label: 'Когда пришла', index: true }),
+  ],
+}

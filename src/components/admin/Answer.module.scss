@@ -1,0 +1,19 @@
+.answer {
+  margin: var(--base) 0;
+
+  dt {
+    color: var(--theme-elevation-600);
+  }
+
+  dd {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
+.reply {
+  margin: 0 0 var(--base);
+}
