@@ -15,6 +15,11 @@ const Icon = ({ path }: { path: string }) => (
 /** A modal dialog keeps the focus inside, closes on Escape and returns the focus by itself. */
 export function MobileMenu({ children }: { children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const open = () => {
+    dialog.current?.showModal()
+    // Otherwise Safari outlines the first button, even after a tap.
+    dialog.current?.focus()
+  }
   const close = () => dialog.current?.close()
   const closeOnLink = ({ target }: MouseEvent) => {
     if ((target as Element).closest('a')) close()
@@ -22,16 +27,11 @@ export function MobileMenu({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <button
-        type="button"
-        className={styles.toggle}
-        aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
-      >
+      <button type="button" className={styles.toggle} aria-haspopup="dialog" onClick={open}>
         {ui.menu.open}
         <Icon path="M4 8h16M4 16h16" />
       </button>
-      <dialog ref={dialog} className={styles.menu} aria-label={ui.menu.open}>
+      <dialog ref={dialog} tabIndex={-1} className={styles.menu} aria-label={ui.menu.open}>
         <div className={styles.bar}>
           <button type="button" className={styles.toggle} onClick={close}>
             {ui.menu.close}

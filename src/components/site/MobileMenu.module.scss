@@ -32,6 +32,10 @@
   background: var(--paper);
   color: var(--ink);
   overscroll-behavior: contain;
+
+  &:focus {
+    outline: none;
+  }
 }
 
 .bar {
