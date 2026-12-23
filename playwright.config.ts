@@ -28,6 +28,7 @@ export default defineConfig({
         `rm -rf ${state}`,
         'pnpm migrate',
         `pnpm user:create ${admin.email}`,
+        'pnpm seed',
         `pnpm exec opennextjs-cloudflare preview -- --local --port ${port} --persist-to ${state}` +
           ` --var PAYLOAD_SECRET:${secret} --var SERVER_URL:${url}` +
           ` --var ZERO_TRUST_TEAM_DOMAIN:${access.issuer} --var ZERO_TRUST_AUD:${access.audience}` +

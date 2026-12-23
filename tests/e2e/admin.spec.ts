@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import type { EventItem } from '@/payload-types'
+import type { EventItem, VisitorRequest } from '@/payload-types'
 
 import { admin, jpeg } from '../fixtures'
 import { photoFromPhone } from '../photo-from-phone'
@@ -153,6 +153,50 @@ test('an editor works with photos but not with accounts', async ({ page }, testI
   await expect(page.getByTitle('Выйти')).toHaveAttribute('href', '/cdn-cgi/access/logout')
   await page.goto('/admin/account')
   await expect(page.getByLabel('Почта Google')).toHaveValue(email)
+})
+
+test('a new request is read, answered and marked', async ({ page, baseURL }) => {
+  await signIn(page, admin.email)
+  await page.goto('/admin')
+  await page.getByRole('link', { name: 'Новые заявки ждут ответа: 1' }).click()
+  await expect(page.getByPlaceholder('Искать по полю «Имя»')).toBeVisible()
+  await page.getByRole('link', { name: 'Мария Выдуманная' }).click()
+
+  await expect(page.getByText('Хочу попробовать рисовать')).toBeVisible()
+  const requestPath = new URL(page.url()).pathname.replace('/admin/collections', '')
+  await expect(page.getByRole('link', { name: 'Написать в Telegram' })).toHaveAttribute(
+    'href',
+    'https://t.me/example_name',
+  )
+  await expect(page.getByRole('textbox')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Редактировать' })).toBeHidden()
+
+  await page.getByText('Обработана', { exact: true }).click()
+  await page.locator('#action-save').click()
+  await expect(page.locator('#action-save')).toBeDisabled()
+  await page.goto('/admin')
+  await expect(page.getByRole('link', { name: 'Новых заявок нет' })).toBeVisible()
+
+  // The next browser starts with a new request, too.
+  const headers = await accessHeaders(page.request, admin.email)
+  const response = await page.request.patch(`/api${requestPath}`, {
+    data: { status: 'new' },
+    headers: { ...headers, origin: String(baseURL) },
+  })
+  expect(response.ok()).toBe(true)
+})
+
+test('requests older than 90 days are deleted at night', async ({ request }, testInfo) => {
+  test.skip(testInfo.project.name !== 'phone', 'There is one old request, and it is gone.')
+  const headers = await accessHeaders(request, admin.email)
+  const names = async () => {
+    const response = await request.get('/api/requests?sort=name', { headers })
+    return ((await response.json()) as { docs: VisitorRequest[] }).docs.map(({ name }) => name)
+  }
+
+  expect(await names()).toEqual(['Иван Примеров', 'Мария Выдуманная', 'Старая заявка'])
+  expect((await request.get('/cdn-cgi/handler/scheduled')).ok()).toBe(true)
+  expect(await names()).toEqual(['Иван Примеров', 'Мария Выдуманная'])
 })
 
 test('a person without an account is told so', async ({ page }) => {

@@ -1,0 +1,15 @@
+.notice {
+  display: block;
+  margin-bottom: var(--base);
+  padding: var(--base);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--style-radius-m);
+  font-size: 16px;
+  text-decoration: none;
+}
+
+.waiting {
+  border-color: var(--theme-success-500);
+  background: var(--theme-success-100);
+  font-weight: 600;
+}

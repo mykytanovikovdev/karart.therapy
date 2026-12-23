@@ -1,6 +1,8 @@
 import { buildDefaultEditorState } from '@payloadcms/richtext-lexical'
 import type { Payload, RequiredDataFromCollectionSlug } from 'payload'
 
+import { REQUEST_LIFETIME_DAYS } from '@/lib/delete-expired-requests'
+
 /** 16 by 9 pixels, one color. The site stretches it, so every photo has its place in the layout. */
 const picture = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAIAAAC0SDtlAAAAFElEQVR42mNYsWEWSYhhVMOg0AAAX0gYMDuLf1oAAAAASUVORK5CYII=',
@@ -80,6 +82,41 @@ const event = (title: string, days: number): RequiredDataFromCollectionSlug<'eve
   text: 'Выдуманная встреча для разработки.',
 })
 
+const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
+
+const requests: RequiredDataFromCollectionSlug<'requests'>[] = [
+  {
+    status: 'new',
+    name: 'Мария Выдуманная',
+    contactMethod: 'telegram',
+    contact: '@example_name',
+    preferredTime: 'По будням после 18:00',
+    message: 'Хочу попробовать рисовать и лучше понимать себя.',
+    age: 34,
+    gender: 'female',
+    consent: true,
+    createdAt: daysAgo(1),
+  },
+  {
+    status: 'processed',
+    name: 'Иван Примеров',
+    contactMethod: 'phone',
+    contact: '+995 555 00 00 00',
+    preferredTime: 'В субботу утром',
+    consent: true,
+    createdAt: daysAgo(5),
+  },
+  {
+    status: 'processed',
+    name: 'Старая заявка',
+    contactMethod: 'email',
+    contact: 'old@example.com',
+    preferredTime: 'В любой день',
+    consent: true,
+    createdAt: daysAgo(REQUEST_LIFETIME_DAYS + 1),
+  },
+]
+
 /** Fills an empty database with an invented practice: every page is complete and published. */
 export async function seed(payload: Payload): Promise<void> {
   const { id: photo } = await payload.create({
@@ -106,6 +143,8 @@ export async function seed(payload: Payload): Promise<void> {
   }
   await payload.create({ collection: 'events', data: event('Будущая встреча', 14) })
   await payload.create({ collection: 'events', data: event('Прошедшая встреча', -14) })
+
+  for (const data of requests) await payload.create({ collection: 'requests', data })
 
   const closing = { title: 'Познакомимся?', text: 'Оставь контакты, и я напишу.' }
   await payload.updateGlobal({

@@ -10,6 +10,7 @@ import { Documents } from '@/collections/Documents'
 import { Events } from '@/collections/Events'
 import { Media } from '@/collections/Media'
 import { Methods } from '@/collections/Methods'
+import { Requests } from '@/collections/Requests'
 import { Services } from '@/collections/Services'
 import { Users } from '@/collections/Users'
 import { About } from '@/globals/About'
@@ -23,6 +24,7 @@ import { Privacy } from '@/globals/Privacy'
 import { Rules } from '@/globals/Rules'
 import { ServicesPage } from '@/globals/ServicesPage'
 import { SiteSettings } from '@/globals/SiteSettings'
+import { wording } from '@/content/payload.ru'
 import { getCloudflare } from '@/lib/cloudflare'
 import { editor } from '@/lib/editor'
 import { workersLogger } from '@/lib/logger'
@@ -37,6 +39,7 @@ export default buildConfig({
     // The default avatar sends a hash of the account's email to gravatar.com.
     avatar: 'default',
     components: {
+      beforeDashboard: ['/components/admin/NewRequests#NewRequests'],
       beforeLogin: ['/components/admin/NoAccount#NoAccount'],
       logout: { Button: '/components/admin/LogoutLink#LogoutLink' },
     },
@@ -44,7 +47,7 @@ export default buildConfig({
     dateFormat: 'd MMMM yyyy, HH:mm',
     importMap: { baseDir: dirname },
   },
-  collections: [Services, Methods, Events, Media, Documents, Users],
+  collections: [Requests, Services, Methods, Events, Media, Documents, Users],
   globals: [
     Home,
     About,
@@ -67,7 +70,7 @@ export default buildConfig({
   defaultDepth: 1,
   maxDepth: 4,
   editor,
-  i18n: { supportedLanguages: { ru }, fallbackLanguage: 'ru' },
+  i18n: { supportedLanguages: { ru }, fallbackLanguage: 'ru', translations: { ru: wording } },
   // The site reads content through the Local API, the admin panel through REST.
   graphQL: { disable: true },
   logger:

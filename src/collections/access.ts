@@ -2,6 +2,8 @@ import type { Access, PayloadRequest } from 'payload'
 
 export const anyone: Access = () => true
 
+export const nobody: Access = () => false
+
 export const signedIn: Access = ({ req }) => Boolean(req.user)
 
 /** Without the condition anyone could read drafts by adding `?draft=true`. */

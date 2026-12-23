@@ -1,3 +1,5 @@
+import { Answer as Answer_c84c1fd670bd1c1cafce8b93504e61d7 } from '../../../components/admin/Answer'
+import { ContactAnswer as ContactAnswer_c84c1fd670bd1c1cafce8b93504e61d7 } from '../../../components/admin/Answer'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -17,12 +19,15 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { LogoutLink as LogoutLink_c2555c955cd7e22fa7a0ff319d56edb9 } from '../../../components/admin/LogoutLink'
+import { NewRequests as NewRequests_e9ab38af21f2a1c7eeda0c739318bab8 } from '../../../components/admin/NewRequests'
 import { NoAccount as NoAccount_94d092add906d867a38b126847d59204 } from '../../../components/admin/NoAccount'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { R2ClientUploadHandler as R2ClientUploadHandler_85cc02ed84006fcc91d3aff39dda669d } from '@payloadcms/storage-r2/client'
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/admin/Answer#Answer": Answer_c84c1fd670bd1c1cafce8b93504e61d7,
+  "/components/admin/Answer#ContactAnswer": ContactAnswer_c84c1fd670bd1c1cafce8b93504e61d7,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
@@ -42,6 +47,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/LogoutLink#LogoutLink": LogoutLink_c2555c955cd7e22fa7a0ff319d56edb9,
+  "/components/admin/NewRequests#NewRequests": NewRequests_e9ab38af21f2a1c7eeda0c739318bab8,
   "/components/admin/NoAccount#NoAccount": NoAccount_94d092add906d867a38b126847d59204,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-r2/client#R2ClientUploadHandler": R2ClientUploadHandler_85cc02ed84006fcc91d3aff39dda669d

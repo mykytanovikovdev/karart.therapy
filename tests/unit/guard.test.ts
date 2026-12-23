@@ -51,6 +51,8 @@ describe('visitors', () => {
     '/api/users/me',
     '/api/users/login',
     '/api/users/first-register',
+    '/api/requests',
+    '/api/requests/1',
     '/api/media?limit=0&depth=10',
     '//api/users',
     '/%61pi/users',

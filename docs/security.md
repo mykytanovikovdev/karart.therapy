@@ -30,10 +30,10 @@ There are no passwords. A person signs in with Google at Cloudflare Access, and 
 account with the same email. Someone who passes Access without an account sees an explanation and nothing
 else.
 
-| Role                    | Content and files | Accounts       |
-| ----------------------- | ----------------- | -------------- |
-| Administrator (`admin`) | Yes               | Yes            |
-| Editor (`editor`)       | Yes               | Sees their own |
+| Role                    | Content and files | Requests           | Accounts       |
+| ----------------------- | ----------------- | ------------------ | -------------- |
+| Administrator (`admin`) | Yes               | Read, mark, delete | Yes            |
+| Editor (`editor`)       | Yes               | Read, mark, delete | Sees their own |
 
 The first administrator is created in the terminal, see [deployment.md](deployment.md). To give access to
 one more person, add the address to the Access policy and create an account in the admin panel.
@@ -50,6 +50,30 @@ Pages, services, methods and events have drafts. Payload returns them to anyone 
 the access rule itself asks for published content, so everything with drafts uses `publishedOrSignedIn` from
 [src/collections/access.ts](../src/collections/access.ts). The Local API skips access rules: a page of the
 site has to pass `overrideAccess: false`.
+
+## Requests from visitors
+
+A request holds a name, a contact and sometimes a few words about the reason, which may be health data.
+[src/collections/Requests.ts](../src/collections/Requests.ts) is therefore stricter than the rest:
+
+- **Nobody creates a request through the API,** not even an administrator. Only code on the server can, by
+  the Local API.
+- **Nobody changes what the visitor wrote.** An editor changes the status and nothing else.
+- **A request lives for 90 days.** Every night the `scheduled` handler of [worker.ts](../worker.ts) deletes the
+  older ones, answered or not. The number is in
+  [delete-expired-requests.ts](../src/lib/delete-expired-requests.ts) and not in the settings of the site:
+  the privacy policy promises it, and a typing mistake there would delete everything.
+- **A deleted request stays in the history of D1** until [Time
+  Travel](https://developers.cloudflare.com/d1/reference/time-travel/) forgets it, up to 30 days more. After
+  restoring the database, the next night deletes the expired requests again.
+- **Logs do not repeat a request.** A failed query carries its values in the error, and
+  [logger.ts](../src/lib/logger.ts) leaves them out. A name typed into the search of the admin panel is a part
+  of the address, so [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
+  keep it for several days.
+- **The address of a request is random.** A number would go to the next visitor after a deletion.
+- **The button that answers a visitor is a link made of text typed by a stranger.**
+  [contact-link.ts](../src/lib/contact-link.ts) builds it only from what is surely a name, a number or an
+  address.
 
 ## Files
 
@@ -106,6 +130,7 @@ Static files (scripts, styles) are served before the Worker and are covered by A
 - [tests/unit/](../tests/unit/) covers every guard rule, forged and expired tokens, Access keys and
   removing metadata from photos.
 - [tests/int/access.test.ts](../tests/int/access.test.ts) covers signing in, both roles and photos,
+  [requests.test.ts](../tests/int/requests.test.ts) requests of visitors and their deletion,
   [content.test.ts](../tests/int/content.test.ts) drafts, documents and mistakes in content.
 - [tests/e2e/security.spec.ts](../tests/e2e/security.spec.ts) attacks the built Worker: entering without
   Access or with a forged identity, changes from another site, oversized bodies, going around the guard.
