@@ -1,16 +1,16 @@
 import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import type { User } from '@/payload-types'
 
+import { createIssuer } from '../access-token'
 import * as accounts from '../fixtures'
 import { photoFromPhone } from '../photo-from-phone'
 
 const { png } = accounts
 const file = { data: png, mimetype: 'image/png', name: 'pixel.png', size: png.length }
 const forbidden = { status: 403 }
-const weakPassword = { data: { errors: [{ path: 'password' }] } }
 
 let payload: Payload
 let admin: User
@@ -29,7 +29,6 @@ afterAll(async () => {
 describe('accounts', () => {
   const users = { collection: 'users', overrideAccess: false } as const
   const intruder = { ...accounts.admin, email: 'intruder@example.com' }
-  const unlock = { email: accounts.admin.email, password: '' }
 
   it('are closed for visitors', async () => {
     const { id } = admin
@@ -37,88 +36,80 @@ describe('accounts', () => {
     await expect(payload.find(users)).rejects.toMatchObject(forbidden)
     await expect(payload.create({ ...users, data: intruder })).rejects.toMatchObject(forbidden)
     await expect(payload.update({ ...users, id, data: {} })).rejects.toMatchObject(forbidden)
-    await expect(payload.unlock({ ...users, data: unlock })).rejects.toMatchObject(forbidden)
     await expect(payload.delete({ ...users, id })).rejects.toMatchObject(forbidden)
   })
 
-  it('of other people are closed for an editor', async () => {
+  it('show an editor only the own one and cannot be changed', async () => {
     const asEditor = { ...users, user: editor }
-    const { id } = admin
 
     expect((await payload.find(asEditor)).docs.map((doc) => doc.id)).toEqual([editor.id])
     await expect(payload.create({ ...asEditor, data: intruder })).rejects.toMatchObject(forbidden)
-    await expect(payload.update({ ...asEditor, id, data: {} })).rejects.toMatchObject(forbidden)
-    await expect(payload.unlock({ ...asEditor, data: unlock })).rejects.toMatchObject(forbidden)
-    await expect(payload.delete({ ...asEditor, id })).rejects.toMatchObject(forbidden)
-  })
-
-  it('let an editor change the own password, nothing else', async () => {
-    const asEditor = { ...users, user: editor }
-    const own = { email: editor.email, password: '' }
-    await expect(payload.unlock({ ...asEditor, data: own })).rejects.toMatchObject(forbidden)
-    await expect(payload.delete({ ...asEditor, id: editor.id })).rejects.toMatchObject(forbidden)
-
-    const updated = await payload.update({
-      ...asEditor,
-      id: editor.id,
-      data: { password: 'another-made-up-password', role: 'admin' },
-    })
-    expect(updated.role).toBe('editor')
-
-    const login = { email: editor.email, password: 'another-made-up-password' }
-    await expect(payload.login({ collection: 'users', data: login })).resolves.toBeTruthy()
+    for (const { id } of [admin, editor]) {
+      const change = { ...asEditor, id, data: { role: 'admin' } } as const
+      await expect(payload.update(change)).rejects.toMatchObject(forbidden)
+      await expect(payload.delete({ ...asEditor, id })).rejects.toMatchObject(forbidden)
+    }
   })
 
   it('are managed by an administrator', async () => {
     const asAdmin = { ...users, user: admin }
-    const { id } = await payload.create({
+    const { id, email } = await payload.create({
       ...asAdmin,
-      data: { ...accounts.editor, email: 'second@example.com' },
+      data: { ...accounts.editor, email: ' Second@Example.com' },
     })
+    expect(email).toBe('second@example.com')
 
     expect((await payload.update({ ...asAdmin, id, data: { role: 'admin' } })).role).toBe('admin')
-    await payload.unlock({ ...asAdmin, data: { email: 'second@example.com', password: '' } })
     await payload.delete({ ...asAdmin, id })
     expect((await payload.count(asAdmin)).totalDocs).toBe(2)
   })
 })
 
-describe('passwords', () => {
-  const password = 'thirteen-char'
+describe('sign-in', () => {
+  const team = { issuer: 'https://team.cloudflareaccess.com', audience: 'our-application' }
 
-  it('must be long when an account is created or changed', async () => {
-    const data = { ...accounts.editor, email: 'weak@example.com', password }
-
-    await expect(payload.create({ collection: 'users', data })).rejects.toMatchObject(weakPassword)
-    await expect(
-      payload.update({ collection: 'users', id: editor.id, data: { password } }),
-    ).rejects.toMatchObject(weakPassword)
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
   })
 
-  it('must be long when reset by email', async () => {
-    const token = await payload.forgotPassword({
-      collection: 'users',
-      data: { email: editor.email },
-      disableEmail: true,
-    })
-    const reset = (newPassword: string) =>
-      payload.resetPassword({
-        collection: 'users',
-        data: { token, password: newPassword },
-        overrideAccess: true,
-      })
+  it('finds the account of the person whom Cloudflare Access let in', async () => {
+    const issuer = await createIssuer()
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json(issuer.certs)))
+    vi.stubEnv('ZERO_TRUST_TEAM_DOMAIN', team.issuer)
+    vi.stubEnv('ZERO_TRUST_AUD', team.audience)
+    const signIn = async (email: string, audience = team.audience) => {
+      const token = await issuer.sign({ ...team, audience, email })
+      const headers = new Headers({ 'cf-access-jwt-assertion': token })
+      return (await payload.auth({ headers })).user
+    }
 
-    await expect(reset(password)).rejects.toMatchObject(weakPassword)
-    await expect(reset(accounts.editor.password)).resolves.toBeTruthy()
+    expect(await signIn('Editor@Example.com')).toMatchObject({ id: editor.id, role: 'editor' })
+    expect(await signIn('stranger@example.com')).toBeNull()
+    expect(await signIn(editor.email, 'another-application')).toBeNull()
+    expect((await payload.auth({ headers: new Headers() })).user).toBeNull()
   })
 
-  it('are never returned', async () => {
-    const found = await payload.findByID({
-      collection: 'users',
-      id: editor.id,
-      showHiddenFields: true,
-    })
-    expect(found.password ?? null).toBeNull()
+  it('is not needed for development, but only on the same computer', async () => {
+    const signIn = async (headers: Record<string, string>) =>
+      (await payload.auth({ headers: new Headers(headers) })).user
+    const host = 'localhost:3000'
+
+    vi.stubEnv('NODE_ENV', 'development')
+    expect(await signIn({ host, origin: `http://${host}` })).toMatchObject({ role: 'admin' })
+    expect(await signIn({ host: '192.168.1.2:3000' })).toBeNull()
+    expect(await signIn({ host, origin: 'https://evil.com' })).toBeNull()
+
+    vi.stubEnv('REMOTE_BINDINGS', 'true')
+    expect(await signIn({ host })).toBeNull()
+    vi.stubEnv('REMOTE_BINDINGS', '')
+    vi.stubEnv('NODE_ENV', 'production')
+    expect(await signIn({ host })).toBeNull()
+  })
+
+  it('with a password does not exist', async () => {
+    const data = { email: admin.email, password: '' }
+    await expect(payload.login({ collection: 'users', data })).rejects.toMatchObject(forbidden)
   })
 })
 
