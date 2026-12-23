@@ -3,8 +3,6 @@ import {
   TextJSXConverter,
   type JSXConvertersFunction,
 } from '@payloadcms/richtext-lexical/react'
-import type { ReactNode } from 'react'
-
 import { ui } from '@/content/ui.ru'
 import { toSections } from '@/lib/text-sections'
 import { typograph } from '@/lib/typograph'
@@ -25,11 +23,11 @@ const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
 
 interface ReadingPageProps {
   page: Pick<RulesPage, 'title' | 'lead' | 'content'>
-  /** Shown under the text. */
-  children?: ReactNode
+  /** Offered under the text. */
+  file?: RulesPage['consent']
 }
 
-export function ReadingPage({ page: { title, lead, content }, children }: ReadingPageProps) {
+export function ReadingPage({ page: { title, lead, content }, file }: ReadingPageProps) {
   const sections = toSections(content)
   const headings = sections.flatMap(({ heading }) => heading ?? [])
 
@@ -59,7 +57,11 @@ export function ReadingPage({ page: { title, lead, content }, children }: Readin
               />
             </section>
           ))}
-          {children}
+          {typeof file === 'object' && file?.url && (
+            <a href={file.url} download className={styles.download}>
+              {ui.download(file.title)}
+            </a>
+          )}
         </div>
       </div>
     </>
