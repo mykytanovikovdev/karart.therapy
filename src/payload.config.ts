@@ -2,15 +2,31 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { r2Storage } from '@payloadcms/storage-r2'
 import { ru } from '@payloadcms/translations/languages/ru'
 import { buildConfig, type Config } from 'payload'
 
+import { Documents } from '@/collections/Documents'
+import { Events } from '@/collections/Events'
 import { Media } from '@/collections/Media'
+import { Methods } from '@/collections/Methods'
+import { Services } from '@/collections/Services'
 import { Users } from '@/collections/Users'
+import { About } from '@/globals/About'
+import { ArtTherapy } from '@/globals/ArtTherapy'
+import { Contacts } from '@/globals/Contacts'
+import { EventsPage } from '@/globals/EventsPage'
+import { Home } from '@/globals/Home'
+import { MethodsPage } from '@/globals/MethodsPage'
+import { Prices } from '@/globals/Prices'
+import { Privacy } from '@/globals/Privacy'
+import { Rules } from '@/globals/Rules'
+import { ServicesPage } from '@/globals/ServicesPage'
+import { SiteSettings } from '@/globals/SiteSettings'
 import { getCloudflare } from '@/lib/cloudflare'
+import { editor } from '@/lib/editor'
 import { workersLogger } from '@/lib/logger'
+import { seo } from '@/lib/seo'
 import { MAX_FILE_SIZE } from '@/security/limits'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -28,7 +44,20 @@ export default buildConfig({
     dateFormat: 'd MMMM yyyy, HH:mm',
     importMap: { baseDir: dirname },
   },
-  collections: [Users, Media],
+  collections: [Services, Methods, Events, Media, Documents, Users],
+  globals: [
+    Home,
+    About,
+    ServicesPage,
+    MethodsPage,
+    Prices,
+    EventsPage,
+    Contacts,
+    ArtTherapy,
+    Rules,
+    Privacy,
+    SiteSettings,
+  ],
   db: sqliteD1Adapter({
     binding: env.D1,
     // The schema changes only through migrations, locally too: pushing it on top of a
@@ -37,7 +66,7 @@ export default buildConfig({
   }),
   defaultDepth: 1,
   maxDepth: 4,
-  editor: lexicalEditor(),
+  editor,
   i18n: { supportedLanguages: { ru }, fallbackLanguage: 'ru' },
   // The site reads content through the Local API, the admin panel through REST.
   graphQL: { disable: true },
@@ -45,7 +74,13 @@ export default buildConfig({
     process.env.NODE_ENV === 'production'
       ? (workersLogger as unknown as Config['logger'])
       : undefined,
-  plugins: [r2Storage({ bucket: env.R2, collections: { media: true } })],
+  plugins: [
+    r2Storage({
+      bucket: env.R2,
+      collections: { media: true, documents: { prefix: 'documents' } },
+    }),
+    seo,
+  ],
   secret: process.env.PAYLOAD_SECRET,
   // Inside a Worker the request URL is plain http, so the origin cannot be taken from it.
   serverURL: process.env.SERVER_URL,

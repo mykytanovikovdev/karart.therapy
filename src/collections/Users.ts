@@ -10,6 +10,7 @@ export const Users: CollectionConfig = {
   labels: { singular: 'Аккаунт', plural: 'Аккаунты' },
   auth: { disableLocalStrategy: true, strategies: [accessStrategy] },
   admin: {
+    group: 'Настройки',
     useAsTitle: 'email',
     defaultColumns: ['email', 'role', 'updatedAt'],
     hidden: ({ user }) => user.role !== 'admin',

@@ -41,6 +41,7 @@
     "@opennextjs/cloudflare": "1.21.2",
     "@payloadcms/db-d1-sqlite": "3.97.0",
     "@payloadcms/next": "3.97.0",
+    "@payloadcms/plugin-seo": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",
     "@payloadcms/storage-r2": "3.97.0",
     "@payloadcms/translations": "3.97.0",
