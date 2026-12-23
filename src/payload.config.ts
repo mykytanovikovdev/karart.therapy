@@ -28,6 +28,7 @@ import { wording } from '@/content/payload.ru'
 import { getCloudflare } from '@/lib/cloudflare'
 import { editor } from '@/lib/editor'
 import { workersLogger } from '@/lib/logger'
+import { revalidateOnPublish } from '@/lib/revalidate'
 import { seo } from '@/lib/seo'
 import { MAX_FILE_SIZE } from '@/security/limits'
 
@@ -85,6 +86,7 @@ export default buildConfig({
       collections: { media: true, documents: { prefix: 'documents' } },
     }),
     seo,
+    revalidateOnPublish,
   ],
   secret: process.env.PAYLOAD_SECRET,
   // Inside a Worker the request URL is plain http, so the origin cannot be taken from it.

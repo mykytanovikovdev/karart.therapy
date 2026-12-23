@@ -12,10 +12,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "pnpm generate:env && NODE_OPTIONS='--no-deprecation --max-old-space-size=8000' next build --webpack",
-    "build:worker": "opennextjs-cloudflare build && wrangler deploy --dry-run --outdir .wrangler/dry-run",
+    "build:worker": "pnpm migrate && opennextjs-cloudflare build && wrangler deploy --dry-run --outdir .wrangler/dry-run",
     "live": "node scripts/live.mjs",
     "deploy": "node scripts/deploy.mjs",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "preview": "pnpm migrate && opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "payload": "NODE_OPTIONS=--no-deprecation payload",
     "migrate": "pnpm payload migrate",
     "migrate:create": "pnpm payload migrate:create",
