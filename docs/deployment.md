@@ -91,6 +91,8 @@ out one deploy later than the code that stopped using it.
 - **A migration fails:** the deploy stops, the old version keeps running. D1 migrations are not
   atomic, so the database may be half changed: restore the bookmark, then fix the migration.
 - **The build fails after a migration:** the old version runs on the new schema until the next deploy.
+- **Old requests are not deleted:** Worker → Settings → Trigger events must list the schedule from
+  [wrangler.jsonc](../wrangler.jsonc), and the logs show the error of the last night.
 - **`PAYLOAD_SECRET` is not set:** the upload is refused.
 
 Last reviewed: 2026-12-23
