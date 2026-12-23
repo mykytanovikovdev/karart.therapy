@@ -6,3 +6,8 @@
     font-size: 16px;
   }
 }
+
+/* Tabs with nothing to switch to: "Edit" alone on a page that is already being edited. */
+.doc-tabs:has(.doc-tabs__tabs > :only-child) {
+  display: none;
+}
