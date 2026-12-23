@@ -59,6 +59,10 @@ describe('accounts', () => {
     })
     expect(email).toBe('second@example.com')
 
+    await expect(
+      payload.create({ ...asAdmin, data: { ...accounts.editor, email: 'SECOND@example.com' } }),
+    ).rejects.toMatchObject({ status: 400, data: { errors: [{ path: 'email' }] } })
+
     expect((await payload.update({ ...asAdmin, id, data: { role: 'admin' } })).role).toBe('admin')
     await payload.delete({ ...asAdmin, id })
     expect((await payload.count(asAdmin)).totalDocs).toBe(2)

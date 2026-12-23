@@ -1,0 +1,21 @@
+import type { GlobalConfig } from 'payload'
+
+import { anyone, signedIn } from '@/collections/access'
+import { line, photo } from '@/fields'
+
+export const SiteSettings: GlobalConfig = {
+  slug: 'site-settings',
+  label: 'Общее для всего сайта',
+  typescript: { interface: 'SiteSettings' },
+  admin: { group: 'Настройки', hideAPIURL: true },
+  access: { read: anyone, update: signedIn },
+  fields: [
+    line('name', 'Имя', { description: 'В шапке, внизу страниц и в результатах поиска.' }),
+    line('tagline', 'Подпись под именем', { description: 'Внизу каждой страницы.' }),
+    photo('shareImage', 'Картинка для ссылок', {
+      required: false,
+      description:
+        'Её показывают Telegram и Instagram рядом со ссылкой, если у страницы нет своей. Лучше 1200×630.',
+    }),
+  ],
+}

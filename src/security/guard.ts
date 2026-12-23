@@ -5,7 +5,7 @@ const CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 /** The technical address, with or without the final dot that DNS allows. */
 const TECHNICAL_HOST = /\.workers\.dev\.?$/
-const PUBLIC_FILE = /^\/api\/media\/file\/[^/]+$/
+const PUBLIC_FILE = /^\/api\/(media|documents)\/file\/[^/]+$/
 
 function reject(status: number, message: string): Response {
   // The same shape as Payload's own errors, so the admin panel shows them properly.

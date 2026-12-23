@@ -31,12 +31,16 @@ async function send(path: string, options: Options = {}) {
 }
 
 describe('visitors', () => {
-  it.each(['/', '/services', '/administration', '/apiary', '/api/media/file/photo.jpg'])(
-    'can open %s',
-    async (path) => {
-      expect(await send(path)).toBe('passed')
-    },
-  )
+  it.each([
+    '/',
+    '/services',
+    '/administration',
+    '/apiary',
+    '/api/media/file/photo.jpg',
+    '/api/documents/file/consent.pdf',
+  ])('can open %s', async (path) => {
+    expect(await send(path)).toBe('passed')
+  })
 
   it.each([
     '/admin',
@@ -52,6 +56,8 @@ describe('visitors', () => {
     '/%61pi/users',
     '/api/users/',
     '/api/media/file',
+    '/api/documents',
+    '/api/users/file/1',
     '/api/media/file/../../users',
     '/api/media/file/%2e%2e%2f%2e%2e%2fusers',
   ])('cannot reach %s', async (path) => {

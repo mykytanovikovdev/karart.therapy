@@ -40,7 +40,11 @@ const coordinate = (name: 'focalX' | 'focalY'): NumberField => ({
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Фото', plural: 'Фото' },
-  admin: { defaultColumns: ['filename', 'alt', 'updatedAt'], hideAPIURL: true },
+  admin: {
+    group: 'Файлы',
+    defaultColumns: ['filename', 'alt', 'updatedAt'],
+    hideAPIURL: true,
+  },
   access: {
     create: signedIn,
     read: anyone,

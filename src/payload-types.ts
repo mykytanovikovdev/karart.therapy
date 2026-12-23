@@ -67,8 +67,12 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
+    services: Service;
+    methods: Method;
+    events: EventItem;
     media: Media;
+    documents: DocumentFile;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -76,8 +80,12 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
+    services: ServicesSelect<false> | ServicesSelect<true>;
+    methods: MethodsSelect<false> | MethodsSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    documents: DocumentsSelect<false> | DocumentsSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -87,8 +95,32 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    home: HomePage;
+    about: AboutPage;
+    'services-page': ServicesPage;
+    'methods-page': MethodsPage;
+    prices: PricesPage;
+    'events-page': EventsPage;
+    contacts: ContactsPage;
+    'art-therapy': ArtTherapyPage;
+    rules: RulesPage;
+    privacy: PrivacyPage;
+    'site-settings': SiteSettings;
+  };
+  globalsSelect: {
+    home: HomeSelect<false> | HomeSelect<true>;
+    about: AboutSelect<false> | AboutSelect<true>;
+    'services-page': ServicesPageSelect<false> | ServicesPageSelect<true>;
+    'methods-page': MethodsPageSelect<false> | MethodsPageSelect<true>;
+    prices: PricesSelect<false> | PricesSelect<true>;
+    'events-page': EventsPageSelect<false> | EventsPageSelect<true>;
+    contacts: ContactsSelect<false> | ContactsSelect<true>;
+    'art-therapy': ArtTherapySelect<false> | ArtTherapySelect<true>;
+    rules: RulesSelect<false> | RulesSelect<true>;
+    privacy: PrivacySelect<false> | PrivacySelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -119,18 +151,75 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
+ * via the `definition` "services".
  */
-export interface User {
+export interface Service {
   id: number;
-  email: string;
+  _order?: string | null;
+  title: string;
   /**
-   * Администратор управляет аккаунтами, редактор — только содержимым сайта.
+   * От вида зависит раздел на странице «Цены» и кнопка: к записи на знакомство или к анонсам.
    */
-  role: 'admin' | 'editor';
+  kind: 'introduction' | 'therapy' | 'meeting';
+  /**
+   * Например: 1,5 часа.
+   */
+  duration: string;
+  format: 'both' | 'offline' | 'online';
+  priceFrom: number;
+  /**
+   * Только если цена бывает разной.
+   */
+  priceTo?: number | null;
+  currency: 'EUR' | 'GEL';
+  /**
+   * Для страницы «Цены», одно-два предложения.
+   */
+  summary: string;
+  /**
+   * Для страницы «Услуги».
+   */
+  description: string;
+  suits?: string | null;
   updatedAt: string;
   createdAt: string;
-  collection: 'users';
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "methods".
+ */
+export interface Method {
+  id: number;
+  _order?: string | null;
+  title: string;
+  /**
+   * По-английски, например sand-therapy. После публикации не меняйте: старые ссылки перестанут открываться.
+   */
+  slug: string;
+  /**
+   * На главной, в списке направлений и вверху страницы.
+   */
+  lead: string;
+  /**
+   * Для переключателя на главной, например: Глина.
+   */
+  material: string;
+  /**
+   * Например: Подробнее о песочной терапии.
+   */
+  linkText?: string | null;
+  theme: 'paint' | 'photo' | 'clay' | 'sand' | 'cards' | 'cloth';
+  materials: string;
+  /**
+   * Второй шаг в разделе «Как проходит встреча».
+   */
+  process: string;
+  photo: number | Media;
+  meta?: Meta;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -157,6 +246,82 @@ export interface Media {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Meta".
+ */
+export interface Meta {
+  title?: string | null;
+  description?: string | null;
+  /**
+   * Её показывают Telegram и Instagram. Пусто — общая из настроек.
+   */
+  image?: (number | null) | Media;
+}
+/**
+ * Прошедшие встречи исчезают с сайта сами.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface EventItem {
+  id: number;
+  /**
+   * Например: Группа «Бережно к себе».
+   */
+  title: string;
+  startsAt: string;
+  startsAt_tz: 'Asia/Tbilisi';
+  endsAt: string;
+  endsAt_tz: 'Asia/Tbilisi';
+  price: number;
+  /**
+   * Только если встреча не в кабинете.
+   */
+  place?: string | null;
+  text: string;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * PDF, которые посетители могут скачать.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents".
+ */
+export interface DocumentFile {
+  id: number;
+  title: string;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  email: string;
+  /**
+   * Администратор управляет аккаунтами, редактор — только содержимым сайта.
+   */
+  role: 'admin' | 'editor';
+  updatedAt: string;
+  createdAt: string;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -180,12 +345,28 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'services';
+        value: number | Service;
+      } | null)
+    | ({
+        relationTo: 'methods';
+        value: number | Method;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: number | EventItem;
       } | null)
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'documents';
+        value: number | DocumentFile;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -231,13 +412,69 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "services_select".
  */
-export interface UsersSelect<T extends boolean = true> {
-  email?: T;
-  role?: T;
+export interface ServicesSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  kind?: T;
+  duration?: T;
+  format?: T;
+  priceFrom?: T;
+  priceTo?: T;
+  currency?: T;
+  summary?: T;
+  description?: T;
+  suits?: T;
   updatedAt?: T;
   createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "methods_select".
+ */
+export interface MethodsSelect<T extends boolean = true> {
+  _order?: T;
+  title?: T;
+  slug?: T;
+  lead?: T;
+  material?: T;
+  linkText?: T;
+  theme?: T;
+  materials?: T;
+  process?: T;
+  photo?: T;
+  meta?: T | MetaSelect<T>;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "Meta_select".
+ */
+export interface MetaSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  image?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  startsAt?: T;
+  startsAt_tz?: T;
+  endsAt?: T;
+  endsAt_tz?: T;
+  price?: T;
+  place?: T;
+  text?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -257,6 +494,36 @@ export interface MediaSelect<T extends boolean = true> {
   filesize?: T;
   width?: T;
   height?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "documents_select".
+ */
+export interface DocumentsSelect<T extends boolean = true> {
+  title?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  email?: T;
+  role?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -297,6 +564,753 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface HomePage {
+  id: number;
+  title: string;
+  lead: string;
+  slogan: string;
+  /**
+   * PNG или WebP с прозрачным фоном: портрет лежит поверх бумаги.
+   */
+  portrait: number | Media;
+  photo: number | Media;
+  requests: {
+    title: string;
+    /**
+     * Каждый пункт — с новой строки.
+     */
+    items: string;
+    text: string;
+  };
+  artTherapy: {
+    title: string;
+    highlight: string;
+    text: string;
+    noteTitle: string;
+    noteText: string;
+  };
+  methods: {
+    title: string;
+    /**
+     * До трёх. Порядок меняется перетаскиванием.
+     */
+    items: (number | Method)[];
+  };
+  start: {
+    title: string;
+    /**
+     * Каждый пункт — с новой строки.
+     */
+    steps: string;
+  };
+  closing: {
+    title: string;
+    text: string;
+  };
+  meta?: Meta;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about".
+ */
+export interface AboutPage {
+  id: number;
+  title: string;
+  lead: string;
+  photo: number | Media;
+  approach: {
+    title: string;
+    highlight: string;
+    text: string;
+  };
+  education: {
+    title: string;
+    groups: {
+      title: string;
+      /**
+       * Каждый пункт — с новой строки.
+       */
+      items: string;
+      id?: string | null;
+    }[];
+  };
+  clients: {
+    title: string;
+    text: string;
+  };
+  closing: {
+    title: string;
+    text: string;
+  };
+  meta?: Meta;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services-page".
+ */
+export interface ServicesPage {
+  id: number;
+  title: string;
+  lead: string;
+  help: {
+    title: string;
+    /**
+     * Каждый пункт — с новой строки.
+     */
+    items: string;
+  };
+  limits: {
+    title: string;
+    /**
+     * Каждый пункт — с новой строки.
+     */
+    items: string;
+    text: string;
+  };
+  closing: {
+    title: string;
+    text: string;
+  };
+  meta?: Meta;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "methods-page".
+ */
+export interface MethodsPage {
+  id: number;
+  title: string;
+  lead: string;
+  closing: {
+    title: string;
+    text: string;
+  };
+  meeting: {
+    title: string;
+    before: string;
+    after: string;
+  };
+  note: {
+    title: string;
+    text: string;
+  };
+  meta?: Meta;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "prices".
+ */
+export interface PricesPage {
+  id: number;
+  title: string;
+  lead: string;
+  payment?: {
+    title?: string | null;
+    /**
+     * Пока текста нет, раздел не показывается.
+     */
+    text?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+  };
+  faq: {
+    title: string;
+    items: {
+      question: string;
+      answer: {
+        root: {
+          type: string;
+          children: {
+            type: any;
+            version: number;
+            [k: string]: unknown;
+          }[];
+          direction: ('ltr' | 'rtl') | null;
+          format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+          indent: number;
+          version: number;
+        };
+        [k: string]: unknown;
+      };
+      id?: string | null;
+    }[];
+  };
+  meta?: Meta;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events-page".
+ */
+export interface EventsPage {
+  id: number;
+  title: string;
+  lead: string;
+  empty: {
+    title: string;
+    text: string;
+  };
+  follow: {
+    title: string;
+    text: string;
+  };
+  meta?: Meta;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contacts".
+ */
+export interface ContactsPage {
+  id: number;
+  title: string;
+  lead: string;
+  /**
+   * Ссылка, например https://t.me/name.
+   */
+  telegram: string;
+  /**
+   * Ссылка, например https://www.instagram.com/name.
+   */
+  instagram: string;
+  office: {
+    title: string;
+    city: string;
+    street: string;
+    /**
+     * В Google Картах: Поделиться → Копировать ссылку.
+     */
+    map: string;
+    directions?: string | null;
+    /**
+     * До двух.
+     */
+    photos?: (number | Media)[] | null;
+  };
+  hours: {
+    days?: ('Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday')[] | null;
+    opens: string;
+    closes: string;
+  };
+  online: {
+    title: string;
+    text: string;
+  };
+  meta?: Meta;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "art-therapy".
+ */
+export interface ArtTherapyPage {
+  id: number;
+  title: string;
+  lead: string;
+  about: {
+    title: string;
+    highlight: string;
+    text: string;
+  };
+  reasons: {
+    title: string;
+    items: {
+      title: string;
+      text: string;
+      id?: string | null;
+    }[];
+  };
+  studies: {
+    title: string;
+    text: string;
+    items: {
+      title: string;
+      text: string;
+      /**
+       * Авторы, журнал и год.
+       */
+      source: string;
+      link: string;
+      id?: string | null;
+    }[];
+  };
+  closing: {
+    title: string;
+    text: string;
+  };
+  meta?: Meta;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rules".
+ */
+export interface RulesPage {
+  id: number;
+  title: string;
+  lead: string;
+  /**
+   * Из заголовков собирается оглавление страницы.
+   */
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * PDF, который можно скачать со страницы.
+   */
+  consent?: (number | null) | DocumentFile;
+  meta?: Meta;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privacy".
+ */
+export interface PrivacyPage {
+  id: number;
+  title: string;
+  lead: string;
+  /**
+   * Из заголовков собирается оглавление страницы.
+   */
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  meta?: Meta;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings".
+ */
+export interface SiteSettings {
+  id: number;
+  /**
+   * В шапке, внизу страниц и в результатах поиска.
+   */
+  name: string;
+  /**
+   * Внизу каждой страницы.
+   */
+  tagline: string;
+  /**
+   * Её показывают Telegram и Instagram рядом со ссылкой, если у страницы нет своей. Лучше 1200×630.
+   */
+  shareImage?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  slogan?: T;
+  portrait?: T;
+  photo?: T;
+  requests?:
+    | T
+    | {
+        title?: T;
+        items?: T;
+        text?: T;
+      };
+  artTherapy?:
+    | T
+    | {
+        title?: T;
+        highlight?: T;
+        text?: T;
+        noteTitle?: T;
+        noteText?: T;
+      };
+  methods?:
+    | T
+    | {
+        title?: T;
+        items?: T;
+      };
+  start?:
+    | T
+    | {
+        title?: T;
+        steps?: T;
+      };
+  closing?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  meta?: T | MetaSelect<T>;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about_select".
+ */
+export interface AboutSelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  photo?: T;
+  approach?:
+    | T
+    | {
+        title?: T;
+        highlight?: T;
+        text?: T;
+      };
+  education?:
+    | T
+    | {
+        title?: T;
+        groups?:
+          | T
+          | {
+              title?: T;
+              items?: T;
+              id?: T;
+            };
+      };
+  clients?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  closing?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  meta?: T | MetaSelect<T>;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services-page_select".
+ */
+export interface ServicesPageSelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  help?:
+    | T
+    | {
+        title?: T;
+        items?: T;
+      };
+  limits?:
+    | T
+    | {
+        title?: T;
+        items?: T;
+        text?: T;
+      };
+  closing?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  meta?: T | MetaSelect<T>;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "methods-page_select".
+ */
+export interface MethodsPageSelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  closing?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  meeting?:
+    | T
+    | {
+        title?: T;
+        before?: T;
+        after?: T;
+      };
+  note?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  meta?: T | MetaSelect<T>;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "prices_select".
+ */
+export interface PricesSelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  payment?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  faq?:
+    | T
+    | {
+        title?: T;
+        items?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+      };
+  meta?: T | MetaSelect<T>;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events-page_select".
+ */
+export interface EventsPageSelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  empty?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  follow?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  meta?: T | MetaSelect<T>;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "contacts_select".
+ */
+export interface ContactsSelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  telegram?: T;
+  instagram?: T;
+  office?:
+    | T
+    | {
+        title?: T;
+        city?: T;
+        street?: T;
+        map?: T;
+        directions?: T;
+        photos?: T;
+      };
+  hours?:
+    | T
+    | {
+        days?: T;
+        opens?: T;
+        closes?: T;
+      };
+  online?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  meta?: T | MetaSelect<T>;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "art-therapy_select".
+ */
+export interface ArtTherapySelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  about?:
+    | T
+    | {
+        title?: T;
+        highlight?: T;
+        text?: T;
+      };
+  reasons?:
+    | T
+    | {
+        title?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              id?: T;
+            };
+      };
+  studies?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              text?: T;
+              source?: T;
+              link?: T;
+              id?: T;
+            };
+      };
+  closing?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  meta?: T | MetaSelect<T>;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "rules_select".
+ */
+export interface RulesSelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  content?: T;
+  consent?: T;
+  meta?: T | MetaSelect<T>;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "privacy_select".
+ */
+export interface PrivacySelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  content?: T;
+  meta?: T | MetaSelect<T>;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  name?: T;
+  tagline?: T;
+  shareImage?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

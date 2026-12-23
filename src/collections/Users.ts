@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { refuseTaken } from '@/fields/refuse-taken'
 import { accessStrategy } from '@/security/access-strategy'
 
 import { adminOrSelf, isAdmin } from './access'
@@ -9,6 +10,7 @@ export const Users: CollectionConfig = {
   labels: { singular: 'Аккаунт', plural: 'Аккаунты' },
   auth: { disableLocalStrategy: true, strategies: [accessStrategy] },
   admin: {
+    group: 'Настройки',
     useAsTitle: 'email',
     defaultColumns: ['email', 'role', 'updatedAt'],
     hidden: ({ user }) => user.role !== 'admin',
@@ -32,6 +34,7 @@ export const Users: CollectionConfig = {
         // Phones start a line with a capital letter.
         beforeValidate: [
           ({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : undefined),
+          refuseTaken,
         ],
       },
     },
