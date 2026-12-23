@@ -6,6 +6,7 @@ export const Home = page({
   slug: 'home',
   interfaceName: 'HomePage',
   label: 'Главная',
+  description: 'Первая страница, которую видит посетитель.',
   fields: [
     line('slogan', 'Фраза под заголовком'),
     photo('portrait', 'Портрет без фона', {

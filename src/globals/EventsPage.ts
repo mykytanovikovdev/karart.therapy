@@ -5,7 +5,8 @@ import { page } from './page'
 export const EventsPage = page({
   slug: 'events-page',
   interfaceName: 'EventsPage',
-  label: 'Страница анонсов',
+  label: 'Анонсы: тексты страницы',
+  description: 'Вступление и что показать, когда встреч нет. Сами встречи — в разделе «Анонсы».',
   fields: [
     section('empty', 'Когда анонсов нет', [
       line('title', 'Заголовок'),

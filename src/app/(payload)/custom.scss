@@ -11,3 +11,10 @@
 .doc-tabs:has(.doc-tabs__tabs > :only-child) {
   display: none;
 }
+
+/* A dozen entries need neither. Drawers keep the checkboxes: there they choose several photos. */
+.list-controls__toggle-columns,
+.list-controls__toggle-where,
+.template-default .collection-list :is(#heading-_select, .cell-_select) {
+  display: none;
+}

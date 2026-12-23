@@ -8,15 +8,17 @@ interface Page {
   slug: PageSlug
   interfaceName: string
   label: string
+  /** Where it is on the site and what is edited elsewhere. */
+  description: string
   fields: Field[]
 }
 
 /** One page of the site. The order of its sections is fixed by the design, only the content changes. */
-export const page = ({ slug, interfaceName, label, fields }: Page): GlobalConfig => ({
+export const page = ({ slug, interfaceName, label, description, fields }: Page): GlobalConfig => ({
   slug,
   label,
   typescript: { interface: interfaceName },
-  admin: { group: 'Страницы', hideAPIURL: true },
+  admin: { group: 'Сайт', description, hideAPIURL: true },
   access: { read: publishedOrSignedIn, readVersions: signedIn, update: signedIn },
   versions: { max: 20, drafts: true },
   fields: [line('title', 'Заголовок страницы'), paragraphs('lead', 'Вступление'), ...fields],

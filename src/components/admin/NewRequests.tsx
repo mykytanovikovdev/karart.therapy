@@ -5,7 +5,7 @@ import { ui } from '@/content/ui.ru'
 
 import styles from './NewRequests.module.scss'
 
-export async function NewRequests({ payload, user }: ServerProps) {
+export async function NewRequests({ payload, user }: Pick<ServerProps, 'payload' | 'user'>) {
   const { totalDocs } = await payload.count({
     collection: 'requests',
     where: { status: { equals: 'new' } },

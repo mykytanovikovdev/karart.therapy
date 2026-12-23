@@ -13,6 +13,7 @@ export const Contacts = page({
   slug: 'contacts',
   interfaceName: 'ContactsPage',
   label: 'Контакты',
+  description: 'Адрес, часы, Telegram и Instagram. Отсюда они попадают и вниз каждой страницы.',
   fields: [
     webAddress('telegram', 'Telegram', { description: 'Ссылка, например https://t.me/name.' }),
     webAddress('instagram', 'Instagram', {

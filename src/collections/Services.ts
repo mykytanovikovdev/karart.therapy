@@ -17,8 +17,12 @@ const isUpperPrice: NumberFieldSingleValidation = (value, options) => {
 
 export const Services = contentCollection({
   slug: 'services',
-  labels: { singular: 'Услуга', plural: 'Услуги' },
-  admin: { defaultColumns: ['title', 'priceFrom', 'currency', '_status'] },
+  labels: { singular: 'Услуга', plural: 'Услуги и цены' },
+  admin: {
+    defaultColumns: ['title', 'priceFrom', 'currency', '_status'],
+    description:
+      'Показываются на страницах «Услуги» и «Цены» в том же порядке. Чтобы поменять порядок, потяните за точки слева.',
+  },
   orderable: true,
   fields: [
     line('title', 'Название'),

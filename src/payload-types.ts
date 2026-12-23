@@ -101,8 +101,8 @@ export interface Config {
     home: HomePage;
     about: AboutPage;
     'services-page': ServicesPage;
-    'methods-page': MethodsPage;
     prices: PricesPage;
+    'methods-page': MethodsPage;
     'events-page': EventsPage;
     contacts: ContactsPage;
     'art-therapy': ArtTherapyPage;
@@ -114,8 +114,8 @@ export interface Config {
     home: HomeSelect<false> | HomeSelect<true>;
     about: AboutSelect<false> | AboutSelect<true>;
     'services-page': ServicesPageSelect<false> | ServicesPageSelect<true>;
-    'methods-page': MethodsPageSelect<false> | MethodsPageSelect<true>;
     prices: PricesSelect<false> | PricesSelect<true>;
+    'methods-page': MethodsPageSelect<false> | MethodsPageSelect<true>;
     'events-page': EventsPageSelect<false> | EventsPageSelect<true>;
     contacts: ContactsSelect<false> | ContactsSelect<true>;
     'art-therapy': ArtTherapySelect<false> | ArtTherapySelect<true>;
@@ -172,6 +172,8 @@ export interface VisitorRequest {
   updatedAt: string;
 }
 /**
+ * Показываются на страницах «Услуги» и «Цены» в том же порядке. Чтобы поменять порядок, потяните за точки слева.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "services".
  */
@@ -208,6 +210,8 @@ export interface Service {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * У каждого своя страница на сайте. Чтобы поменять порядок, потяните за точки слева.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "methods".
  */
@@ -244,6 +248,8 @@ export interface Method {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Загрузите фото здесь, а потом выберите его на нужной странице.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -279,7 +285,7 @@ export interface Meta {
   image?: (number | null) | Media;
 }
 /**
- * Прошедшие встречи исчезают с сайта сами.
+ * Встречи с датой на странице «Анонсы». Прошедшие исчезают с сайта сами.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
@@ -328,6 +334,8 @@ export interface DocumentFile {
   focalY?: number | null;
 }
 /**
+ * Кто может войти в эту админку.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -610,6 +618,8 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Первая страница, которую видит посетитель.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home".
  */
@@ -662,6 +672,8 @@ export interface HomePage {
   createdAt?: string | null;
 }
 /**
+ * Ваш рассказ о себе: подход, образование, с кем работаете.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "about".
  */
@@ -700,6 +712,8 @@ export interface AboutPage {
   createdAt?: string | null;
 }
 /**
+ * Что написано вокруг списка услуг. Сами услуги — в разделе «Услуги и цены».
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "services-page".
  */
@@ -732,32 +746,8 @@ export interface ServicesPage {
   createdAt?: string | null;
 }
 /**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "methods-page".
- */
-export interface MethodsPage {
-  id: number;
-  title: string;
-  lead: string;
-  closing: {
-    title: string;
-    text: string;
-  };
-  meeting: {
-    title: string;
-    before: string;
-    after: string;
-  };
-  note: {
-    title: string;
-    text: string;
-  };
-  meta?: Meta;
-  _status?: ('draft' | 'published') | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
+ * Оплата, перенос встреч и частые вопросы. Сами цены — в разделе «Услуги и цены».
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "prices".
  */
@@ -814,6 +804,36 @@ export interface PricesPage {
   createdAt?: string | null;
 }
 /**
+ * Страница со списком и то, что повторяется на странице каждого направления.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "methods-page".
+ */
+export interface MethodsPage {
+  id: number;
+  title: string;
+  lead: string;
+  closing: {
+    title: string;
+    text: string;
+  };
+  meeting: {
+    title: string;
+    before: string;
+    after: string;
+  };
+  note: {
+    title: string;
+    text: string;
+  };
+  meta?: Meta;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Вступление и что показать, когда встреч нет. Сами встречи — в разделе «Анонсы».
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events-page".
  */
@@ -835,6 +855,8 @@ export interface EventsPage {
   createdAt?: string | null;
 }
 /**
+ * Адрес, часы, Telegram и Instagram. Отсюда они попадают и вниз каждой страницы.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "contacts".
  */
@@ -879,6 +901,8 @@ export interface ContactsPage {
   createdAt?: string | null;
 }
 /**
+ * Что это такое, почему помогает и какие есть исследования.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "art-therapy".
  */
@@ -923,6 +947,8 @@ export interface ArtTherapyPage {
   createdAt?: string | null;
 }
 /**
+ * Правила и согласие, которое посетитель может скачать.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "rules".
  */
@@ -958,6 +984,8 @@ export interface RulesPage {
   createdAt?: string | null;
 }
 /**
+ * Как вы обращаетесь с личными данными. Меняйте осторожно: это обещание посетителям.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "privacy".
  */
@@ -989,6 +1017,8 @@ export interface PrivacyPage {
   createdAt?: string | null;
 }
 /**
+ * Имя и подпись на каждой странице, картинка для ссылок на сайт.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
@@ -1138,6 +1168,37 @@ export interface ServicesPageSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "prices_select".
+ */
+export interface PricesSelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  payment?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  faq?:
+    | T
+    | {
+        title?: T;
+        items?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+      };
+  meta?: T | MetaSelect<T>;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "methods-page_select".
  */
 export interface MethodsPageSelect<T extends boolean = true> {
@@ -1161,37 +1222,6 @@ export interface MethodsPageSelect<T extends boolean = true> {
     | {
         title?: T;
         text?: T;
-      };
-  meta?: T | MetaSelect<T>;
-  _status?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "prices_select".
- */
-export interface PricesSelect<T extends boolean = true> {
-  title?: T;
-  lead?: T;
-  payment?:
-    | T
-    | {
-        title?: T;
-        text?: T;
-      };
-  faq?:
-    | T
-    | {
-        title?: T;
-        items?:
-          | T
-          | {
-              question?: T;
-              answer?: T;
-              id?: T;
-            };
       };
   meta?: T | MetaSelect<T>;
   _status?: T;

@@ -6,6 +6,7 @@ export const About = page({
   slug: 'about',
   interfaceName: 'AboutPage',
   label: 'Обо мне',
+  description: 'Ваш рассказ о себе: подход, образование, с кем работаете.',
   fields: [
     photo('photo', 'Фото'),
     section('approach', 'Подход', [

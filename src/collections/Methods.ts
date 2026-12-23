@@ -6,7 +6,11 @@ import { contentCollection } from './content'
 export const Methods = contentCollection({
   slug: 'methods',
   labels: { singular: 'Направление', plural: 'Направления' },
-  admin: { defaultColumns: ['title', 'slug', '_status'] },
+  admin: {
+    defaultColumns: ['title', '_status', 'slug'],
+    description:
+      'У каждого своя страница на сайте. Чтобы поменять порядок, потяните за точки слева.',
+  },
   orderable: true,
   fields: [
     line('title', 'Название'),
