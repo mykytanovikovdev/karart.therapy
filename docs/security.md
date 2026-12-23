@@ -30,10 +30,10 @@ There are no passwords. A person signs in with Google at Cloudflare Access, and 
 account with the same email. Someone who passes Access without an account sees an explanation and nothing
 else.
 
-| Role                    | Content and photos | Accounts       |
-| ----------------------- | ------------------ | -------------- |
-| Administrator (`admin`) | Yes                | Yes            |
-| Editor (`editor`)       | Yes                | Sees their own |
+| Role                    | Content and files | Accounts       |
+| ----------------------- | ----------------- | -------------- |
+| Administrator (`admin`) | Yes               | Yes            |
+| Editor (`editor`)       | Yes               | Sees their own |
 
 The first administrator is created in the terminal, see [deployment.md](deployment.md). To give access to
 one more person, add the address to the Access policy and create an account in the admin panel.
@@ -44,13 +44,23 @@ from the policy. The Access session itself lives until it expires or is revoked 
 `next dev` has no Access in front of it, so on the same computer it signs in the first administrator of
 the local database. The branch depends on `NODE_ENV`, and a build removes it.
 
-## Photos
+## Drafts
+
+Pages, services, methods and events have drafts. Payload returns them to anyone who adds `?draft=true` unless
+the access rule itself asks for published content, so everything with drafts uses `publishedOrSignedIn` from
+[src/collections/access.ts](../src/collections/access.ts). The Local API skips access rules: a page of the
+site has to pass `overrideAccess: false`.
+
+## Files
 
 Phones write the place, the time and the device into a photo, and the original file is public. Every
 uploaded photo loses that data before it is stored:
 [src/lib/strip-metadata.ts](../src/lib/strip-metadata.ts). It keeps only what changes the picture: the
 rotation of a JPEG and the color profile. The picture is not compressed again. A damaged file is refused,
 because there is no way to tell what it contains.
+
+Documents are PDF only and are stored as they are, together with the author and the program in their
+properties.
 
 ## Invariants
 
@@ -61,7 +71,7 @@ because there is no way to tell what it contains.
    browser would send it with a request from any other site, too.
 4. Nothing under `/_next` reaches the application. OpenNext turns `/_next/data/<build>/api/users.json`
    into `/api/users` after the guard, which would lift every rule for the API.
-5. A new collection is closed by default: its access rules are written out and tested.
+5. A new collection or global is closed by default: its access rules are written out and tested.
 6. A format is accepted for upload only if `strip-metadata.ts` can clean it. AVIF and HEIC are not.
 7. Deployment happens [from a clean checkout only](deployment.md#decisions-and-alternatives).
 
@@ -95,7 +105,8 @@ Static files (scripts, styles) are served before the Worker and are covered by A
 
 - [tests/unit/](../tests/unit/) covers every guard rule, forged and expired tokens, Access keys and
   removing metadata from photos.
-- [tests/int/access.test.ts](../tests/int/access.test.ts) covers signing in, both roles and uploads.
+- [tests/int/access.test.ts](../tests/int/access.test.ts) covers signing in, both roles and photos,
+  [content.test.ts](../tests/int/content.test.ts) drafts, documents and mistakes in content.
 - [tests/e2e/security.spec.ts](../tests/e2e/security.spec.ts) attacks the built Worker: entering without
   Access or with a forged identity, changes from another site, oversized bodies, going around the guard.
 
