@@ -199,6 +199,44 @@ test('requests older than 90 days are deleted at night', async ({ request }, tes
   expect(await names()).toEqual(['Иван Примеров', 'Мария Выдуманная'])
 })
 
+test('the start page leads to everyday tasks and says where things are', async ({ page }) => {
+  await signIn(page, admin.email)
+  await page.goto('/admin')
+  await expect(page.getByRole('link', { name: /^Цены: тексты страницы/ })).toContainText(
+    'Сами цены — в разделе «Услуги и цены»',
+  )
+  await page.getByRole('link', { name: /^Добавить анонс/ }).click()
+  await expect(page).toHaveURL(/\/admin\/collections\/events\/create/)
+  await expect(page.getByRole('button', { name: 'Опубликовать на сайте' })).toBeVisible()
+  await page.getByLabel('Название').fill('Черновик')
+  await page.getByRole('button', { name: 'Сохранить черновик' }).click()
+  await expect(page.getByText('Черновик сохранён. На сайте его пока не видно.')).toBeVisible()
+})
+
+test('lists show no technical controls, but several photos can still be chosen', async ({
+  page,
+  baseURL,
+}, testInfo) => {
+  await signIn(page, admin.email)
+  const uploaded = await page.request.post('/api/media', {
+    headers: { ...(await accessHeaders(page.request, admin.email)), origin: String(baseURL) },
+    multipart: {
+      file: { name: `choice-${testInfo.project.name}.jpg`, mimeType: 'image/jpeg', buffer: jpeg },
+      _payload: JSON.stringify({ alt: 'Кисти на столе' }),
+    },
+  })
+  expect(uploaded.status()).toBe(201)
+
+  await page.goto('/admin/collections/media')
+  await expect(page.getByRole('table')).toBeVisible()
+  await expect(page.getByRole('checkbox')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /Колонки|Фильтры/ })).toHaveCount(0)
+
+  await page.goto('/admin/globals/contacts')
+  await page.getByRole('button', { name: 'Выбрать из загруженных' }).click()
+  await expect(page.getByRole('dialog').getByRole('checkbox').first()).toBeVisible()
+})
+
 test('a person without an account is told so', async ({ page }) => {
   await signIn(page, 'stranger@example.com')
   await page.goto('/admin')
