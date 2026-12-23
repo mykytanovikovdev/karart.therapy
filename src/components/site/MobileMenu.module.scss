@@ -1,0 +1,70 @@
+@use 'mixins' as *;
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 4px 0 12px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+
+  &:active {
+    opacity: 0.72;
+  }
+
+  @include desktop {
+    display: none;
+  }
+}
+
+.menu {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+
+.bar {
+  @include container;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: var(--header-height);
+}
+
+.links {
+  @include container;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: 28px;
+
+  a:not(:last-child) {
+    padding: 8px 0;
+    font-family: var(--font-display), georgia, serif;
+    font-size: 34px;
+    font-weight: 300;
+    text-decoration: none;
+
+    &[aria-current] {
+      text-decoration: underline 2px var(--thread);
+    }
+  }
+
+  a:last-child {
+    align-self: stretch;
+    margin-top: 24px;
+  }
+}

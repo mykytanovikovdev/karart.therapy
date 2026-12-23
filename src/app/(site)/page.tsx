@@ -1,12 +1,10 @@
+import type { Metadata } from 'next'
+
+import { PageIntro } from '@/components/site/PageIntro'
 import { ui } from '@/content/ui.ru'
 
-import styles from './page.module.scss'
+export const metadata: Metadata = { title: ui.placeholder.title }
 
 export default function HomePage() {
-  return (
-    <main className={styles.placeholder}>
-      <h1>{ui.placeholder.title}</h1>
-      <p>{ui.placeholder.text}</p>
-    </main>
-  )
+  return <PageIntro title={ui.placeholder.title} lead={ui.placeholder.text} />
 }

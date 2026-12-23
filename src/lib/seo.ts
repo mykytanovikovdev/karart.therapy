@@ -9,6 +9,7 @@ import type { GenerateDescription, GenerateTitle, GenerateURL } from '@payloadcm
 
 import type { HomePage, Method } from '@/payload-types'
 
+import { pageTitle } from './page-title'
 import { pagePaths, type PageSlug } from './paths'
 
 type Page = Partial<Pick<HomePage, 'title' | 'lead'>> & Partial<Pick<Method, 'slug'>>
@@ -20,7 +21,7 @@ export const generateTitle: GenerateTitle<Page> = async ({ doc, req }) => {
     select: { name: true },
     req,
   })
-  return [doc.title, name].filter(Boolean).join(' — ')
+  return pageTitle(doc.title, name)
 }
 
 const generateDescription: GenerateDescription<Page> = ({ doc }) => doc.lead ?? ''

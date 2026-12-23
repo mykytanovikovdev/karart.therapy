@@ -20,6 +20,19 @@ const pdf = Buffer.from(
 
 const published = { _status: 'published' } as const
 const text = (value: string) => buildDefaultEditorState({ text: value })
+const paragraph = (value: string) => ({
+  type: 'paragraph',
+  version: 1,
+  children: [{ type: 'text', version: 1, text: value }],
+})
+const article = (...sections: [title: string, text: string][]) => {
+  const { root } = text('')
+  const children = sections.flatMap(([title, value]) => [
+    { ...paragraph(title), type: 'heading', tag: 'h2' },
+    paragraph(value),
+  ])
+  return { root: { ...root, children } }
+}
 const lines = (...items: string[]) => items.join('\n')
 
 const services: RequiredDataFromCollectionSlug<'services'>[] = [
@@ -304,7 +317,14 @@ export async function seed(payload: Payload): Promise<void> {
       ...published,
       title: 'Правила работы',
       lead: 'Договариваемся заранее.',
-      content: text('Всё сказанное остаётся между нами.'),
+      content: article(
+        [
+          'Конфиденциальность',
+          'Всё сказанное остаётся между нами. На встречах с супервизором имён нет.',
+        ],
+        ['Встречи и оплата', 'Встреча длится 1 час. Стоимость — на странице «Цены».'],
+        ['Возраст', 'Работаю со взрослыми от 18 лет.'],
+      ),
       consent,
     },
   })
