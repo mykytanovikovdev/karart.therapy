@@ -7,7 +7,7 @@ type ContentCollection = Omit<CollectionConfig, 'access' | 'versions'>
 /** What every list of the site has in common: drafts, access and the place in the menu. */
 export const contentCollection = ({ admin, ...config }: ContentCollection): CollectionConfig => ({
   ...config,
-  admin: { group: 'Содержимое', useAsTitle: 'title', hideAPIURL: true, ...admin },
+  admin: { group: 'Сайт', useAsTitle: 'title', hideAPIURL: true, ...admin },
   access: {
     create: signedIn,
     read: publishedOrSignedIn,

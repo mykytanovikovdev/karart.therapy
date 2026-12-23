@@ -7,7 +7,11 @@ export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Общее для всего сайта',
   typescript: { interface: 'SiteSettings' },
-  admin: { group: 'Настройки', hideAPIURL: true },
+  admin: {
+    group: 'Настройки',
+    description: 'Имя и подпись, которые видны на каждой странице.',
+    hideAPIURL: true,
+  },
   access: { read: anyone, update: signedIn },
   fields: [
     line('name', 'Имя', { description: 'В шапке, внизу страниц и в результатах поиска.' }),

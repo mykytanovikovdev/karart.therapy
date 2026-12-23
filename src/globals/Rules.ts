@@ -6,6 +6,7 @@ export const Rules = page({
   slug: 'rules',
   interfaceName: 'RulesPage',
   label: 'Правила работы',
+  description: 'Правила и согласие, которое посетитель может скачать.',
   fields: [
     richText('content', 'Текст', {
       description: 'Из заголовков собирается оглавление страницы.',

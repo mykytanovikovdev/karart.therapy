@@ -42,7 +42,7 @@ export const Events = contentCollection({
   typescript: { interface: 'EventItem' },
   admin: {
     defaultColumns: ['title', 'startsAt', '_status'],
-    description: 'Прошедшие встречи исчезают с сайта сами.',
+    description: 'Встречи с датой на странице «Анонсы». Прошедшие исчезают с сайта сами.',
   },
   defaultSort: '-startsAt',
   fields: [

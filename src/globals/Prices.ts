@@ -5,7 +5,8 @@ import { page } from './page'
 export const Prices = page({
   slug: 'prices',
   interfaceName: 'PricesPage',
-  label: 'Цены',
+  label: 'Цены: тексты страницы',
+  description: 'Оплата, перенос встреч и частые вопросы. Сами цены — в разделе «Услуги и цены».',
   fields: [
     section('payment', 'Оплата и перенос', [
       line('title', 'Заголовок', { required: false }),

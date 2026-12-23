@@ -13,6 +13,7 @@ export const Users: CollectionConfig = {
     group: 'Настройки',
     useAsTitle: 'email',
     defaultColumns: ['email', 'role', 'updatedAt'],
+    description: 'Кто может войти в эту админку.',
     hidden: ({ user }) => user.role !== 'admin',
     hideAPIURL: true,
   },

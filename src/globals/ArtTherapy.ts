@@ -6,6 +6,7 @@ export const ArtTherapy = page({
   slug: 'art-therapy',
   interfaceName: 'ArtTherapyPage',
   label: 'Об арт-терапии',
+  description: 'Что это такое, почему помогает и какие есть исследования.',
   fields: [
     section('about', 'О методе', [
       line('title', 'Заголовок'),

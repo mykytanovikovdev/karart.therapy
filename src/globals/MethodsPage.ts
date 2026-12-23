@@ -5,7 +5,8 @@ import { page } from './page'
 export const MethodsPage = page({
   slug: 'methods-page',
   interfaceName: 'MethodsPage',
-  label: 'Страница направлений',
+  label: 'Направления: общие тексты',
+  description: 'Страница со списком и то, что повторяется на странице каждого направления.',
   fields: [
     closing(),
     section('meeting', 'На странице каждого направления: как проходит встреча', [
