@@ -9,6 +9,7 @@ import type { Method } from '@/payload-types'
 
 import { Drawing } from './Drawing'
 import styles from './Methods.module.scss'
+import { LostScripts } from './thread/LostScripts'
 import { Needle } from './thread/Needle'
 
 /**
@@ -28,7 +29,12 @@ export const Methods = ({ title, methods }: { title: string; methods: Method[] }
         {methods.map(({ id, title: name, slug, lead, linkText, theme }, index) => {
           const next = methods[index + 1]
           return (
-            <article key={id} className={styles.method} data-thread="method">
+            <article
+              key={id}
+              className={styles.method}
+              data-thread="method"
+              data-active={index === 0 || undefined}
+            >
               <div className={styles.drawing}>
                 <Drawing theme={theme} />
               </div>
@@ -36,7 +42,7 @@ export const Methods = ({ title, methods }: { title: string; methods: Method[] }
                 <h3>{typograph(name)}</h3>
                 <p>{typograph(lead)}</p>
                 <Link href={`${pagePaths['methods-page']}/${slug}`}>
-                  {typograph(linkText ?? ui.home.aboutMethod(name))}
+                  {typograph(linkText || ui.home.aboutMethod(name))}
                 </Link>
               </div>
               {next && (
@@ -56,13 +62,14 @@ export const Methods = ({ title, methods }: { title: string; methods: Method[] }
         <Needle />
       </svg>
     </div>
+    <LostScripts />
   </section>
 )
 
 const Tabs = ({ methods }: { methods: Method[] }) => (
   <div className={styles.tabs}>
     {methods.map(({ id, title, material }) => (
-      <button key={id} type="button" aria-label={title} data-thread="tab">
+      <button key={id} type="button" data-thread="tab">
         <span className={styles.track}>
           <span className={styles.bar} data-thread="bar" />
         </span>

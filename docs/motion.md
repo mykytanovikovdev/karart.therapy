@@ -25,8 +25,12 @@ Elements that the thread needs are marked with `data-thread` in the sections.
 ## Invariants
 
 - **Without motion everything can be read.** The thread is whole and the directions are a list when scripts
-  are off, the reader asked for less motion, the phone lies on its side, the script did not load, or the
-  words do not fit into the screen.
+  are off, the reader asked for less motion, the phone lies on its side, or the words do not fit into the
+  screen, also after it has become smaller. The attribute `data-motion="off"` on `main` stands for the last two
+  cases and for lost scripts.
+- **Lost scripts are noticed without them.** Styles alone pin the scene, so that the page does not jump when
+  the script arrives. Until then the first direction is shown, and after 8 seconds
+  [LostScripts.tsx](../src/components/home/thread/LostScripts.tsx) gives the list back.
 - **Only transform, opacity and the length of a line change** while the page is scrolled.
 - **The length of the page never depends on `svh` in the middle of a swipe.** Browsers inside Telegram and
   Instagram change it together with their bars. `keepScreen` holds the first size on touch screens.
@@ -52,8 +56,8 @@ Elements that the thread needs are marked with `data-thread` in the sections.
 ## How it is checked
 
 [thread.test.ts](../tests/unit/thread.test.ts) covers the way and the pace,
-[site.spec.ts](../tests/e2e/site.spec.ts) the scene, the keyboard, a reload, less motion and a script that did not
-load.
+[site.spec.ts](../tests/e2e/site.spec.ts) the scene, the keyboard, a reload, less motion, lost scripts
+and a screen that became too small.
 Smoothness on a real phone is checked by hand: in Safari and in the browser of Telegram.
 
 Last reviewed: 2026-12-24
