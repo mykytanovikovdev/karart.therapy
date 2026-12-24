@@ -1,8 +1,15 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionBeforeOperationHook, CollectionConfig } from 'payload'
 
 import { line } from '@/fields'
 
 import { anyone, signedIn } from './access'
+
+const PDF = 'application/pdf'
+
+/** The type comes from the browser, Payload checks only how it begins, and the file is served with it. */
+const fixType: CollectionBeforeOperationHook = ({ req }) => {
+  if (req.file?.mimetype.startsWith(PDF)) req.file.mimetype = PDF
+}
 
 export const Documents: CollectionConfig = {
   slug: 'documents',
@@ -12,7 +19,8 @@ export const Documents: CollectionConfig = {
     group: 'Файлы',
     useAsTitle: 'title',
     defaultColumns: ['title', 'filename', 'updatedAt'],
-    description: 'PDF, которые посетители могут скачать.',
+    description:
+      'PDF, которые посетители могут скачать. После «Сохранить» изменения сразу видны на сайте.',
     hideAPIURL: true,
   },
   access: {
@@ -21,6 +29,7 @@ export const Documents: CollectionConfig = {
     update: signedIn,
     delete: signedIn,
   },
+  hooks: { beforeOperation: [fixType] },
   fields: [line('title', 'Название')],
-  upload: { mimeTypes: ['application/pdf'], pasteURL: false },
+  upload: { mimeTypes: [PDF], pasteURL: false },
 }

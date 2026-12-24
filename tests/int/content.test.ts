@@ -6,7 +6,7 @@ import { pagePaths, type PageSlug } from '@/lib/paths'
 import { generateTitle, generateURL } from '@/lib/seo'
 import type { EventItem, Service, User } from '@/payload-types'
 
-import { seed } from '../../scripts/seed/content'
+import { pdf, seed } from '../../scripts/seed/content'
 import * as accounts from '../fixtures'
 
 const editor = { ...accounts.editor, id: 1, collection: 'users' } as User
@@ -191,6 +191,15 @@ describe('documents', () => {
       forbidden,
     )
     expect((await payload.update({ ...asEditor, ...documents, id })).title).toBe('Consent')
+  })
+
+  it('are served as PDF, whatever type a browser has sent', async () => {
+    const { id, mimeType } = await payload.create({
+      ...asEditor,
+      ...upload(pdf, 'application/pdfx'),
+    })
+    expect(mimeType).toBe('application/pdf')
+    await payload.delete({ ...asEditor, collection: 'documents', id })
   })
 
   it('are only PDF, whatever the name says', async () => {
