@@ -218,6 +218,31 @@ test('the start page leads to everyday tasks and says where things are', async (
   await expect(page.getByText('Черновик сохранён. На сайте его пока не видно.')).toBeVisible()
 })
 
+test('the menu follows the order of the site', async ({ page }) => {
+  await signIn(page, admin.email)
+  await page.goto('/admin')
+  expect(await page.locator('.nav__link').allTextContents()).toEqual([
+    'Заявки',
+    'Главная',
+    'Обо мне',
+    'Направления',
+    'Направления: общие тексты',
+    'Услуги и цены',
+    'Услуги: тексты страницы',
+    'Цены: тексты страницы',
+    'Анонсы',
+    'Анонсы: тексты страницы',
+    'Контакты',
+    'Об арт-терапии',
+    'Правила работы',
+    'Политика конфиденциальности',
+    'Фото',
+    'Документы',
+    'Аккаунты',
+    'Общее для всего сайта',
+  ])
+})
+
 test('lists show no technical controls, but several photos can still be chosen', async ({
   page,
   baseURL,

@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { ui } from '@/content/ui.ru'
 
 import styles from './Dashboard.module.scss'
+import { inSiteOrder } from './nav-order'
 import { NewRequests } from './NewRequests'
 
 interface Item {
@@ -50,7 +51,7 @@ export function Dashboard({ navGroups = [], i18n, payload, user }: DashboardView
         <h1>{ui.dashboard.question}</h1>
         <Links items={tasks} className={styles.tasks} />
       </section>
-      {navGroups.map(({ label, entities }) => (
+      {inSiteOrder(navGroups).map(({ label, entities }) => (
         <section key={label}>
           <h2>{label}</h2>
           <Links
