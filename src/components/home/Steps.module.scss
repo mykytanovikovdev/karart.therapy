@@ -1,0 +1,65 @@
+@use 'mixins' as *;
+
+.section {
+  @include paper('cream');
+
+  position: relative;
+  padding: calc(50vw + 72px) 0 92px;
+
+  @include tablet {
+    padding-top: calc(21vw + 90px);
+  }
+}
+
+.columns {
+  @include section-text;
+
+  @include desktop {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: 24px;
+  }
+
+  h2 {
+    @include desktop {
+      grid-column: 1 / 6;
+    }
+  }
+
+  ol {
+    display: grid;
+    gap: 40px;
+    max-width: 640px;
+    margin-top: 36px;
+    list-style: none;
+
+    @include desktop {
+      grid-column: 7 / 13;
+      gap: 56px;
+      margin-top: 6px;
+    }
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  p {
+    padding-top: 8px;
+  }
+}
+
+.number {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  font-family: var(--font-display), georgia, serif;
+  font-size: 21px;
+}

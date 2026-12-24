@@ -1,0 +1,114 @@
+@use 'mixins' as *;
+
+/* The pieces of the collage stick out of the screen a little. */
+.hero {
+  position: relative;
+  padding: 28px 0 72px;
+  overflow-x: clip;
+
+  @include desktop {
+    /* The first sheet climbs with the width of the screen, the button stays clear of it. */
+    padding: 56px 0 max(110px, 7vw);
+  }
+}
+
+.columns {
+  @include container;
+
+  display: grid;
+  gap: 26px;
+
+  @include desktop {
+    grid-template-columns: 1.05fr 1fr;
+    gap: 72px;
+    align-items: center;
+  }
+
+  h1 {
+    font-size: clamp(34px, 10.3vw, 40px);
+
+    @include tablet {
+      font-size: clamp(40px, 5.2vw, 76px);
+    }
+  }
+}
+
+.slogan {
+  margin-top: 18px;
+  font-family: var(--font-display), georgia, serif;
+  font-size: clamp(24px, 2.3vw, 32px);
+  font-weight: 300;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 32em;
+  margin: 18px 0 28px;
+  color: var(--muted);
+  font-size: 18px;
+}
+
+.collage {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  margin: 14px 18px 0 22px;
+
+  @include tablet {
+    max-width: 460px;
+    margin-left: 40px;
+  }
+
+  @include desktop {
+    width: 100%;
+    max-width: 440px;
+    margin: 0;
+    justify-self: end;
+  }
+
+  > * {
+    position: absolute;
+    height: auto;
+  }
+}
+
+.linen {
+  top: -3%;
+  right: -9%;
+  width: 56%;
+  transform: rotate(7deg);
+}
+
+.above {
+  top: 0;
+  left: -9%;
+  width: 42%;
+  transform: rotate(-7deg);
+}
+
+.green {
+  top: 13%;
+  left: 9%;
+  width: 86%;
+  transform: rotate(-2deg);
+}
+
+.latte {
+  bottom: 3%;
+  left: -10%;
+  width: 62%;
+  transform: rotate(-5deg);
+}
+
+.portrait {
+  bottom: -1%;
+  left: 16%;
+  width: 71%;
+}
+
+.below {
+  right: -8%;
+  bottom: -6%;
+  width: 38%;
+  transform: rotate(5deg);
+}

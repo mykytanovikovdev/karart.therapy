@@ -632,6 +632,7 @@ export interface HomePage {
    * PNG или WebP с прозрачным фоном: портрет лежит поверх бумаги.
    */
   portrait: number | Media;
+  photoAbove: number | Media;
   photo: number | Media;
   requests: {
     title: string;
@@ -658,12 +659,15 @@ export interface HomePage {
   start: {
     title: string;
     /**
-     * Каждый пункт — с новой строки.
+     * Каждый пункт — с новой строки. Вместо {знакомство} сайт сам подставит длительность и цену первой встречи из раздела «Услуги и цены».
      */
     steps: string;
   };
   closing: {
     title: string;
+    /**
+     * Вместо {знакомство} сайт сам подставит длительность и цену первой встречи из раздела «Услуги и цены».
+     */
     text: string;
   };
   meta?: Meta;
@@ -704,6 +708,9 @@ export interface AboutPage {
   };
   closing: {
     title: string;
+    /**
+     * Вместо {знакомство} сайт сам подставит длительность и цену первой встречи из раздела «Услуги и цены».
+     */
     text: string;
   };
   meta?: Meta;
@@ -738,6 +745,9 @@ export interface ServicesPage {
   };
   closing: {
     title: string;
+    /**
+     * Вместо {знакомство} сайт сам подставит длительность и цену первой встречи из раздела «Услуги и цены».
+     */
     text: string;
   };
   meta?: Meta;
@@ -815,6 +825,9 @@ export interface MethodsPage {
   lead: string;
   closing: {
     title: string;
+    /**
+     * Вместо {знакомство} сайт сам подставит длительность и цену первой встречи из раздела «Услуги и цены».
+     */
     text: string;
   };
   meeting: {
@@ -939,6 +952,9 @@ export interface ArtTherapyPage {
   };
   closing: {
     title: string;
+    /**
+     * Вместо {знакомство} сайт сам подставит длительность и цену первой встречи из раздела «Услуги и цены».
+     */
     text: string;
   };
   meta?: Meta;
@@ -1048,6 +1064,7 @@ export interface HomeSelect<T extends boolean = true> {
   lead?: T;
   slogan?: T;
   portrait?: T;
+  photoAbove?: T;
   photo?: T;
   requests?:
     | T

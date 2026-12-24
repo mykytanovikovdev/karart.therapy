@@ -1,38 +1,40 @@
-import type { StaticImageData } from 'next/image'
 import type { CSSProperties } from 'react'
 
+import type { Sheet } from './sheets'
 import styles from './TornSheet.module.scss'
 
-interface Cut {
-  /** From the top of the block to the top of the picture, in percent of the screen width. */
-  top: number
-  image: StaticImageData
-}
-
-export interface Sheet {
-  phone: Cut
-  /** The same tear at twice the size is for retina and 4K screens. */
-  wide: Cut & { large: StaticImageData }
-}
-
-/** Torn paper on the top edge of a block. The picture loads only when the reader comes near. */
-export const TornSheet = ({ sheet: { phone, wide } }: { sheet: Sheet }) => (
+/** Torn paper on the edge of a block. The picture loads only when the reader comes near. */
+export const TornSheet = ({ sheet: { phone, wide, large, top } }: { sheet: Sheet }) => (
   <picture>
     <source
       media="(width >= 760px)"
-      srcSet={`${wide.image.src} ${wide.image.width}w, ${wide.large.src} ${wide.large.width}w`}
+      srcSet={`${wide.src} ${wide.width}w, ${large.src} ${large.width}w`}
       sizes="100vw"
-      width={wide.image.width}
-      height={wide.image.height}
+      width={wide.width}
+      height={wide.height}
     />
     <img
       className={styles.sheet}
-      style={{ '--phone': `${phone.top}vw`, '--wide': `${wide.top}vw` } as CSSProperties}
-      src={phone.image.src}
-      width={phone.image.width}
-      height={phone.image.height}
+      style={{ '--phone': `${top.phone}vw`, '--wide': `${top.wide}vw` } as CSSProperties}
+      src={phone.src}
+      width={phone.width}
+      height={phone.height}
       alt=""
       loading="lazy"
     />
   </picture>
+)
+
+interface TornEdgeProps {
+  sheets: Sheet[]
+  /** At the end of a section the sheets lie on the next one. */
+  at?: 'start' | 'end'
+}
+
+export const TornEdge = ({ sheets, at = 'start' }: TornEdgeProps) => (
+  <div className={at === 'end' ? `${styles.edge} ${styles.end}` : styles.edge}>
+    {sheets.map((sheet) => (
+      <TornSheet key={sheet.phone.src} sheet={sheet} />
+    ))}
+  </div>
 )

@@ -1,6 +1,8 @@
 import { ui } from '@/content/ui.ru'
 import { pagePaths, type PageSlug } from '@/lib/paths'
 
+import { JsonLd } from './JsonLd'
+
 /** For search engines only: they show the path of a page instead of its address. */
 export function Breadcrumbs({ slug, title }: { slug: PageSlug; title: string }) {
   const path = [
@@ -8,7 +10,6 @@ export function Breadcrumbs({ slug, title }: { slug: PageSlug; title: string }) 
     { name: title, href: pagePaths[slug] },
   ]
   const data = {
-    '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: path.map(({ name, href }, index) => ({
       '@type': 'ListItem',
@@ -18,11 +19,5 @@ export function Breadcrumbs({ slug, title }: { slug: PageSlug; title: string }) 
     })),
   }
 
-  return (
-    <script
-      type="application/ld+json"
-      // An escaped "<" cannot close the script from inside a title.
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replaceAll('<', '\\u003c') }}
-    />
-  )
+  return <JsonLd data={data} />
 }

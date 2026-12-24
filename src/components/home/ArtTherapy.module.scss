@@ -1,0 +1,68 @@
+@use 'mixins' as *;
+
+.section {
+  position: relative;
+  padding: calc(29vw + 84px) 0 calc(13vw + 76px);
+
+  @include tablet {
+    padding: calc(12.6vw + 100px) 0 calc(4.6vw + 90px);
+  }
+}
+
+.columns {
+  @include section-text;
+
+  display: grid;
+  gap: 28px;
+
+  @include desktop {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 36px 24px;
+  }
+
+  h2 {
+    @include desktop {
+      grid-column: 1 / 5;
+    }
+  }
+}
+
+.highlight {
+  max-width: 20em;
+  font-family: var(--font-display), georgia, serif;
+  font-size: clamp(28px, 3.4vw, 42px);
+  font-weight: 300;
+  line-height: 1.22;
+
+  @include desktop {
+    grid-column: 5 / 13;
+  }
+}
+
+.text,
+.note {
+  display: grid;
+  gap: 16px;
+  max-width: 36em;
+  color: var(--muted);
+
+  @include desktop {
+    grid-column: 5 / 10;
+  }
+}
+
+.note {
+  gap: 12px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+
+  h3 {
+    color: var(--ink);
+  }
+
+  a {
+    @include text-link;
+
+    color: var(--ink);
+  }
+}

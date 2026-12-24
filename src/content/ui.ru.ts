@@ -4,6 +4,7 @@ export const ui = {
     title: 'Сайт скоро откроется',
     text: 'Мы готовим его к запуску.',
   },
+  profession: ['Психолог', 'Арт-терапевт'],
   pages: {
     home: 'Главная',
     about: 'Обо мне',
@@ -17,6 +18,11 @@ export const ui = {
   },
   menu: { open: 'Меню', close: 'Закрыть', label: 'Основное меню', skip: 'К содержанию' },
   booking: { short: 'Записаться', full: 'Записаться на знакомство' },
+  home: {
+    aboutArtTherapy: 'Как работает метод и что говорят исследования',
+    aboutMethod: (title: string) => `Подробнее: ${title}`,
+    allMethods: 'Все направления',
+  },
   contents: 'На этой странице',
   download: (title: string) => `Скачать: ${title} (PDF)`,
   notFound: {

@@ -1,14 +1,9 @@
 import type { Metadata } from 'next'
 
-import type { Media, Meta } from '@/payload-types'
-
-import { getPage, getSite } from './content'
+import { getPage, getSite, isLoaded } from './content'
 import { pageTitle } from './page-title'
 import { pagePaths, type PageSlug } from './paths'
 import { photoUrl } from './photo'
-
-const isLoaded = (image: Meta['image']): image is Media =>
-  typeof image === 'object' && image !== null
 
 export async function pageMetadata(slug: PageSlug): Promise<Metadata> {
   const [page, { settings }] = await Promise.all([getPage(slug), getSite()])

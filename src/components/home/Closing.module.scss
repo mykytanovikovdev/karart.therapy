@@ -1,0 +1,32 @@
+@use 'mixins' as *;
+
+.section {
+  @include paper('latte');
+
+  position: relative;
+  padding: calc(9vw + 178px) 0 calc(237px - 13vw);
+  text-align: center;
+
+  @include tablet {
+    padding: calc(3.4vw + 200px) 0 calc(280px - 5vw);
+  }
+}
+
+.content {
+  @include container;
+
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+
+  p {
+    max-width: 26em;
+  }
+}
+
+/* The ribbon of the thread goes around it. */
+.button {
+  margin-top: 72px;
+}

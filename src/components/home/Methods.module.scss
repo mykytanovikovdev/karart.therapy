@@ -1,0 +1,52 @@
+@use 'mixins' as *;
+
+.section {
+  position: relative;
+  padding: 72px 0 64px;
+}
+
+.content {
+  @include section-text;
+
+  display: grid;
+  gap: 48px;
+
+  > h2 {
+    margin-bottom: -20px;
+  }
+}
+
+.method {
+  display: grid;
+  gap: 18px;
+
+  @include desktop {
+    grid-template-columns: 1fr 1fr;
+    gap: 72px;
+    align-items: center;
+  }
+
+  img {
+    width: min(100%, 340px);
+    height: auto;
+    justify-self: center;
+
+    @include desktop {
+      order: 1;
+    }
+  }
+
+  div {
+    display: grid;
+    gap: 12px;
+  }
+
+  p {
+    max-width: 30em;
+    color: var(--muted);
+  }
+
+  a {
+    @include text-link;
+  }
+}

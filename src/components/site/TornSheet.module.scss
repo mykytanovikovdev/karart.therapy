@@ -1,5 +1,20 @@
 @use 'mixins' as *;
 
+/* Has no height: the sheets are placed from the edge itself. */
+.edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+
+.end {
+  top: 100%;
+}
+
 .sheet {
   position: absolute;
   top: var(--phone);

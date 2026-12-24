@@ -59,6 +59,7 @@ needed.
 src/
   app/(site)/          public pages
   components/site/     what the pages are built from
+  components/home/     sections of the home page and the thread that goes through them
   assets/paper/        backgrounds and torn sheets, see docs/images.md
   styles/              design tokens, base styles and mixins
   app/img/             smaller copies of photos, see docs/images.md

@@ -3,12 +3,15 @@
 :root {
   color-scheme: light;
 
-  --paper: #fbf9f4;
+  --page: #fbf9f4;
+  --cream: #f0eadd;
+  --latte: #e4d5be;
   --ink: #28332c;
   --ink-hover: #3c4b41;
   --muted: #5c6059;
   --line: #dcd6c7;
   --thread: #b3263e;
+  --thread-shine: #e8939e;
   --footer: #2f4238;
   --footer-text: #ece8dd;
   --footer-muted: #cbd5cb;
@@ -74,6 +77,7 @@ h3 {
 }
 
 main {
+  position: relative;
   flex: 1;
 }
 

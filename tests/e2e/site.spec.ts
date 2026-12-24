@@ -31,6 +31,80 @@ test('home page opens in Russian', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
 })
 
+test.describe('the home page', () => {
+  // A build renders the pages from another database.
+  test.beforeAll(async ({ playwright, baseURL }) => {
+    const request = await playwright.request.newContext({ baseURL })
+    const headers = { ...(await accessHeaders(request, admin.email)), origin: String(baseURL) }
+    const response = await request.post('/api/globals/site-settings', { data: {}, headers })
+    expect(response.ok()).toBe(true)
+    await request.dispose()
+  })
+
+  test('shows everything, and the thread goes through it', async ({ page }) => {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Психолог в городе Примерск')
+    // The price comes from the list of services.
+    await expect(page.getByText(/Приходи\sна\sпервую\sвстречу:\s1\sчас,\s€10\./)).toBeVisible()
+    await expect(page.locator('main svg path').first()).toHaveAttribute('d', /^M[\d.,-]+C/)
+
+    for (const image of await page.locator('img:visible').all()) {
+      await image.scrollIntoViewIfNeeded()
+      await expect(image).toHaveJSProperty('complete', true)
+      expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+    }
+
+    for (const width of [320, 390, 768, 1040, 1440]) {
+      await page.setViewportSize({ width, height: 800 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      await expect(async () => {
+        const edges = await page
+          .locator('main svg path')
+          .evaluateAll((paths) =>
+            paths
+              .map((path) => path.getBoundingClientRect())
+              .flatMap(({ left, right }) => [left, right]),
+          )
+        expect(Math.min(...edges)).toBeGreaterThan(0)
+        expect(Math.max(...edges)).toBeLessThan(width)
+      }).toPass({ timeout: 3000 })
+    }
+  })
+
+  test('tells search engines who it is and where', async ({ page }) => {
+    await page.goto('/')
+    const facts = JSON.parse(
+      (await page.locator('script[type="application/ld+json"]').textContent()) ?? '',
+    ) as { '@graph': object[] }
+
+    expect(facts['@graph']).toEqual([
+      expect.objectContaining({ '@type': 'WebSite', name: 'Анна Примерова' }),
+      expect.objectContaining({ '@type': 'Person', name: 'Анна Примерова' }),
+      expect.objectContaining({
+        '@type': 'LocalBusiness',
+        address: expect.objectContaining({ addressLocality: 'Примерск' }),
+        openingHoursSpecification: expect.objectContaining({
+          dayOfWeek: ['Monday', 'Tuesday', 'Friday'],
+          opens: '10:00',
+        }),
+      }),
+    ])
+  })
+
+  test.describe('without scripts', () => {
+    test.use({ javaScriptEnabled: false })
+
+    test('can be read to the end', async ({ page }) => {
+      await page.goto('/')
+      for (const name of ['С чем приходят', 'Что такое арт-терапия', 'Направления', 'Как начать']) {
+        await expect(
+          page.getByRole('heading', { name: new RegExp(name.replace('-', '-\u2060?')) }),
+        ).toBeVisible()
+      }
+    })
+  })
+})
+
 test('a change in the admin panel is on the site without a new build', async ({
   page,
   baseURL,
