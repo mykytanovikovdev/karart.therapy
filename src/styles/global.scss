@@ -31,11 +31,12 @@ html {
 }
 
 body {
+  @include paper;
+
   display: flex;
   flex-direction: column;
   min-height: 100vh;
   margin: 0;
-  background: var(--paper);
   color: var(--ink);
   font:
     17px/1.6 var(--font-text),

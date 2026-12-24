@@ -8,6 +8,7 @@ import {
 import { stripMetadata } from '@/lib/strip-metadata'
 
 import { anyone, signedIn } from './access'
+import { refuseUsedPhoto } from './photo-usage'
 
 /** The original file is public, and phones write the place of shooting into it. */
 const removeMetadata: CollectionBeforeOperationHook = ({ req }) => {
@@ -52,7 +53,7 @@ export const Media: CollectionConfig = {
     update: signedIn,
     delete: signedIn,
   },
-  hooks: { beforeOperation: [removeMetadata] },
+  hooks: { beforeOperation: [removeMetadata], beforeDelete: [refuseUsedPhoto] },
   fields: [
     {
       name: 'alt',

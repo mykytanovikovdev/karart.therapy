@@ -23,13 +23,14 @@
 }
 
 .menu {
+  @include paper;
+
   width: 100%;
   max-width: none;
   height: 100%;
   max-height: none;
   padding: 0;
   border: 0;
-  background: var(--paper);
   color: var(--ink);
   overscroll-behavior: contain;
 

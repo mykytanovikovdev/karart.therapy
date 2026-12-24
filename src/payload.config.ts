@@ -42,7 +42,7 @@ export default buildConfig({
     components: {
       beforeLogin: ['/components/admin/NoAccount#NoAccount'],
       graphics: { Icon: '/components/admin/HomeIcon#HomeIcon' },
-      logout: { Button: '/components/admin/LogoutLink#LogoutLink' },
+      Nav: '/components/admin/Nav#Nav',
       views: { dashboard: { Component: '/components/admin/Dashboard#Dashboard' } },
     },
     user: Users.slug,

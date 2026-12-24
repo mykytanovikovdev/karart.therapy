@@ -1,12 +1,13 @@
 @use 'mixins' as *;
 
 .header {
+  @include paper;
+
   position: sticky;
   top: 0;
   z-index: 10;
   height: var(--header-height);
   border-bottom: 1px solid var(--line);
-  background: var(--paper);
 }
 
 .row {

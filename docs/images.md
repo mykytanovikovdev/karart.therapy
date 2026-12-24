@@ -1,0 +1,57 @@
+# Images
+
+## Purpose
+
+Editors upload photos straight from a phone, up to 20 MB each. Visitors get small copies in a modern
+format. The paper of the design is prepared in advance and does not go this way.
+
+## Photos
+
+`/img/<file>?w=<width>` ([route.ts](../src/app/img/[file]/route.ts)) takes the original from R2, makes it
+smaller with the [Images binding](https://developers.cloudflare.com/images/optimization/binding/) and
+keeps the result in the [Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/). The
+address is built only by `photoUrl` from [photo.ts](../src/lib/photo.ts).
+
+- **AVIF, WebP or JPEG,** whichever the browser names in `Accept`. Messengers name none and get JPEG.
+- **A photo is never enlarged.**
+- **When Images fails,** for example because the monthly limit is used up, the visitor is sent to the original.
+
+A photo that stands on a page or in a draft cannot be deleted. The message lists the places:
+[photo-usage.ts](../src/collections/photo-usage.ts) finds them by the fields of the config, so a new
+photo field needs nothing extra.
+
+### Invariants
+
+1. The widths are a fixed list. Cloudflare [charges for every
+   size](https://developers.cloudflare.com/images/pricing/) of every photo once a month, and the address
+   is open to anyone.
+2. Only the root of the bucket is served, and only photos lie there. Documents have a prefix.
+3. The cache key is the content of the photo. A name can be used again after a deletion, and a deleted
+   photo must not be served from the cache: every request asks R2 whether the file is still there. A
+   browser may keep its own copy for one more day.
+
+### Decisions and alternatives
+
+- **Not `/_next/image`.** OpenNext reads originals from static assets, and uploaded files are in R2.
+- **Not Workers Cache.** It would also keep HTML and hide a new version of a page.
+
+## Paper
+
+The pictures in [src/assets/paper/](../src/assets/paper/) are generated outside the repository from scans
+of recycled paper: [Paper002](https://ambientcg.com/view?id=Paper002) and
+[Paper006](https://ambientcg.com/view?id=Paper006) by ambientCG, CC0.
+
+- **Backgrounds** are seamless tiles, the mixin `paper` in [\_mixins.scss](../src/styles/_mixins.scss).
+- **Torn sheets** are [TornSheet](../src/components/site/TornSheet.tsx) with the data from
+  [sheets.ts](../src/components/site/sheets.ts). Phones have their own, steeper tear. All sizes are in
+  the width of the screen, so the composition is the same everywhere.
+- **WebP and not AVIF:** Chrome shifts the colors of AVIF slightly, and the edge of a sheet becomes
+  visible on the background of the same color.
+
+## How it is tested
+
+[images.spec.ts](../tests/e2e/images.spec.ts) asks the built Worker for sizes, formats, deleted and
+replaced photos, documents and made-up addresses. [content.test.ts](../tests/int/content.test.ts) covers
+the refusal to delete a photo in use.
+
+Last reviewed: 2026-12-24

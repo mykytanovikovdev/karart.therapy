@@ -83,6 +83,9 @@ uploaded photo loses that data before it is stored:
 rotation of a JPEG and the color profile. The picture is not compressed again. A damaged file is refused,
 because there is no way to tell what it contains.
 
+Smaller copies of photos are open to everybody. What keeps that address from being abused is in
+[images.md](images.md#invariants).
+
 Documents are PDF only and are stored as they are, together with the author and the program in their
 properties.
 
@@ -142,4 +145,4 @@ Static files (scripts, styles) are served before the Worker and are covered by A
 - When visitors need an API address, allow the exact method and path in `isPublic` of the guard.
 - After any change here, break the rule by hand and make sure a test fails.
 
-Last reviewed: 2026-12-23
+Last reviewed: 2026-12-24
