@@ -9,8 +9,8 @@ export async function pageMetadata(slug: PageSlug): Promise<Metadata> {
   const [page, { settings }] = await Promise.all([getPage(slug), getSite()])
   if (!page) return {}
 
-  const title = page.meta?.title ?? pageTitle(page.title, settings.name)
-  const description = page.meta?.description ?? page.lead
+  const title = page.meta?.title || pageTitle(page.title, settings.name)
+  const description = page.meta?.description || page.lead
   const image = [page.meta?.image, settings.shareImage].find(isLoaded)
 
   return {

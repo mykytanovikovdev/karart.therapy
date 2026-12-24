@@ -3,6 +3,8 @@ import { isCurrent, parseJwt } from './jwt'
 interface CachedKeys {
   keys: Map<string, CryptoKey>
   loadedAt: number
+  /** Until then an unknown key is not asked for. */
+  pausedUntil: number
 }
 
 const ALGORITHM = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }
@@ -10,8 +12,11 @@ const KEYS_LIFETIME = 60 * 60 * 1000
 /** Invented key names must not turn into a flood of requests to Cloudflare. */
 const RELOAD_PAUSE = 60 * 1000
 const RELOAD_TIMEOUT = 5 * 1000
+/** Short: while the keys are missing, nobody can sign in. */
+const PAUSE_AFTER_FAILURE = 5 * 1000
 
 const cache = new Map<string, CachedKeys>()
+const NOTHING: CachedKeys = { keys: new Map(), loadedAt: 0, pausedUntil: 0 }
 
 async function loadKeys(teamDomain: string): Promise<Map<string, CryptoKey>> {
   const response = await fetch(`${teamDomain}/cdn-cgi/access/certs`, {
@@ -34,18 +39,19 @@ async function loadKeys(teamDomain: string): Promise<Map<string, CryptoKey>> {
 }
 
 async function findKey(teamDomain: string, kid: string): Promise<CryptoKey | undefined> {
-  const cached = cache.get(teamDomain)
-  const age = Date.now() - (cached?.loadedAt ?? 0)
-  const known = cached?.keys.get(kid)
-  if (known && age < KEYS_LIFETIME) return known
-  if (cached && !known && age < RELOAD_PAUSE) return undefined
+  const now = Date.now()
+  const { keys: cached, loadedAt, pausedUntil } = cache.get(teamDomain) ?? NOTHING
+  const known = cached.get(kid)
+  if ((known && now - loadedAt < KEYS_LIFETIME) || now < pausedUntil) return known
 
   try {
     const keys = await loadKeys(teamDomain)
-    cache.set(teamDomain, { keys, loadedAt: Date.now() })
+    cache.set(teamDomain, { keys, loadedAt: now, pausedUntil: now + RELOAD_PAUSE })
     return keys.get(kid)
   } catch (error) {
     console.error('Cannot load the keys of Cloudflare Access', error)
+    const nextTry = Date.now() + PAUSE_AFTER_FAILURE
+    cache.set(teamDomain, { keys: cached, loadedAt, pausedUntil: nextTry })
     return known
   }
 }

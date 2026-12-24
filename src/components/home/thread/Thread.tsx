@@ -46,16 +46,26 @@ export function Thread() {
       }
     }
 
+    const giveUp = () => {
+      if (isGone) return
+      stop?.()
+      page.dataset.motion = 'off'
+      drawWhole()
+    }
+
     if (isMoving) {
       import('./motion')
         .then(({ startMotion }) => {
-          if (!isGone) stop = startMotion(page)
-        })
-        .catch(() => {
           if (isGone) return
-          page.dataset.still = ''
-          drawWhole()
+          // The reader has already got the list, see LostScripts.tsx.
+          if (page.dataset.motion === 'off') {
+            giveUp()
+            return
+          }
+          stop = startMotion(page, giveUp)
+          page.dataset.motion = 'on'
         })
+        .catch(giveUp)
     } else {
       drawWhole()
     }
@@ -63,7 +73,7 @@ export function Thread() {
     return () => {
       isGone = true
       stop?.()
-      delete page.dataset.still
+      delete page.dataset.motion
     }
   }, [isMoving])
 

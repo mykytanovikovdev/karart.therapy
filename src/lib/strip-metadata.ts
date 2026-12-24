@@ -8,8 +8,13 @@ const APP15 = 0xef
 /** Application segments that change how a photo looks. */
 const VISIBLE_SEGMENTS = ['JFIF\0', 'ICC_PROFILE\0', 'Adobe']
 const PNG_SIGNATURE = '\x89PNG\r\n\x1a\n'
-const PNG_METADATA = new Set(['eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME'])
-const WEBP_METADATA = new Set(['EXIF', 'XMP '])
+/** The picture, its colors, transparency and animation. New kinds of metadata appear, so the rest goes. */
+const VISIBLE_PNG = new Set(
+  'IHDR PLTE IDAT IEND tRNS bKGD gAMA cHRM sRGB iCCP sBIT cICP mDCV cLLI pHYs acTL fcTL fdAT'.split(
+    ' ',
+  ),
+)
+const VISIBLE_WEBP = new Set(['VP8 ', 'VP8L', 'VP8X', 'ALPH', 'ANIM', 'ANMF', 'ICCP'])
 const WEBP_METADATA_FLAGS = 0x0c
 
 const text = (source: Buffer, start: number, end: number) => source.toString('latin1', start, end)
@@ -102,7 +107,7 @@ function stripPng(source: Buffer): Buffer {
     const end = position + 12 + source.readUInt32BE(position)
     if (end > source.length) throw new RangeError('A chunk is cut off')
     type = text(source, position + 4, position + 8)
-    if (!PNG_METADATA.has(type)) kept.push(source.subarray(position, end))
+    if (VISIBLE_PNG.has(type)) kept.push(source.subarray(position, end))
     position = end
   }
   return Buffer.concat(kept)
@@ -117,7 +122,7 @@ function stripWebp(source: Buffer): Buffer {
     const size = source.readUInt32LE(position + 4)
     const end = position + 8 + size + (size % 2)
     const type = text(source, position, position + 4)
-    if (!WEBP_METADATA.has(type)) {
+    if (VISIBLE_WEBP.has(type)) {
       const chunk = Buffer.from(source.subarray(position, end))
       if (type === 'VP8X') chunk.writeUInt8(chunk.readUInt8(8) & ~WEBP_METADATA_FLAGS, 8)
       kept.push(chunk)

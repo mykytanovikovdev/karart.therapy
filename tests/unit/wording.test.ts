@@ -1,7 +1,9 @@
+import { seoPlugin } from '@payloadcms/plugin-seo'
 import { en } from '@payloadcms/translations/languages/en'
+import type { Config } from 'payload'
 import { describe, expect, it } from 'vitest'
 
-import { wording } from '@/content/payload.ru'
+import { seoWording, wording } from '@/content/payload.ru'
 
 const placeholders = (text: string | undefined) => text?.match(/\{\{\w+\}\}|<\d>/g)?.sort() ?? []
 
@@ -12,4 +14,12 @@ describe.each(Object.entries(wording))('corrected strings of Payload, %s', (grou
     expect(originals).toHaveProperty(key)
     expect(placeholders(text)).toEqual(placeholders(originals[key]))
   })
+})
+
+it.each(Object.entries(seoWording))('corrected string about search, %s', (key, text) => {
+  const { i18n } = seoPlugin({})({} as Config)
+  const { en: english } = i18n?.translations as Record<string, Record<string, object>>
+  const originals = english?.['plugin-seo'] as Record<string, string>
+  expect(originals).toHaveProperty(key)
+  expect(placeholders(text)).toEqual(placeholders(originals[key]))
 })

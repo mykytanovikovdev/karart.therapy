@@ -76,7 +76,7 @@ $motion: '(scripting: enabled) and (prefers-reduced-motion: no-preference) and (
 
 @mixin motion {
   @media #{$motion} {
-    :global(main:not([data-still])) & {
+    :global(main:not([data-motion='off'])) & {
       @content;
     }
   }

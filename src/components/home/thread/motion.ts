@@ -11,6 +11,14 @@ const SETTLED = 160
 /** A reader who has not scrolled further than this sees the opening. */
 const NEAR_TOP = 40
 
+/** Words of any length may come from the admin panel, and the scene is as high as the screen. */
+function checkThatWordsFit(root: HTMLElement) {
+  const words = root.querySelector('[data-thread="stage-content"]')
+  if (words && words.scrollHeight > words.clientHeight) {
+    throw new Error('The scene does not fit into this screen.')
+  }
+}
+
 /**
  * The height of the screen for the scene. In Telegram and Instagram the bars of the browser change
  * every CSS unit of height in the middle of a swipe, and the page would jump under the finger. So on
@@ -35,6 +43,7 @@ function keepScreen(root: HTMLElement) {
         ? stage.offsetHeight + Number.parseFloat(getComputedStyle(stage).top)
         : innerHeight
       if (isTouch) section?.style.setProperty('--scene-page', `${height}px`)
+      checkThatWordsFit(root)
     } else if (innerHeight < height && innerHeight > height * 0.75) {
       height = innerHeight
     }
@@ -44,17 +53,8 @@ function keepScreen(root: HTMLElement) {
   return { update, release }
 }
 
-/** Words of any length may come from the admin panel, and the scene is as high as the screen. */
-function checkThatWordsFit(root: HTMLElement) {
-  const words = root.querySelector('[data-thread="stage-content"]')
-  if (words && words.scrollHeight > words.clientHeight) {
-    throw new Error('The scene does not fit into this screen.')
-  }
-}
-
-export function startMotion(root: HTMLElement): () => void {
-  checkThatWordsFit(root)
-
+/** Throws when the scene does not fit from the start, and calls `onStuck` when it stops fitting later. */
+export function startMotion(root: HTMLElement, onStuck: () => void): () => void {
   const screen = keepScreen(root)
   let measured = ''
   let scene: Scene | undefined
@@ -79,7 +79,13 @@ export function startMotion(root: HTMLElement): () => void {
   let settling = 0
   const buildLater = () => {
     clearTimeout(settling)
-    settling = window.setTimeout(build, SETTLED)
+    settling = window.setTimeout(() => {
+      try {
+        build()
+      } catch {
+        onStuck()
+      }
+    }, SETTLED)
   }
   const observer = new ResizeObserver(buildLater)
   observer.observe(root)

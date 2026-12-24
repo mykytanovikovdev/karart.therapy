@@ -89,6 +89,12 @@ describe('the pace of the thread', () => {
     expect(first.leaving).toBeGreaterThan(first.ready)
   })
 
+  it('gives the whole scene to the only picture', () => {
+    const [turn] = takeTurns([300], 1000, 2000, 500)
+    expect(turn).toMatchObject({ start: 1000, leaving: 2000, end: 2000 })
+    expect(turn?.ready).toBeLessThan(2000)
+  })
+
   it('moves under the same condition in the styles and in the script', () => {
     expect(readFileSync('src/styles/_mixins.scss', 'utf8')).toContain(`$motion: '${MOTION}'`)
   })

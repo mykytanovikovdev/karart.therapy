@@ -55,15 +55,18 @@ describe('JPEG', () => {
 describe('PNG', () => {
   const end = png.length - 12
 
-  it.each(['eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME'])('loses the %s chunk', (type) => {
-    const photo = Buffer.concat([
-      png.subarray(0, end),
-      chunk(type, SECRET),
-      png.subarray(end),
-      Buffer.from(SECRET),
-    ])
-    expect(stripMetadata(photo).equals(png)).toBe(true)
-  })
+  it.each(['eXIf', 'tEXt', 'zTXt', 'iTXt', 'tIME', 'caBX', 'neWs'])(
+    'loses the %s chunk',
+    (type) => {
+      const photo = Buffer.concat([
+        png.subarray(0, end),
+        chunk(type, SECRET),
+        png.subarray(end),
+        Buffer.from(SECRET),
+      ])
+      expect(stripMetadata(photo).equals(png)).toBe(true)
+    },
+  )
 
   it('that is cut off is refused', () => {
     expect(() => stripMetadata(png.subarray(0, -4))).toThrow(RangeError)
@@ -92,6 +95,7 @@ describe('WebP', () => {
       picture,
       webpChunk('EXIF', Buffer.from(SECRET)),
       webpChunk('XMP ', Buffer.from(SECRET)),
+      webpChunk('C2PA', Buffer.from(SECRET)),
     )
     expect(stripMetadata(photo).equals(riff(features(0x20), picture))).toBe(true)
     expect(stripMetadata(webp).equals(webp)).toBe(true)

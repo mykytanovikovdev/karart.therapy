@@ -20,6 +20,10 @@
   @include desktop {
     display: none;
   }
+
+  @media (scripting: none) {
+    display: none;
+  }
 }
 
 .menu {

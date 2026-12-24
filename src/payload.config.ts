@@ -24,7 +24,7 @@ import { Privacy } from '@/globals/Privacy'
 import { Rules } from '@/globals/Rules'
 import { ServicesPage } from '@/globals/ServicesPage'
 import { SiteSettings } from '@/globals/SiteSettings'
-import { wording } from '@/content/payload.ru'
+import { seoWording, wording } from '@/content/payload.ru'
 import { getCloudflare } from '@/lib/cloudflare'
 import { editor } from '@/lib/editor'
 import { workersLogger } from '@/lib/logger'
@@ -73,7 +73,11 @@ export default buildConfig({
   defaultDepth: 1,
   maxDepth: 4,
   editor,
-  i18n: { supportedLanguages: { ru }, fallbackLanguage: 'ru', translations: { ru: wording } },
+  i18n: {
+    supportedLanguages: { ru },
+    fallbackLanguage: 'ru',
+    translations: { ru: { ...wording, 'plugin-seo': seoWording } },
+  },
   // The site reads content through the Local API, the admin panel through REST.
   graphQL: { disable: true },
   logger:

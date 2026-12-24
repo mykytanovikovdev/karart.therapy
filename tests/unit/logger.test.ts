@@ -34,3 +34,17 @@ it.each([
   })
   expect(line).toContain('logger.test.ts')
 })
+
+it.each([
+  ['as a message', failedQuery().message],
+  ['as text in an entry', { msg: failedQuery().message, detail: failedQuery().stack }],
+])('values do not get into the log %s', async (_name, entry) => {
+  const sink = vi.spyOn(console, 'error').mockReturnValue()
+  vi.resetModules()
+  const { workersLogger } = await import('@/lib/logger')
+  workersLogger.error(entry)
+
+  const line = String(sink.mock.calls[0]?.[0])
+  expect(line).toContain('Failed query')
+  expect(line).not.toContain('Private')
+})
