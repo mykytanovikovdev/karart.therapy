@@ -20,21 +20,31 @@ function handle(previous: Point, at: Point, next: Point): Point {
   return [axis(0), axis(1)]
 }
 
-/** A smooth SVG path through all the points, without cusps and loops of its own. */
-export function smooth(points: Point[]): string {
-  const [start, ...rest] = points
-  if (!start) return ''
+/** A smooth line through all the points, without cusps and loops of its own, as SVG paths of about `size` px each. */
+export function cut(points: Point[], size: number): string[] {
+  const paths: string[] = []
+  let path = ''
+  let length = 0
 
-  const curves = rest.map((to, index) => {
-    const from = points[index] ?? start
+  points.slice(1).forEach((to, index) => {
+    const from = points[index] ?? to
     const previous = points[index - 1]
     const next = points[index + 2]
     const first = previous ? handle(previous, from, to) : between(from, to, 1 / 3)
     const second = next ? handle(next, to, from) : between(to, from, 1 / 3)
-    return `C${pair(first)} ${pair(second)} ${pair(to)}`
+    path ||= `M${pair(from)}`
+    path += `C${pair(first)} ${pair(second)} ${pair(to)}`
+    length += Math.hypot(to[0] - from[0], to[1] - from[1])
+    if (length >= size || !next) {
+      paths.push(path)
+      path = ''
+      length = 0
+    }
   })
-  return `M${pair(start)}${curves.join('')}`
+  return paths
 }
+
+export const smooth = (points: Point[]): string => cut(points, Infinity).join('')
 
 /** One turn around an ellipse, from its top. */
 export const ring = ([x, y]: Point, [rx, ry]: Point, isClockwise: boolean): Point[] =>

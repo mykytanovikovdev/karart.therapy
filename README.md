@@ -3,8 +3,8 @@
 Website and content management for an art therapy practice. One Next.js application holds the
 public site and the Payload admin panel, and runs on Cloudflare Workers.
 
-**Status:** the admin panel holds the content of every page. The site has its frame and the two pages for reading;
-the home page is a placeholder, the rest comes next.
+**Status:** the admin panel holds the content of every page. The home page and the two pages for reading
+are ready, the rest comes next.
 
 ## Stack
 
@@ -59,7 +59,7 @@ needed.
 src/
   app/(site)/          public pages
   components/site/     what the pages are built from
-  components/home/     sections of the home page and the thread that goes through them
+  components/home/     sections of the home page and the thread, see docs/motion.md
   assets/paper/        backgrounds and torn sheets, see docs/images.md
   styles/              design tokens, base styles and mixins
   app/img/             smaller copies of photos, see docs/images.md

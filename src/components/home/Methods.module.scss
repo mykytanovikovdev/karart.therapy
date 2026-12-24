@@ -3,6 +3,45 @@
 .section {
   position: relative;
   padding: 72px 0 64px;
+
+  @include motion {
+    /* A screen to come and go, and a screen and a third for every drawing. */
+    height: calc(var(--scene-page, 100svh) * (1 + var(--count) * 4 / 3));
+    padding: 0;
+  }
+}
+
+.stage {
+  @include motion {
+    position: sticky;
+    top: var(--header-height);
+
+    /* The thread leaves over the next sheet of paper. */
+    z-index: 2;
+    height: calc(var(--scene-screen, 100svh) - var(--header-height));
+    padding: 12px 0;
+
+    @include desktop {
+      padding-block: 24px;
+    }
+  }
+}
+
+.canvas {
+  @include thread;
+
+  display: none;
+
+  @include motion {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
 }
 
 .content {
@@ -13,6 +52,35 @@
 
   > h2 {
     margin-bottom: -20px;
+  }
+
+  @include motion {
+    /* The drawing takes the height that the words have left. */
+    grid-template:
+      'title' auto
+      'tabs' auto
+      'drawing' minmax(80px, calc(var(--scene-screen, 100svh) * 0.31))
+      'words' auto
+      'button' auto / 100%;
+    gap: clamp(8px, 2svh, 14px);
+    align-content: center;
+    height: 100%;
+
+    > h2 {
+      grid-area: title;
+      margin: 0;
+    }
+
+    @include desktop {
+      grid-template:
+        '. drawing' 1fr
+        'title drawing' auto
+        'tabs drawing' auto
+        'words drawing' auto
+        'button drawing' auto
+        '. drawing' 1fr / 1fr 1fr;
+      gap: 26px 120px;
+    }
   }
 }
 
@@ -26,20 +94,41 @@
     align-items: center;
   }
 
-  img {
-    width: min(100%, 340px);
-    height: auto;
-    justify-self: center;
+  @include motion {
+    display: contents;
+  }
+}
+
+.drawing {
+  width: min(100%, 340px);
+  justify-self: center;
+
+  @include desktop {
+    order: 1;
+  }
+
+  @include motion {
+    /* As high as the highest drawing, so that all of them stand on the same thread. */
+    display: grid;
+    grid-area: drawing;
+    align-items: end;
+    width: auto;
+    max-width: 100%;
+    height: 100%;
+    aspect-ratio: 400 / 346;
 
     @include desktop {
-      order: 1;
+      align-self: center;
+      width: min(100%, var(--scene-screen, 100svh) * 0.5);
+      height: auto;
     }
   }
+}
 
-  div {
-    display: grid;
-    gap: 12px;
-  }
+.words {
+  display: grid;
+  gap: 12px;
+  align-content: start;
 
   p {
     max-width: 30em;
@@ -48,5 +137,160 @@
 
   a {
     @include text-link;
+  }
+
+  @include motion {
+    grid-area: words;
+
+    p {
+      font-size: 16px;
+
+      @include desktop {
+        font-size: 17px;
+      }
+    }
+  }
+}
+
+.all {
+  justify-self: start;
+
+  @include motion {
+    grid-area: button;
+  }
+}
+
+/* One direction gives way to the next one. Hidden words stay readable for a screen reader. */
+.words,
+.next,
+.all {
+  @include motion {
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+  }
+}
+
+.method[data-active] .words,
+.method[data-active] .next,
+.all[data-active] {
+  @include motion {
+    opacity: 1;
+    transition: opacity 0.45s 0.22s;
+    pointer-events: auto;
+  }
+}
+
+.tabs,
+.next {
+  display: none;
+}
+
+.tabs {
+  @include motion {
+    display: grid;
+    grid-area: tabs;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 12px;
+    max-width: 520px;
+  }
+
+  button {
+    display: grid;
+    gap: 9px;
+    align-content: start;
+    min-height: 48px;
+    padding: 6px 0 2px;
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+
+    @include tablet {
+      font-size: 16px;
+    }
+
+    &[aria-current='true'] {
+      color: var(--ink);
+    }
+  }
+}
+
+.long {
+  display: none;
+
+  @include tablet {
+    display: inline;
+  }
+}
+
+.short {
+  @include tablet {
+    display: none;
+  }
+}
+
+.track {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  background: var(--thread);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.next {
+  @include motion {
+    display: inline-flex;
+    grid-area: button;
+    gap: 12px;
+    align-items: center;
+    justify-self: start;
+    min-height: 52px;
+    padding: 0 20px 0 7px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--thread);
+
+  svg {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    animation: nudge 1.8s ease-in-out infinite;
+  }
+}
+
+@keyframes nudge {
+  50% {
+    transform: translateY(3px);
   }
 }

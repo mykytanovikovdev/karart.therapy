@@ -1,6 +1,7 @@
+import { readdirSync, readFileSync } from 'node:fs'
 import { request as httpRequest, type IncomingMessage } from 'node:http'
 
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 import type { RulesPage } from '@/payload-types'
 
@@ -46,8 +47,6 @@ test.describe('the home page', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Психолог в городе Примерск')
     // The price comes from the list of services.
     await expect(page.getByText(/Приходи\sна\sпервую\sвстречу:\s1\sчас,\s€10\./)).toBeVisible()
-    await expect(page.locator('main svg path').first()).toHaveAttribute('d', /^M[\d.,-]+C/)
-
     for (const image of await page.locator('img:visible').all()) {
       await image.scrollIntoViewIfNeeded()
       await expect(image).toHaveJSProperty('complete', true)
@@ -59,7 +58,7 @@ test.describe('the home page', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
       await expect(async () => {
         const edges = await page
-          .locator('main svg path')
+          .locator('[data-thread="layer"] path')
           .evaluateAll((paths) =>
             paths
               .map((path) => path.getBoundingClientRect())
@@ -89,6 +88,84 @@ test.describe('the home page', () => {
         }),
       }),
     ])
+  })
+
+  test('stands still for the drawings, and the reader goes from one to another', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    const methods = page.locator('[data-thread="method"]')
+    const isActive = (index: number) => expect(methods.nth(index)).toHaveAttribute('data-active')
+
+    await page.getByRole('button', { name: 'Лепка' }).click()
+    await isActive(1)
+    await expect(page.getByRole('button', { name: 'Лепка' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    )
+    await expect(page.getByRole('heading', { name: 'Направления' })).toBeInViewport()
+
+    // The keyboard reaches the words that are not shown yet or any more.
+    await methods.nth(0).getByRole('link').focus()
+    await isActive(0)
+    await methods.nth(0).getByRole('button').click()
+    await isActive(1)
+    await expect(methods.nth(1).getByRole('link')).toBeFocused()
+  })
+
+  test('has the thread at the same place after a reload', async ({ page }) => {
+    const drawn = () =>
+      page
+        .locator('[data-thread="layer"] path')
+        .evaluateAll((paths) =>
+          paths.map((path) => [
+            getComputedStyle(path).visibility,
+            getComputedStyle(path).strokeDasharray,
+          ]),
+        )
+    await page.goto('/')
+    await expect(page.locator('[data-thread="layer"] path').first()).toBeAttached()
+    await page.evaluate(() => {
+      scrollTo(0, 1500)
+    })
+    await page.waitForTimeout(1000)
+    const before = await drawn()
+    expect(before.some(([visibility]) => visibility === 'visible')).toBe(true)
+    expect(before.some(([visibility]) => visibility === 'hidden')).toBe(true)
+
+    await page.reload()
+    await expect(async () => {
+      expect(await drawn()).toEqual(before)
+    }).toPass({ timeout: 3000 })
+  })
+
+  const wholeThread = async (page: Page) => {
+    await expect(page.locator('main > svg > g path[d^="M"]').first()).toBeAttached()
+    await expect(page.locator('[data-thread="layer"] path')).toHaveCount(0)
+    for (const link of await page.locator('[data-thread="method"] a').all()) {
+      await link.scrollIntoViewIfNeeded()
+      await expect(link).toBeInViewport()
+      await expect(link).toHaveCSS('opacity', '1')
+    }
+  }
+
+  test('is whole at once for those who asked for less motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await wholeThread(page)
+  })
+
+  test('is whole when the script of the motion does not load', async ({ page }) => {
+    const [motion] = readdirSync('.open-next/assets/_next/static/chunks').filter(
+      (name) =>
+        name.endsWith('.js') &&
+        readFileSync(`.open-next/assets/_next/static/chunks/${name}`, 'utf8').includes(
+          'does not fit into this screen',
+        ),
+    )
+    await page.route(`**/${motion}`, (route) => route.abort())
+    await page.goto('/')
+    await wholeThread(page)
   })
 
   test.describe('without scripts', () => {
