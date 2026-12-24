@@ -24,7 +24,9 @@ async function getNodeContext(): Promise<CloudflareContext> {
   return (await getPlatformProxy(options)) as unknown as CloudflareContext
 }
 
-/** Cloudflare bindings (D1, R2) in every environment the config is loaded in. */
+let nodeContext: Promise<CloudflareContext> | undefined
+
+/** Cloudflare bindings (D1, R2, Images) in every environment the config is loaded in. */
 export function getCloudflare(): Promise<CloudflareContext> {
-  return isWorker ? getCloudflareContext({ async: true }) : getNodeContext()
+  return isWorker ? getCloudflareContext({ async: true }) : (nodeContext ??= getNodeContext())
 }

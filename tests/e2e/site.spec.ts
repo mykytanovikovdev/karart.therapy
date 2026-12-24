@@ -47,6 +47,11 @@ test('a change in the admin panel is on the site without a new build', async ({
   await expect(heading).toHaveText('Правила')
   await expect(page).toHaveTitle(/^Правила — /)
 
+  // Telegram and Instagram open the picture without an account.
+  const picture = await page.locator('meta[property="og:image"]').getAttribute('content')
+  const { pathname, search } = new URL(picture ?? '')
+  expect((await page.request.get(pathname + search)).headers()['content-type']).toBe('image/jpeg')
+
   await save({ title: 'Черновик' }, '?draft=true')
   await page.goto('/rules')
   await expect(heading).toHaveText('Правила')

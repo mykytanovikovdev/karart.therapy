@@ -5,6 +5,7 @@ import type { Media, Meta } from '@/payload-types'
 import { getPage, getSite } from './content'
 import { pageTitle } from './page-title'
 import { pagePaths, type PageSlug } from './paths'
+import { photoUrl } from './photo'
 
 const isLoaded = (image: Meta['image']): image is Media =>
   typeof image === 'object' && image !== null
@@ -28,7 +29,9 @@ export async function pageMetadata(slug: PageSlug): Promise<Metadata> {
       siteName: settings.name,
       locale: 'ru_RU',
       type: 'website',
-      images: image?.url ? [{ url: image.url, alt: image.alt }] : undefined,
+      images: image?.filename
+        ? [{ url: photoUrl(image.filename, 1200), alt: image.alt }]
+        : undefined,
     },
   }
 }
