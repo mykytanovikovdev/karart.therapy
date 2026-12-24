@@ -1,0 +1,16 @@
+.torn {
+  position: relative;
+
+  > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.photo {
+  position: absolute;
+  inset: var(--margin-y) var(--margin-x);
+  mask: var(--mask) 0 0 / 100% 100% no-repeat;
+}

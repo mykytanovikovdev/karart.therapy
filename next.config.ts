@@ -1,10 +1,18 @@
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 
+import { PHOTO_WIDTHS } from './src/lib/photo'
 import { securityHeaders } from './src/security/headers'
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    loader: 'custom',
+    loaderFile: './src/lib/photo-loader.ts',
+    // Next.js joins both lists. The first photo widths are for pictures smaller than the screen.
+    imageSizes: PHOTO_WIDTHS.slice(0, 1),
+    deviceSizes: PHOTO_WIDTHS.slice(1),
+  },
   // Packages with a separate build for Cloudflare Workers:
   // https://opennext.js.org/cloudflare/howtos/workerd
   serverExternalPackages: ['jose'],

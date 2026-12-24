@@ -10,7 +10,8 @@ format. The paper of the design is prepared in advance and does not go this way.
 `/img/<file>?w=<width>` ([route.ts](../src/app/img/[file]/route.ts)) takes the original from R2, makes it
 smaller with the [Images binding](https://developers.cloudflare.com/images/optimization/binding/) and
 keeps the result in the [Cache API](https://developers.cloudflare.com/workers/runtime-apis/cache/). The
-address is built only by `photoUrl` from [photo.ts](../src/lib/photo.ts).
+address is built only by `photoUrl` from [photo.ts](../src/lib/photo.ts). On a page a photo is shown by
+[Photo](../src/components/site/Photo.tsx): `next/image` with our loader, cropped around the focal point.
 
 - **AVIF, WebP or JPEG,** whichever the browser names in `Accept`. Messengers name none and get JPEG.
 - **A photo is never enlarged.**
@@ -45,6 +46,8 @@ of recycled paper: [Paper002](https://ambientcg.com/view?id=Paper002) and
 - **Torn sheets** are [TornSheet](../src/components/site/TornSheet.tsx) with the data from
   [sheets.ts](../src/components/site/sheets.ts). Phones have their own, steeper tear. All sizes are in
   the width of the screen, so the composition is the same everywhere.
+- **Torn photos** are cut in the browser by [TornPhoto](../src/components/site/TornPhoto.tsx). A mask gives the
+  shape, and a frame over the photo has the fibrous rim and the shadow, so any uploaded photo gets a torn edge.
 - **WebP and not AVIF:** Chrome shifts the colors of AVIF slightly, and the edge of a sheet becomes
   visible on the background of the same color.
 
