@@ -19,6 +19,11 @@
   }
 }
 
+/* The tile is shown at less than half of its size, so the fibres stay sharp on a retina screen. */
+@mixin paper {
+  background: var(--paper) url('../assets/paper/tile-page.webp') 0 0 / 640px;
+}
+
 @mixin container {
   width: min(1200px, 100% - 40px);
   margin-inline: auto;

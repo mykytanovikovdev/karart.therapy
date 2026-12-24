@@ -1,0 +1,14 @@
+@use 'mixins' as *;
+
+.sheet {
+  position: absolute;
+  top: var(--phone);
+  left: 0;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+
+  @include tablet {
+    top: var(--wide);
+  }
+}

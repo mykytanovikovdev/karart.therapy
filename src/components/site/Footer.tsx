@@ -5,9 +5,14 @@ import type { Site } from '@/lib/content'
 
 import styles from './Footer.module.scss'
 import { footerPages } from './navigation'
+import { footerSheets } from './sheets'
+import { TornSheet } from './TornSheet'
 
 export const Footer = ({ settings: { name, tagline }, contacts }: Site) => (
   <footer className={styles.footer}>
+    {footerSheets.map((sheet) => (
+      <TornSheet key={sheet.phone.image.src} sheet={sheet} />
+    ))}
     <div className={styles.columns}>
       <div className={styles.who}>
         <p className={styles.name}>{name}</p>

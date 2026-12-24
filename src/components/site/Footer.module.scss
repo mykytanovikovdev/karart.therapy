@@ -1,15 +1,21 @@
 @use 'mixins' as *;
 
 .footer {
-  padding: 70px 0 34px;
-  background: var(--footer);
+  position: relative;
+  padding: calc(31vw + 70px) 0 34px;
+  background: var(--footer) url('../../assets/paper/tile-footer.webp') 0 0 / 640px;
   color: var(--footer-text);
   font-size: 15px;
+
+  @include tablet {
+    padding-top: calc(12.6vw + 90px);
+  }
 }
 
 .columns {
   @include container;
 
+  position: relative;
   display: grid;
   gap: 30px;
 
