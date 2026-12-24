@@ -14,6 +14,7 @@ describe('the first meeting in a text', () => {
 
   it('leaves no trace while the service is not published', () => {
     expect(withFirstMeeting('Приходи: {знакомство}. Поговорим.')).toBe('Приходи. Поговорим.')
+    expect(withFirstMeeting('Первая встреча — {знакомство}.')).toBe('Первая встреча.')
   })
 })
 
