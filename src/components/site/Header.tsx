@@ -34,6 +34,11 @@ export function Header({ name }: { name?: string }) {
           </MobileMenu>
         </div>
       </header>
+      <noscript>
+        <nav className={styles.plainNav} aria-label={ui.menu.label}>
+          {links}
+        </nav>
+      </noscript>
     </>
   )
 }
