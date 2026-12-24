@@ -1,6 +1,7 @@
 const NBSP = '\u00a0'
 const WORD_JOINER = '\u2060'
-const SHORT_WORD = /(?<![\p{L}\d-])(в|и|с|к|о|у|а|я|на|не|но|по|из|за|от|до|со|об|ул\.) (?=\S)/giu
+const SHORT_WORD =
+  /(?<![\p{L}\d-])(в|во|и|с|к|ко|о|у|а|я|на|не|но|по|из|за|от|до|со|об|ул\.) (?=\S)/giu
 
 /** Keeps short words, numbers and dashes from hanging at the end of a line, and "арт-терапия" in one piece. */
 export const typograph = (text: string): string =>

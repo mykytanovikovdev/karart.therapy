@@ -1,0 +1,58 @@
+@use 'mixins' as *;
+
+.requests {
+  @include paper('cream');
+
+  position: relative;
+  padding: calc(58vw + 74px) 0 88px;
+
+  @include tablet {
+    padding-top: calc(27vw + 84px);
+  }
+}
+
+.columns {
+  @include section-text;
+
+  @include desktop {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 72px;
+    align-items: start;
+  }
+}
+
+.chat {
+  display: grid;
+  gap: 22px;
+  max-width: 560px;
+  margin-top: 32px;
+  padding-left: 24px;
+
+  @include desktop {
+    margin-top: 6px;
+  }
+
+  ul {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    list-style: none;
+  }
+
+  li,
+  p {
+    max-width: 86%;
+    padding: 11px 16px 13px;
+    border-radius: 18px 18px 18px 6px;
+    background: #fff;
+    line-height: 1.45;
+  }
+
+  .answer {
+    justify-self: end;
+    border-radius: 18px 18px 6px;
+    background: var(--ink);
+    color: #fff;
+  }
+}

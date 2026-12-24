@@ -159,14 +159,15 @@ describe('a photo', () => {
     })
   })
 
-  it('counts as used in an unpublished change, too', async () => {
+  it('counts as used in an unpublished change, too, but not in an old version', async () => {
+    const { photoAbove: before } = await payload.findGlobal({ slug: 'home', depth: 0 })
     const { id } = await upload()
-    const meta = (image: number | null) =>
-      payload.updateGlobal({ ...asEditor, slug: 'rules', data: { meta: { image } }, draft: true })
+    const change = (photoAbove: typeof before) =>
+      payload.updateGlobal({ ...asEditor, slug: 'home', data: { photoAbove }, draft: true })
 
-    await meta(id)
-    await expect(remove(id)).rejects.toThrow('«Правила работы»')
-    await meta(null)
+    await change(id)
+    await expect(remove(id)).rejects.toThrow('«Главная»')
+    await change(before)
     expect((await remove(id)).id).toBe(id)
   })
 })

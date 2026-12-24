@@ -6,11 +6,11 @@ Prove that private data stays private and that the application starts and works 
 
 ## What is covered
 
-| Suite   | Covers                                                                                                                                                            |
-| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `unit/` | Every rule of the request guard, Access tokens, removing metadata from photos                                                                                     |
-| `int/`  | Signing in, what each role may do, drafts, requests, uploaded files, photos in use, mistakes that cannot be published                                             |
-| `e2e/`  | The built Worker in the Cloudflare runtime: the admin panel of both roles, attacks, Access, the nightly deletion, publishing without a new build, sizes of photos |
+| Suite   | Covers                                                                                                                                                                                                    |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unit/` | Every rule of the request guard, Access tokens, removing metadata from photos, the way of the thread                                                                                                      |
+| `int/`  | Signing in, what each role may do, drafts, requests, uploaded files, photos in use, mistakes that cannot be published                                                                                     |
+| `e2e/`  | The built Worker in the Cloudflare runtime: the admin panel of both roles, attacks, Access, the nightly deletion, publishing without a new build, sizes of photos, the home page with and without scripts |
 
 Not covered yet: the contact form and visual appearance. They arrive together
 with those features.
@@ -42,6 +42,8 @@ all migrations to it, so tests never touch development data and also check the m
 - **Parallel files.** Every integration test file starts its own Miniflare on the same SQLite file,
   so files run one at a time.
 - **An old build.** E2e tests use whatever is in `.open-next`. Build first.
+- **Pages from another database.** A build renders pages from the development database. Before a test reads
+  the content of a page, something has to be published: that renews the whole site.
 - **Signing in.** Browser tests do not go through Google. [access-server.ts](e2e/access-server.ts) plays
   Cloudflare Access: it signs tokens for `accessHeaders()` and publishes the keys for the Worker.
 

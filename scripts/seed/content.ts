@@ -173,6 +173,7 @@ export async function seed(payload: Payload): Promise<void> {
       slogan: 'Разобраться в себе',
       portrait: photo,
       photo,
+      photoAbove: photo,
       requests: {
         title: 'С чем приходят',
         items: lines('Хочу перемен', 'Трудно начать новое дело', 'Не понимаю, чего хочу'),
@@ -188,7 +189,11 @@ export async function seed(payload: Payload): Promise<void> {
       methods: { title: 'Направления', items: methods.slice(0, 3) },
       start: {
         title: 'Как начать',
-        steps: lines('Оставь заявку.', 'Приходи на первую встречу.', 'Реши, что дальше.'),
+        steps: lines(
+          'Оставь заявку.',
+          'Приходи на первую встречу: {знакомство}.',
+          'Реши, что дальше.',
+        ),
       },
       closing,
     },

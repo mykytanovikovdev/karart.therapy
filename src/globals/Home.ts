@@ -1,5 +1,7 @@
 import { closing, line, list, paragraphs, photo, section } from '@/fields'
 
+import { PLACE_HINT } from '@/lib/first-meeting'
+
 import { page } from './page'
 
 export const Home = page({
@@ -12,7 +14,8 @@ export const Home = page({
     photo('portrait', 'Портрет без фона', {
       description: 'PNG или WebP с прозрачным фоном: портрет лежит поверх бумаги.',
     }),
-    photo('photo', 'Маленькое фото рядом с портретом'),
+    photo('photoAbove', 'Маленькое фото слева вверху от портрета'),
+    photo('photo', 'Маленькое фото справа внизу от портрета'),
     section('requests', 'С чем приходят', [
       line('title', 'Заголовок'),
       list('items', 'Фразы'),
@@ -39,7 +42,7 @@ export const Home = page({
         admin: { description: 'До трёх. Порядок меняется перетаскиванием.', allowCreate: false },
       },
     ]),
-    section('start', 'Как начать', [line('title', 'Заголовок'), list('steps', 'Шаги')]),
+    section('start', 'Как начать', [line('title', 'Заголовок'), list('steps', 'Шаги', PLACE_HINT)]),
     closing(),
   ],
 })

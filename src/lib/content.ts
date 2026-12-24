@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
-import type { Config, ContactsPage, SiteSettings } from '@/payload-types'
+import type { Config, ContactsPage, Service, SiteSettings } from '@/payload-types'
 
 import type { PageSlug } from './paths'
 
@@ -29,3 +29,20 @@ export const getSite = cache(async (): Promise<Site> => {
   ])
   return { settings, contacts }
 })
+
+export const getFirstMeeting = cache(async (): Promise<Service | undefined> => {
+  const payload = await getPayload({ config })
+  const { docs } = await payload.find({
+    collection: 'services',
+    where: { kind: { equals: 'introduction' } },
+    limit: 1,
+    depth: 0,
+    overrideAccess: false,
+  })
+  return docs[0]
+})
+
+/** A relation is only a number when a visitor may not see the entry, and empty when it was deleted. */
+export const isLoaded = <T extends object>(
+  relation: T | number | null | undefined,
+): relation is T => typeof relation === 'object' && relation !== null
