@@ -31,7 +31,6 @@
   max-width: 20em;
   font-family: var(--font-display), georgia, serif;
   font-size: clamp(28px, 3.4vw, 42px);
-  font-weight: 300;
   line-height: 1.22;
 
   @include desktop {
