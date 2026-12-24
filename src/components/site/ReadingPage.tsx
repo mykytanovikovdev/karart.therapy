@@ -1,25 +1,11 @@
-import {
-  RichText,
-  TextJSXConverter,
-  type JSXConvertersFunction,
-} from '@payloadcms/richtext-lexical/react'
 import { ui } from '@/content/ui.ru'
 import { toSections } from '@/lib/text-sections'
 import { typograph } from '@/lib/typograph'
 import type { RulesPage } from '@/payload-types'
 
+import { FormattedText } from './FormattedText'
 import { PageIntro } from './PageIntro'
 import styles from './ReadingPage.module.scss'
-
-const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
-  ...defaultConverters,
-  text: ({ node, ...rest }) => {
-    const convert = TextJSXConverter.text
-    return typeof convert === 'function'
-      ? convert({ ...rest, node: { ...node, text: typograph(node.text) } })
-      : typograph(node.text)
-  },
-})
 
 interface ReadingPageProps {
   page: Pick<RulesPage, 'title' | 'lead' | 'content'>
@@ -50,11 +36,7 @@ export function ReadingPage({ page: { title, lead, content }, file }: ReadingPag
           {sections.map(({ heading, nodes }) => (
             <section key={heading?.id ?? ''} id={heading?.id}>
               {heading && <h2>{typograph(heading.title)}</h2>}
-              <RichText
-                converters={converters}
-                data={{ root: { ...content.root, children: nodes } }}
-                disableContainer
-              />
+              <FormattedText content={{ root: { ...content.root, children: nodes } }} />
             </section>
           ))}
           {typeof file === 'object' && file?.url && (

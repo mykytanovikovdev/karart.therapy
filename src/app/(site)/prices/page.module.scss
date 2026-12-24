@@ -1,0 +1,125 @@
+@use 'mixins' as *;
+
+.groups {
+  @include container;
+
+  display: grid;
+  gap: 64px;
+  padding: 20px 0 76px;
+
+  @include desktop {
+    padding: 40px 0 112px;
+  }
+
+  h2 {
+    margin-bottom: 12px;
+  }
+}
+
+/* In the code the name goes before the price: this is how it is read aloud. */
+.service {
+  display: grid;
+  gap: 14px;
+  padding: 32px 0;
+
+  @include desktop {
+    /* The last column holds the longest button in one line. */
+    grid-template-columns: 4fr 5fr 264px;
+    gap: 24px;
+    align-items: start;
+    padding: 44px 0;
+  }
+
+  + .service {
+    border-top: 1px solid var(--line);
+  }
+}
+
+.price {
+  order: -1;
+  font-size: clamp(42px, 4.6vw, 58px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.about {
+  display: grid;
+  gap: 8px;
+  max-width: 33em;
+}
+
+.facts {
+  font-weight: 500;
+}
+
+.summary {
+  color: var(--muted);
+}
+
+.button {
+  margin-top: 8px;
+
+  @include desktop {
+    justify-self: end;
+    margin-top: 4px;
+  }
+}
+
+.questions {
+  max-width: 760px;
+  margin-top: 28px;
+
+  details {
+    border-top: 1px solid var(--line);
+
+    &:last-child {
+      border-bottom: 1px solid var(--line);
+    }
+
+    &[open] summary::after {
+      transform: translateY(3px) rotate(225deg);
+    }
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 64px;
+    padding: 12px 4px 12px 0;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '';
+      flex: none;
+      width: 13px;
+      height: 13px;
+      border: solid var(--thread);
+      border-width: 0 2px 2px 0;
+      transform: translateY(-3px) rotate(45deg);
+      transition: transform 0.2s;
+    }
+  }
+}
+
+.answer {
+  display: grid;
+  gap: 14px;
+  max-width: 36em;
+  padding-bottom: 22px;
+  color: var(--muted);
+
+  a {
+    text-decoration-color: var(--thread);
+  }
+}

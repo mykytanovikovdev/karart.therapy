@@ -3,7 +3,7 @@ import { request as httpRequest, type IncomingMessage } from 'node:http'
 
 import { expect, test, type Page } from '@playwright/test'
 
-import type { RulesPage } from '@/payload-types'
+import type { PricesPage, RulesPage } from '@/payload-types'
 
 import { admin } from '../fixtures'
 
@@ -24,6 +24,28 @@ function open(
   })
 }
 
+// A build renders the pages from another database.
+test.beforeAll(async ({ playwright, baseURL }) => {
+  const request = await playwright.request.newContext({ baseURL })
+  const headers = { ...(await accessHeaders(request, admin.email)), origin: String(baseURL) }
+  const response = await request.post('/api/globals/site-settings', { data: {}, headers })
+  expect(response.ok()).toBe(true)
+  await request.dispose()
+})
+
+async function expectPhotos(page: Page) {
+  for (const image of await page.locator('img:visible').all()) {
+    await image.scrollIntoViewIfNeeded()
+    await expect(image).toHaveJSProperty('complete', true)
+    expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  }
+}
+
+const structuredData = async (page: Page) =>
+  (await page.locator('script[type="application/ld+json"]').allTextContents()).map(
+    (text) => JSON.parse(text) as { '@type'?: string; '@graph'?: object[] },
+  )
+
 test('home page opens in Russian', async ({ page }) => {
   const response = await page.goto('/')
 
@@ -33,25 +55,12 @@ test('home page opens in Russian', async ({ page }) => {
 })
 
 test.describe('the home page', () => {
-  // A build renders the pages from another database.
-  test.beforeAll(async ({ playwright, baseURL }) => {
-    const request = await playwright.request.newContext({ baseURL })
-    const headers = { ...(await accessHeaders(request, admin.email)), origin: String(baseURL) }
-    const response = await request.post('/api/globals/site-settings', { data: {}, headers })
-    expect(response.ok()).toBe(true)
-    await request.dispose()
-  })
-
   test('shows everything, and the thread goes through it', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Психолог в городе Примерск')
     // The price comes from the list of services.
     await expect(page.getByText(/Приходи\sна\sпервую\sвстречу:\s1\sчас,\s€10\./)).toBeVisible()
-    for (const image of await page.locator('img:visible').all()) {
-      await image.scrollIntoViewIfNeeded()
-      await expect(image).toHaveJSProperty('complete', true)
-      expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
-    }
+    await expectPhotos(page)
 
     for (const width of [320, 390, 768, 1040, 1440]) {
       await page.setViewportSize({ width, height: 800 })
@@ -72,11 +81,9 @@ test.describe('the home page', () => {
 
   test('tells search engines who it is and where', async ({ page }) => {
     await page.goto('/')
-    const facts = JSON.parse(
-      (await page.locator('script[type="application/ld+json"]').textContent()) ?? '',
-    ) as { '@graph': object[] }
+    const [facts] = await structuredData(page)
 
-    expect(facts['@graph']).toEqual([
+    expect(facts?.['@graph']).toEqual([
       expect.objectContaining({ '@type': 'WebSite', name: 'Анна Примерова' }),
       expect.objectContaining({ '@type': 'Person', name: 'Анна Примерова' }),
       expect.objectContaining({
@@ -199,6 +206,112 @@ test.describe('the home page', () => {
       await expect(page.getByRole('link', { name: 'Обо мне' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Меню' })).toBeHidden()
     })
+  })
+})
+
+test.describe('an inner page', () => {
+  for (const [path, title] of [
+    ['/about', 'Обо мне'],
+    ['/services', 'Услуги'],
+    ['/prices', 'Цены'],
+    ['/contacts', 'Контакты'],
+    ['/art-therapy', 'Как работает арт-терапия'],
+  ] as const) {
+    test(`${path} fits into every screen and tells search engines where it is`, async ({
+      page,
+    }) => {
+      expect((await page.goto(path))?.status()).toBe(200)
+      const heading = page.getByRole('heading', { level: 1 })
+      expect((await heading.textContent())?.replace('\u2060', '')).toBe(title)
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+        'href',
+        new RegExp(`${path}$`),
+      )
+      expect(await structuredData(page)).toContainEqual(
+        expect.objectContaining({ '@type': 'BreadcrumbList' }),
+      )
+      await expectPhotos(page)
+
+      for (const width of [320, 390, 768, 1040, 1440]) {
+        await page.setViewportSize({ width, height: 800 })
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+      }
+    })
+  }
+
+  test('about: search engines learn whose page it is', async ({ page }) => {
+    await page.goto('/about')
+    expect(await structuredData(page)).toContainEqual(
+      expect.objectContaining({
+        '@type': 'ProfilePage',
+        mainEntity: expect.objectContaining({
+          name: 'Анна Примерова',
+          image: expect.stringContaining('/img/'),
+        }),
+      }),
+    )
+  })
+
+  test('services: go in the order of the admin panel, each to its own next step', async ({
+    page,
+  }) => {
+    await page.goto('/services')
+    const services = page.locator('main article')
+    await expect(services.getByRole('heading')).toHaveText([
+      'Первая встреча',
+      'Консультация',
+      'Группа',
+    ])
+    await expect(services.first()).toContainText(/1\sчас, очно или онлайн, €10/)
+    await expect(services.getByRole('link')).toHaveText([
+      'Записаться на знакомство',
+      'Начать со знакомства',
+      'Смотреть анонсы',
+    ])
+
+    await page.getByRole('link', { name: /С\sчем я\sработаю/ }).click()
+    await expect(page.getByRole('heading', { name: /^С\sчем работаю/ })).toBeInViewport()
+  })
+
+  test('prices: a question opens, and an erased text leaves no empty section', async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto('/prices')
+    await expect(page.getByText(/20–30\sлари/)).toBeVisible()
+    const answer = page.getByText(/^Да, кроме групп/)
+    await expect(answer).toBeHidden()
+    await page.getByText('Можно онлайн?').click()
+    await expect(answer).toBeVisible()
+
+    const payment = page.getByRole('heading', { name: 'Как оплатить' })
+    await expect(payment).toBeVisible()
+    const headers = { ...(await accessHeaders(page.request, admin.email)), origin: String(baseURL) }
+    const address = '/api/globals/prices'
+    const { payment: before } = (await (
+      await page.request.get(address, { headers })
+    ).json()) as PricesPage
+    const save = async (data: Partial<PricesPage>) => {
+      expect((await page.request.post(address, { data, headers })).ok()).toBe(true)
+    }
+    await save({ payment: { ...before, text: null } })
+    await page.goto('/prices')
+    await expect(payment).toHaveCount(0)
+    await save({ payment: before })
+  })
+
+  test('contacts: where, when and how to write', async ({ page }) => {
+    await page.goto('/contacts')
+    await expect(page.locator('address')).toContainText('Примерск')
+    await expect(
+      page.getByText(/^Понедельник, вторник, пятница, с\s10:00\sдо\s18:00$/),
+    ).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Написать в Telegram' })).toHaveAttribute(
+      'href',
+      'https://t.me/example',
+    )
+    const facts = (await structuredData(page)).flatMap((data) => data['@graph'] ?? [])
+    expect(facts).toContainEqual(expect.objectContaining({ '@type': 'LocalBusiness' }))
   })
 })
 

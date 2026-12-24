@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { toSections } from '@/lib/text-sections'
+import { hasText, toSections } from '@/lib/text-sections'
 
 const text = (value: string) => ({ type: 'text', version: 1, text: value })
 const paragraph = (value: string) => ({ type: 'paragraph', version: 1, children: [text(value)] })
@@ -36,4 +36,18 @@ it('gives equal headings different addresses', () => {
 
 it('accepts an empty text', () => {
   expect(sections()).toEqual([])
+})
+
+it('knows a text that was erased in the editor', () => {
+  const content = (...children: object[]) => ({ root: { children } }) as never
+  expect(hasText(content(paragraph('До встречи')))).toBe(true)
+  for (const erased of [
+    null,
+    undefined,
+    content(),
+    content(paragraph('')),
+    content(paragraph(' ')),
+  ]) {
+    expect(hasText(erased)).toBe(false)
+  }
 })

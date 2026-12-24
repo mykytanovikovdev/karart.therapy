@@ -18,6 +18,12 @@ interface Parent extends SerializedLexicalNode {
 const toPlainText = ({ text = '', children = [] }: Parent): string =>
   text + children.map(toPlainText).join('')
 
+/** The editor of the admin panel leaves an empty paragraph when a text is erased. */
+export const hasText = (
+  content?: Pick<SerializedEditorState, 'root'> | null,
+): content is Pick<SerializedEditorState, 'root'> =>
+  Boolean(content && toPlainText(content.root).trim())
+
 const toId = (title: string) =>
   title
     .toLowerCase()

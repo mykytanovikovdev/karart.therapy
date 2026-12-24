@@ -1,12 +1,30 @@
 import { ui } from '@/content/ui.ru'
-import type { ContactsPage } from '@/payload-types'
+import type { AboutPage, ContactsPage } from '@/payload-types'
 
-import type { Site } from './content'
+import { isLoaded, type Site } from './content'
 import { pagePaths } from './paths'
+import { photoUrl } from './photo'
 
 const address = (path: string) => new URL(path, process.env.SERVER_URL).href
 
-const practice = ({ office, hours, telegram, instagram }: ContactsPage, name: string) => ({
+const website = ({ settings: { name } }: Site) => ({
+  '@type': 'WebSite',
+  '@id': address('/#website'),
+  name,
+  url: address(pagePaths.home),
+  inLanguage: 'ru',
+})
+
+const person = ({ settings: { name }, contacts }: Site) => ({
+  '@type': 'Person',
+  '@id': address('/#person'),
+  name,
+  jobTitle: ui.profession,
+  url: address(pagePaths.about),
+  sameAs: contacts && [contacts.telegram, contacts.instagram],
+})
+
+const practice = ({ office, hours, telegram, instagram }: ContactsPage, name?: string) => ({
   '@type': 'LocalBusiness',
   '@id': address('/#practice'),
   name,
@@ -30,26 +48,21 @@ const practice = ({ office, hours, telegram, instagram }: ContactsPage, name: st
   founder: { '@id': address('/#person') },
 })
 
-/** Who it is, where the office is and how the site is called: https://developers.google.com/search/docs/appearance/structured-data */
-export function siteFacts({ settings: { name = '' }, contacts }: Site) {
-  return {
-    '@graph': [
-      {
-        '@type': 'WebSite',
-        '@id': address('/#website'),
-        name,
-        url: address(pagePaths.home),
-        inLanguage: 'ru',
-      },
-      {
-        '@type': 'Person',
-        '@id': address('/#person'),
-        name,
-        jobTitle: ui.profession,
-        url: address(pagePaths.about),
-        sameAs: contacts && [contacts.telegram, contacts.instagram],
-      },
-      ...(contacts ? [practice(contacts, name)] : []),
-    ],
-  }
-}
+/** Who it is and where the office is: https://developers.google.com/search/docs/appearance/structured-data */
+export const contactFacts = (site: Site) => ({
+  '@graph': [person(site), ...(site.contacts ? [practice(site.contacts, site.settings.name)] : [])],
+})
+
+export const siteFacts = (site: Site) => ({
+  '@graph': [website(site), ...contactFacts(site)['@graph']],
+})
+
+export const profileFacts = (site: Site, { lead, photo }: AboutPage) => ({
+  '@type': 'ProfilePage',
+  url: address(pagePaths.about),
+  mainEntity: {
+    ...person(site),
+    description: lead,
+    image: isLoaded(photo) && photo.filename ? address(photoUrl(photo.filename, 1200)) : undefined,
+  },
+})

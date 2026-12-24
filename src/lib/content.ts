@@ -30,17 +30,21 @@ export const getSite = cache(async (): Promise<Site> => {
   return { settings, contacts }
 })
 
-export const getFirstMeeting = cache(async (): Promise<Service | undefined> => {
+/** In the order of the admin panel. */
+export const getServices = cache(async (): Promise<Service[]> => {
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'services',
-    where: { kind: { equals: 'introduction' } },
-    limit: 1,
+    sort: '_order',
+    pagination: false,
     depth: 0,
     overrideAccess: false,
   })
-  return docs[0]
+  return docs
 })
+
+export const getFirstMeeting = async (): Promise<Service | undefined> =>
+  (await getServices()).find(({ kind }) => kind === 'introduction')
 
 /** A relation is only a number when a visitor may not see the entry, and empty when it was deleted. */
 export const isLoaded = <T extends object>(

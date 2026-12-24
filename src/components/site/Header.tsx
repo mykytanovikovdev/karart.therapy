@@ -24,7 +24,7 @@ export function Header({ name }: { name?: string }) {
           </Link>
           <nav className={styles.nav} aria-label={ui.menu.label}>
             {links}
-            <ButtonLink href={pagePaths.contacts} compact>
+            <ButtonLink href={pagePaths.contacts} isCompact>
               {ui.booking.short}
             </ButtonLink>
           </nav>

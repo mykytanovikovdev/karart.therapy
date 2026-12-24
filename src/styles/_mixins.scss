@@ -46,6 +46,13 @@
   }
 }
 
+@mixin lead {
+  max-width: 30em;
+  color: var(--muted);
+  font-size: clamp(18px, 1.7vw, 21px);
+  line-height: 1.55;
+}
+
 @mixin text-link {
   justify-self: start;
   padding: 9px 0;

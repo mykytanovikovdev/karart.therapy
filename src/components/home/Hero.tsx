@@ -1,10 +1,9 @@
-import type { StaticImageData } from 'next/image'
-
 import greenScrap from '@/assets/paper/scrap-green.webp'
 import latteScrap from '@/assets/paper/scrap-latte.webp'
 import linenScrap from '@/assets/paper/scrap-linen.webp'
 import { ButtonLink } from '@/components/site/ButtonLink'
 import { Photo } from '@/components/site/Photo'
+import { Scrap } from '@/components/site/Scrap'
 import { edges } from '@/components/site/sheets'
 import { TornEdge } from '@/components/site/TornSheet'
 import { TornPhoto } from '@/components/site/TornPhoto'
@@ -17,11 +16,6 @@ import type { HomePage } from '@/payload-types'
 import styles from './Hero.module.scss'
 
 const SMALL_PHOTO = '(width >= 760px) 190px, 40vw'
-
-const Scrap = ({ image, className }: { image: StaticImageData; className?: string }) => (
-  // eslint-disable-next-line @next/next/no-img-element -- prepared in the size it is shown in
-  <img src={image.src} width={image.width} height={image.height} alt="" className={className} />
-)
 
 export function Hero({ page }: { page: HomePage }) {
   const { title, slogan, lead, portrait, photo, photoAbove } = page

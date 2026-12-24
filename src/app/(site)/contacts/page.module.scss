@@ -1,0 +1,53 @@
+@use 'mixins' as *;
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 36px;
+  list-style: none;
+
+  a {
+    display: block;
+    padding: 4px 0;
+    text-decoration-color: var(--thread);
+    text-underline-offset: 8px;
+  }
+}
+
+.links,
+.address {
+  font-family: var(--font-display), georgia, serif;
+  font-size: clamp(32px, 4.2vw, 50px);
+  font-style: normal;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+
+  @include desktop {
+    margin-top: -6px;
+  }
+}
+
+.hours {
+  font-weight: 500;
+}
+
+.photos {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  margin-top: 60px;
+
+  @include tablet {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+}
+
+.scrap {
+  position: absolute;
+  top: -34px;
+  left: -10px;
+  width: min(46%, 260px);
+  height: auto;
+  transform: rotate(-7deg);
+}

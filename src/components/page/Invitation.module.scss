@@ -1,0 +1,11 @@
+@use 'mixins' as *;
+
+.invitation {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+}
+
+.lead {
+  @include lead;
+}

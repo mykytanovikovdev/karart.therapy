@@ -1,0 +1,58 @@
+@use 'mixins' as *;
+
+.reasons {
+  display: grid;
+  gap: 32px;
+  margin-top: 36px;
+
+  @include desktop {
+    grid-template-columns: 1fr 1fr;
+    gap: 56px 24px;
+    margin-top: 52px;
+  }
+
+  > div {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+  }
+
+  p {
+    max-width: 26em;
+    color: var(--muted);
+  }
+}
+
+.about {
+  @include lead;
+
+  display: grid;
+  gap: 14px;
+  max-width: 36em;
+  margin: 20px 0 44px;
+}
+
+.study {
+  padding: 36px 0;
+  border-top: 1px solid var(--line);
+
+  @include desktop {
+    padding: 52px 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.source {
+  color: var(--muted);
+  font-size: 15.5px;
+
+  a {
+    display: inline-block;
+    padding: 10px 0;
+    margin-block: -6px;
+    text-decoration-color: var(--thread);
+  }
+}

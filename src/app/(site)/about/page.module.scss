@@ -1,0 +1,27 @@
+@use 'mixins' as *;
+
+/* The loop of the thread is drawn around this place. */
+.portrait {
+  position: absolute;
+  top: 1.3%;
+  left: 17.2%;
+  width: 67%;
+}
+
+.education {
+  display: grid;
+  gap: 40px;
+  margin-top: 32px;
+
+  @include desktop {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 48px;
+    margin-top: 48px;
+  }
+
+  > div {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+}

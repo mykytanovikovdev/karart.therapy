@@ -5,12 +5,18 @@ import styles from './ButtonLink.module.scss'
 
 interface ButtonLinkProps {
   href: string
-  compact?: boolean
+  isCompact?: boolean
+  /** Not the main thing to do here. */
+  isQuiet?: boolean
   children: ReactNode
 }
 
-export const ButtonLink = ({ href, compact, children }: ButtonLinkProps) => (
-  <Link href={href} className={compact ? `${styles.button} ${styles.compact}` : styles.button}>
-    {children}
-  </Link>
-)
+export function ButtonLink({ href, isCompact, isQuiet, children }: ButtonLinkProps) {
+  const classes = [styles.button, isCompact && styles.compact, isQuiet && styles.quiet]
+
+  return (
+    <Link href={href} className={classes.filter(Boolean).join(' ')}>
+      {children}
+    </Link>
+  )
+}

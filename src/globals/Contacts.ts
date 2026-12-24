@@ -1,3 +1,4 @@
+import { ui } from '@/content/ui.ru'
 import { line, matching, paragraphs, section, webAddress } from '@/fields'
 
 import { page } from './page'
@@ -44,15 +45,7 @@ export const Contacts = page({
         type: 'select',
         hasMany: true,
         label: 'Дни',
-        options: [
-          { label: 'Понедельник', value: 'Monday' },
-          { label: 'Вторник', value: 'Tuesday' },
-          { label: 'Среда', value: 'Wednesday' },
-          { label: 'Четверг', value: 'Thursday' },
-          { label: 'Пятница', value: 'Friday' },
-          { label: 'Суббота', value: 'Saturday' },
-          { label: 'Воскресенье', value: 'Sunday' },
-        ],
+        options: Object.entries(ui.weekdays).map(([value, label]) => ({ label, value })),
       },
       { type: 'row', fields: [time('opens', 'С'), time('closes', 'До')] },
     ]),
