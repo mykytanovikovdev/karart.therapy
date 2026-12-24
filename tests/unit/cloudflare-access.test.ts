@@ -83,8 +83,16 @@ describe('getAccessEmail', () => {
 
   it('lets nobody in while the keys cannot be loaded', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.useFakeTimers({ toFake: ['Date'] })
     fetchKeys.mockResolvedValueOnce(new Response('', { status: 503 }))
-    expect(await check(await sign())).toBeUndefined()
+    const token = await sign()
+    expect(await check(token)).toBeUndefined()
+
+    // Asks again after a short pause, not for every request.
+    expect(await check(token)).toBeUndefined()
+    expect(fetchKeys).toHaveBeenCalledTimes(1)
+    vi.setSystemTime(Date.now() + 6000)
+    expect(await check(token)).toBe(email)
   })
 
   it('keeps keys for an hour and picks up new ones after a rotation', async () => {

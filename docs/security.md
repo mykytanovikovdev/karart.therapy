@@ -27,8 +27,9 @@ visitor → Cloudflare DDoS protection → Access → guard → Next.js and Payl
 ## Signing in
 
 There are no passwords. A person signs in with Google at Cloudflare Access, and the admin panel opens the
-account with the same email. Someone who passes Access without an account sees an explanation and nothing
-else.
+account with the same email. Someone who passes Access without an account sees an
+explanation, and through the API only what the site is going to show to everybody: published pages and
+uploaded files. Drafts, versions, requests and accounts stay closed.
 
 | Role                    | Content and files | Requests           | Accounts       |
 | ----------------------- | ----------------- | ------------------ | -------------- |
