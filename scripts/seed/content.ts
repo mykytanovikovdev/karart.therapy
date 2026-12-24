@@ -50,6 +50,17 @@ const services: RequiredDataFromCollectionSlug<'services'>[] = [
   },
   {
     ...published,
+    title: 'Консультация',
+    kind: 'therapy',
+    duration: '1,5 часа',
+    format: 'online',
+    priceFrom: 15,
+    currency: 'EUR',
+    summary: 'Работа один на один.',
+    description: lines('Разговор и творческая работа.', 'Материал выбираешь по ощущению.'),
+  },
+  {
+    ...published,
     title: 'Группа',
     kind: 'meeting',
     duration: '3–4 часа',
