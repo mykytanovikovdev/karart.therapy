@@ -1,14 +1,30 @@
 @use 'mixins' as *;
 
 .footer {
+  @include paper('footer');
+
   position: relative;
   padding: calc(31vw + 70px) 0 34px;
-  background: var(--footer) url('../../assets/paper/tile-footer.webp') 0 0 / 640px;
   color: var(--footer-text);
   font-size: 15px;
 
   @include tablet {
     padding-top: calc(12.6vw + 90px);
+  }
+}
+
+/* The page says what it ends with: the footer is common to all of them. */
+.latte {
+  display: none;
+
+  :global(body:has([data-ends='latte'])) & {
+    display: block;
+  }
+}
+
+.white {
+  :global(body:has([data-ends='latte'])) & {
+    display: none;
   }
 }
 

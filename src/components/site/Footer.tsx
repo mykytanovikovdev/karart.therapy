@@ -10,9 +10,13 @@ import { TornSheet } from './TornSheet'
 
 export const Footer = ({ settings: { name, tagline }, contacts }: Site) => (
   <footer className={styles.footer}>
-    {footerSheets.map((sheet) => (
-      <TornSheet key={sheet.phone.image.src} sheet={sheet} />
-    ))}
+    <TornSheet sheet={footerSheets.green} />
+    <div className={styles.white}>
+      <TornSheet sheet={footerSheets.white} />
+    </div>
+    <div className={styles.latte}>
+      <TornSheet sheet={footerSheets.latte} />
+    </div>
     <div className={styles.columns}>
       <div className={styles.who}>
         <p className={styles.name}>{name}</p>
