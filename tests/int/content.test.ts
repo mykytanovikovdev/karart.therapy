@@ -136,6 +136,41 @@ describe('suggestions for search engines', () => {
   })
 })
 
+describe('a photo', () => {
+  const upload = async () => {
+    const file = {
+      data: accounts.jpeg,
+      mimetype: 'image/jpeg',
+      name: 'photo.jpg',
+      size: accounts.jpeg.length,
+    }
+    return payload.create({ ...asEditor, collection: 'media', data: { alt: 'Кисти' }, file })
+  }
+  const remove = (id: number) => payload.delete({ ...asEditor, collection: 'media', id })
+
+  it('cannot be deleted while a page shows it, and the message says which one', async () => {
+    const { docs } = await payload.find({ collection: 'media', sort: 'id', limit: 1 })
+    await expect(remove(Number(docs[0]?.id))).rejects.toMatchObject({
+      status: 400,
+      isPublic: true,
+      message: expect.stringMatching(
+        /«Главная», «Обо мне», «Контакты», «Общее для всего сайта», «Направления: /,
+      ) as string,
+    })
+  })
+
+  it('counts as used in an unpublished change, too', async () => {
+    const { id } = await upload()
+    const meta = (image: number | null) =>
+      payload.updateGlobal({ ...asEditor, slug: 'rules', data: { meta: { image } }, draft: true })
+
+    await meta(id)
+    await expect(remove(id)).rejects.toThrow('«Правила работы»')
+    await meta(null)
+    expect((await remove(id)).id).toBe(id)
+  })
+})
+
 describe('documents', () => {
   const documents = { collection: 'documents', data: { title: 'Consent' } } as const
   const upload = (data: Buffer, mimetype: string) => ({
