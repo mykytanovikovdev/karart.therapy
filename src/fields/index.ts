@@ -11,6 +11,8 @@ import type {
 } from 'payload'
 import { text } from 'payload/shared'
 
+import { PLACE_HINT } from '@/lib/first-meeting'
+
 interface Options {
   /** On by default: a draft may have gaps, a published page may not. */
   required?: boolean
@@ -36,8 +38,8 @@ export const richText = (
 ): RichTextField => ({ name, type: 'richText', label, required, admin: { description } })
 
 /** One textarea instead of an array: on a phone it is easier to edit, reorder and paste. */
-export const list = (name: string, label: string): TextareaField =>
-  paragraphs(name, label, { description: 'Каждый пункт — с новой строки.' })
+export const list = (name: string, label: string, hint = ''): TextareaField =>
+  paragraphs(name, label, { description: `Каждый пункт — с новой строки. ${hint}`.trim() })
 
 export const section = (name: string, label: string, fields: Field[]): GroupField => ({
   name,
@@ -75,7 +77,7 @@ export const rows = (name: string, { label, one, fields }: Rows): ArrayField => 
 export const closing = (): GroupField =>
   section('closing', 'Приглашение внизу страницы', [
     line('title', 'Заголовок'),
-    paragraphs('text', 'Текст'),
+    paragraphs('text', 'Текст', { description: PLACE_HINT }),
   ])
 
 export const photo = (
