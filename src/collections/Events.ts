@@ -31,6 +31,7 @@ const time = (name: string, label: string, options: Partial<DateField> = {}): Da
       pickerAppearance: 'dayAndTime',
       displayFormat: 'd MMMM yyyy, HH:mm',
       timeFormat: 'HH:mm',
+      overrides: { timeCaption: 'Время' },
     },
   },
   ...options,
@@ -49,7 +50,7 @@ export const Events = contentCollection({
     line('title', 'Название', { description: 'Например: Группа «Бережно к себе».' }),
     time('startsAt', 'Начало'),
     time('endsAt', 'Конец', { validate: isAfterStart }),
-    price('price', 'Цена, лари'),
+    price('price', 'Цена в лари'),
     line('place', 'Где', {
       required: false,
       description: 'Только если встреча не в кабинете.',

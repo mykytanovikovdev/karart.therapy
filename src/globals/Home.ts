@@ -9,8 +9,11 @@ export const Home = page({
   interfaceName: 'HomePage',
   label: 'Главная',
   description: 'Первая страница, которую видит посетитель.',
+  isPermanent: true,
   fields: [
-    line('slogan', 'Фраза под заголовком'),
+    line('slogan', 'Фраза под заголовком', {
+      description: 'Крупно, между заголовком и вступлением.',
+    }),
     photo('portrait', 'Портрет без фона', {
       description: 'PNG или WebP с прозрачным фоном: портрет лежит поверх бумаги.',
     }),
@@ -39,7 +42,11 @@ export const Home = page({
         maxRows: 3,
         label: 'Какие показать',
         filterOptions: { _status: { equals: 'published' } },
-        admin: { description: 'До трёх. Порядок меняется перетаскиванием.', allowCreate: false },
+        admin: {
+          description:
+            'До трёх. Порядок меняется перетаскиванием. Тексты и рисунки меняются в разделе «Направления».',
+          allowCreate: false,
+        },
       },
     ]),
     section('start', 'Как начать', [line('title', 'Заголовок'), list('steps', 'Шаги', PLACE_HINT)]),

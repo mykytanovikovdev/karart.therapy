@@ -119,7 +119,7 @@ test.describe('far from Batumi', () => {
       await input.fill(value ?? '')
       await input.press('Enter')
     }
-    await page.getByLabel('Цена, лари').fill('70')
+    await page.getByLabel('Цена в лари').fill('70')
     await page.getByLabel('О встрече').fill('Рисуем и разговариваем.')
     await page.locator('#action-save').click()
     await expect(page).toHaveURL(/\/admin\/collections\/events\/\d+/)

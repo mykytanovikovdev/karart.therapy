@@ -44,7 +44,8 @@ export const Media: CollectionConfig = {
   admin: {
     group: 'Файлы',
     defaultColumns: ['filename', 'alt', 'updatedAt'],
-    description: 'Загрузите фото здесь, а потом выберите его на нужной странице.',
+    description:
+      'Загрузите фото здесь, а потом выберите его на нужной странице. После «Сохранить» изменения сразу видны на сайте.',
     hideAPIURL: true,
   },
   access: {

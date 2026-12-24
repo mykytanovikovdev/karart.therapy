@@ -4,6 +4,7 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { FocalPoint as FocalPoint_eb1ce92faee195ab338db0fddee06ef0 } from '../../../components/admin/FocalPoint'
+import { PermanentPage as PermanentPage_8b3cb66cf9a775322dd19aed0967365b } from '../../../components/admin/PermanentPage'
 import { RowTitle as RowTitle_d9fdfdaf48096bb93c865fc23af6c372 } from '../../../components/admin/RowTitle'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -33,6 +34,7 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "/components/admin/FocalPoint#FocalPoint": FocalPoint_eb1ce92faee195ab338db0fddee06ef0,
+  "/components/admin/PermanentPage#PermanentPage": PermanentPage_8b3cb66cf9a775322dd19aed0967365b,
   "/components/admin/RowTitle#RowTitle": RowTitle_d9fdfdaf48096bb93c865fc23af6c372,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,

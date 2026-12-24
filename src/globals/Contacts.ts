@@ -14,6 +14,7 @@ export const Contacts = page({
   interfaceName: 'ContactsPage',
   label: 'Контакты',
   description: 'Адрес, часы, Telegram и Instagram. Отсюда они попадают и вниз каждой страницы.',
+  isPermanent: true,
   fields: [
     webAddress('telegram', 'Telegram', { description: 'Ссылка, например https://t.me/name.' }),
     webAddress('instagram', 'Instagram', {
