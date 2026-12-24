@@ -9,6 +9,9 @@ import dirsLinenPhone from '@/assets/paper/dirs-linen-phone.webp'
 import dirsWhiteWide from '@/assets/paper/dirs-white-1920.webp'
 import dirsWhiteLarge from '@/assets/paper/dirs-white-3840.webp'
 import dirsWhitePhone from '@/assets/paper/dirs-white-phone.webp'
+import footerCreamWide from '@/assets/paper/footer-cream-1920.webp'
+import footerCreamLarge from '@/assets/paper/footer-cream-3840.webp'
+import footerCreamPhone from '@/assets/paper/footer-cream-phone.webp'
 import footerGreenWide from '@/assets/paper/footer-green-1920.webp'
 import footerGreenLarge from '@/assets/paper/footer-green-3840.webp'
 import footerGreenPhone from '@/assets/paper/footer-green-phone.webp'
@@ -30,6 +33,9 @@ import heroLinenPhone from '@/assets/paper/hero-linen-phone.webp'
 import heroWhiteWide from '@/assets/paper/hero-white-1920.webp'
 import heroWhiteLarge from '@/assets/paper/hero-white-3840.webp'
 import heroWhitePhone from '@/assets/paper/hero-white-phone.webp'
+import softWhiteWide from '@/assets/paper/soft-white-1920.webp'
+import softWhiteLarge from '@/assets/paper/soft-white-3840.webp'
+import softWhitePhone from '@/assets/paper/soft-white-phone.webp'
 import startCoffeeWide from '@/assets/paper/start-coffee-1920.webp'
 import startCoffeeLarge from '@/assets/paper/start-coffee-3840.webp'
 import startCoffeePhone from '@/assets/paper/start-coffee-phone.webp'
@@ -139,6 +145,14 @@ export const edges = {
       top: { phone: -4.341, wide: -1.823 },
     },
   ],
+  creamStart: [
+    {
+      phone: softWhitePhone,
+      wide: softWhiteWide,
+      large: softWhiteLarge,
+      top: { phone: -4.341, wide: -1.458 },
+    },
+  ],
 } satisfies Record<string, Sheet[]>
 
 /** The upper sheet goes on with the background of the last section. */
@@ -153,6 +167,12 @@ export const footerSheets = {
     phone: footerWhitePhone,
     wide: footerWhiteWide,
     large: footerWhiteLarge,
+    top: { phone: -4.341, wide: -1.458 },
+  },
+  cream: {
+    phone: footerCreamPhone,
+    wide: footerCreamWide,
+    large: footerCreamLarge,
     top: { phone: -4.341, wide: -1.458 },
   },
   latte: {

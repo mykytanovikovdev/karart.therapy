@@ -14,6 +14,9 @@ export const Footer = ({ settings: { name, tagline }, contacts }: Site) => (
     <div className={styles.white}>
       <TornSheet sheet={footerSheets.white} />
     </div>
+    <div className={styles.cream}>
+      <TornSheet sheet={footerSheets.cream} />
+    </div>
     <div className={styles.latte}>
       <TornSheet sheet={footerSheets.latte} />
     </div>
