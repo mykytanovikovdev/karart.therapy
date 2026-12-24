@@ -54,3 +54,30 @@
   text-decoration-color: var(--thread);
   text-decoration-thickness: 1.5px;
 }
+
+@mixin thread($scale: 1) {
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: calc(3px / #{$scale});
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A faint light on one side, like on stranded floss. */
+@mixin thread-shine($scale: 1) {
+  stroke: var(--thread-shine);
+  stroke-width: calc(0.7px / #{$scale});
+  opacity: 0.7;
+  transform: translate(-0.5px, -0.6px);
+}
+
+/* The pinned scene needs height: a phone on its side shows the page without motion. */
+$motion: '(scripting: enabled) and (prefers-reduced-motion: no-preference) and ((orientation: portrait) or (height >= 560px))';
+
+@mixin motion {
+  @media #{$motion} {
+    :global(main:not([data-still])) & {
+      @content;
+    }
+  }
+}

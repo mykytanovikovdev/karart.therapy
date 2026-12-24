@@ -21,6 +21,7 @@ export const ui = {
   home: {
     aboutArtTherapy: 'Как работает метод и что говорят исследования',
     aboutMethod: (title: string) => `Подробнее: ${title}`,
+    nextMethod: (material: string) => `Дальше: ${material.toLowerCase()}`,
     allMethods: 'Все направления',
   },
   contents: 'На этой странице',

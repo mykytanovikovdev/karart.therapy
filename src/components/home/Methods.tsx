@@ -1,56 +1,82 @@
-import type { StaticImageData } from 'next/image'
 import Link from 'next/link'
+import type { CSSProperties } from 'react'
 
-import cards from '@/assets/drawings/cards.svg'
-import clay from '@/assets/drawings/clay.svg'
-import cloth from '@/assets/drawings/cloth.svg'
-import paint from '@/assets/drawings/paint.svg'
-import photo from '@/assets/drawings/photo.svg'
-import sand from '@/assets/drawings/sand.svg'
 import { ButtonLink } from '@/components/site/ButtonLink'
 import { ui } from '@/content/ui.ru'
 import { pagePaths } from '@/lib/paths'
 import { typograph } from '@/lib/typograph'
 import type { Method } from '@/payload-types'
 
+import { Drawing } from './Drawing'
 import styles from './Methods.module.scss'
+import { Needle } from './thread/Needle'
 
-// Next.js types an imported SVG as `any`: plugins may turn it into a component.
-/* eslint-disable @typescript-eslint/no-unsafe-assignment */
-const drawings: Record<Method['theme'], StaticImageData> = {
-  cards,
-  clay,
-  cloth,
-  paint,
-  photo,
-  sand,
-}
-/* eslint-enable @typescript-eslint/no-unsafe-assignment */
-
+/**
+ * A list of directions. In motion it becomes a scene that stands still while the thread draws the
+ * pictures one after another, see thread/motion.ts.
+ */
 export const Methods = ({ title, methods }: { title: string; methods: Method[] }) => (
-  <section className={styles.section} data-thread="methods">
-    <div className={styles.content}>
-      <h2>{typograph(title)}</h2>
-      {methods.map(({ id, title: name, slug, lead, linkText, theme }) => (
-        <article key={id} className={styles.method}>
-          <Drawing image={drawings[theme]} />
-          <div>
-            <h3>{typograph(name)}</h3>
-            <p>{typograph(lead)}</p>
-            <Link href={`${pagePaths['methods-page']}/${slug}`}>
-              {typograph(linkText ?? ui.home.aboutMethod(name))}
-            </Link>
-          </div>
-        </article>
-      ))}
-      <div>
-        <ButtonLink href={pagePaths['methods-page']}>{ui.home.allMethods}</ButtonLink>
+  <section
+    className={styles.section}
+    style={{ '--count': methods.length } as CSSProperties}
+    data-thread="methods"
+  >
+    <div className={styles.stage} data-thread="stage">
+      <div className={styles.content} data-thread="stage-content">
+        <h2>{typograph(title)}</h2>
+        {methods.length > 1 && <Tabs methods={methods} />}
+        {methods.map(({ id, title: name, slug, lead, linkText, theme }, index) => {
+          const next = methods[index + 1]
+          return (
+            <article key={id} className={styles.method} data-thread="method">
+              <div className={styles.drawing}>
+                <Drawing theme={theme} />
+              </div>
+              <div className={styles.words} data-thread="method-words">
+                <h3>{typograph(name)}</h3>
+                <p>{typograph(lead)}</p>
+                <Link href={`${pagePaths['methods-page']}/${slug}`}>
+                  {typograph(linkText ?? ui.home.aboutMethod(name))}
+                </Link>
+              </div>
+              {next && (
+                <button type="button" className={styles.next} data-thread="next">
+                  <Arrow />
+                  {ui.home.nextMethod(next.material)}
+                </button>
+              )}
+            </article>
+          )
+        })}
+        <div className={styles.all} data-thread="all-methods">
+          <ButtonLink href={pagePaths['methods-page']}>{ui.home.allMethods}</ButtonLink>
+        </div>
       </div>
+      <svg className={styles.canvas} aria-hidden>
+        <Needle />
+      </svg>
     </div>
   </section>
 )
 
-const Drawing = ({ image }: { image: StaticImageData }) => (
-  // eslint-disable-next-line @next/next/no-img-element -- a vector has one size
-  <img src={image.src} width={image.width} height={image.height} alt="" loading="lazy" />
+const Tabs = ({ methods }: { methods: Method[] }) => (
+  <div className={styles.tabs}>
+    {methods.map(({ id, title, material }) => (
+      <button key={id} type="button" aria-label={title} data-thread="tab">
+        <span className={styles.track}>
+          <span className={styles.bar} data-thread="bar" />
+        </span>
+        <span className={styles.long}>{typograph(title)}</span>
+        <span className={styles.short}>{material}</span>
+      </button>
+    ))}
+  </div>
+)
+
+const Arrow = () => (
+  <span className={styles.arrow}>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden>
+      <path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5" />
+    </svg>
+  </span>
 )

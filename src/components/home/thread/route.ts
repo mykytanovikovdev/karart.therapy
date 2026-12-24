@@ -1,7 +1,7 @@
-import { ring, smooth, wave, type Point } from './curve'
+import { ring, wave, type Point } from './curve'
 
 export interface Line {
-  path: string
+  points: Point[]
   isDashed?: boolean
 }
 
@@ -20,7 +20,7 @@ const DESKTOP = 1040
 const TABLET = 760
 
 /** Places of the elements that the thread goes by, in pixels from the corner of the page content. */
-function measure(root: HTMLElement) {
+export function measure(root: HTMLElement) {
   const origin = root.getBoundingClientRect()
   const toBox = (element: Element): Box => {
     const { left, right, top, bottom, width, height } = element.getBoundingClientRect()
@@ -41,22 +41,20 @@ function measure(root: HTMLElement) {
     if (!box) throw new Error(`The thread has lost "${name}".`)
     return box
   }
-  return { width: origin.width, all, one }
+  const { width } = origin
+  return { width, isWide: width >= DESKTOP, isPhone: width < TABLET, all, one }
 }
 
-type Page = ReturnType<typeof measure>
+export type Page = ReturnType<typeof measure>
 
-/** Around the collage, past the messages and the text down to the steps. */
-function fromCollageToSteps({ width, all, one }: Page, margin: number): Point[] {
-  const isWide = width >= DESKTOP
+/** Around the collage, past the messages and the text about art therapy. */
+function toMethods({ isWide, all, one }: Page, margin: number, lane: number): Point[] {
   const collage = one('collage')
   const requests = one('requests')
-  const lane = one('chat').left + 6
+  const chat = one('chat').left + 6
   const answer = one('answer')
   const section = one('art-therapy')
-  const start = one('steps')
   const textLane = isWide ? one('highlight').left - 40 : margin
-  const lowerLane = width >= TABLET ? margin : margin + 8
 
   const points: Point[] = [
     [collage.left + 26, collage.top + 33],
@@ -67,7 +65,7 @@ function fromCollageToSteps({ width, all, one }: Page, margin: number): Point[] 
     [collage.right + 14, collage.bottom - collage.height * 0.18],
     [collage.left + collage.width * 0.6, collage.bottom + 16],
     [collage.left - 24, collage.bottom + 36],
-    [isWide ? lane : margin, requests.top + 40],
+    [isWide ? chat : margin, requests.top + 40],
   ]
 
   // On a phone it keeps to the margin until it has passed the heading.
@@ -78,13 +76,13 @@ function fromCollageToSteps({ width, all, one }: Page, margin: number): Point[] 
 
   // One easy wave that dips under the edge of every message.
   all('message').forEach((message, index) => {
-    points.push([lane - (index % 2 ? 0 : 4), message.top - 6], [message.left + 8, message.y])
+    points.push([chat - (index % 2 ? 0 : 4), message.top - 6], [message.left + 8, message.y])
   })
   points.push(
     [answer.left - 20, answer.top - 6],
     [answer.left + 16, answer.y],
     [answer.left - 10, answer.bottom + 26],
-    [isWide ? lane : margin, requests.bottom - 10],
+    [isWide ? chat : margin, requests.bottom - 10],
     [textLane, section.top + 40],
   )
 
@@ -99,35 +97,39 @@ function fromCollageToSteps({ width, all, one }: Page, margin: number): Point[] 
         step: 170,
         seed: 5,
       }),
-      [(textLane + lowerLane) / 2, turn + 48],
-      [lowerLane, section.bottom - 34],
+      [(textLane + lane) / 2, turn + 48],
+      [lane, section.bottom - 34],
     )
   } else {
     const to = section.bottom - 40
-    points.push(
-      ...wave({ x: lowerLane, from: section.top + 40, to, swing: 5, step: 130, seed: 3 }),
-      [lowerLane, section.bottom - 24],
-    )
+    points.push(...wave({ x: lane, from: section.top + 40, to, swing: 5, step: 130, seed: 3 }), [
+      lane,
+      section.bottom - 24,
+    ])
   }
-  points.push([lowerLane, section.bottom])
-
-  // The methods lie between, unless none of them is published.
-  if (start.top > section.bottom) {
-    const lane = { x: lowerLane, from: section.bottom, to: start.top, step: 160, seed: 9 }
-    // Narrow margins leave less room to swing.
-    points.push(...wave({ ...lane, swing: isWide ? Math.min(14, margin * 0.6) : 7 }))
-  }
+  points.push([lane, section.bottom])
   return points
 }
 
-function toFirstStep({ width, all, one }: Page, margin: number): Point[] {
+/** Past the drawings: this is how it goes when it does not draw them itself. */
+const pastMethods = ({ isWide, one }: Page, margin: number, lane: number): Point[] =>
+  wave({
+    x: lane,
+    from: one('methods').top,
+    to: one('methods').bottom,
+    // Narrow margins leave less room to swing.
+    swing: isWide ? Math.min(14, margin * 0.6) : 7,
+    step: 160,
+    seed: 9,
+  })
+
+function toFirstStep({ isWide, all, one }: Page, lane: number): Point[] {
   const { top } = one('steps')
   const title = one('steps-title')
   const [step] = all('step')
   if (!step) return []
 
-  if (width < DESKTOP) {
-    const lane = width >= TABLET ? margin : margin + 8
+  if (!isWide) {
     return [
       [lane, top],
       [lane, top + 30],
@@ -137,13 +139,13 @@ function toFirstStep({ width, all, one }: Page, margin: number): Point[] {
       [step.x, step.y],
     ]
   }
-  const across = step.x - margin
+  const across = step.x - lane
   const down = step.y - top
   return [
-    [margin, top],
-    [margin, top + down * 0.25],
-    [margin + across * 0.35, top + down * 0.55],
-    [margin + across * 0.9, top + down * 0.82],
+    [lane, top],
+    [lane, top + down * 0.25],
+    [lane + across * 0.35, top + down * 0.55],
+    [lane + across * 0.9, top + down * 0.82],
     [step.x, step.y],
   ]
 }
@@ -157,8 +159,7 @@ const throughSteps = ({ all }: Page): Point[] =>
   })
 
 /** Past the invitation, once around the button, and a bow on top of it. */
-function toBow({ width, all, one }: Page): [ribbon: Point[], bow: Point[]] {
-  const isWide = width >= DESKTOP
+function toBow({ width, isWide, all, one }: Page): [ribbon: Point[], bow: Point[]] {
   const step = all('step').at(-1)
   const title = one('closing-title')
   const text = one('closing-text')
@@ -211,17 +212,96 @@ const BOW: Point[] = [
   [17, 24],
 ]
 
-/** The whole way of the thread over the home page, piece by piece. */
-export function route(root: HTMLElement): Line[] {
-  const page = measure(root)
-  const margin = page.width >= TABLET ? page.one('hero').left - 30 : 26
+interface Route {
+  /** Down to the drawings. */
+  upper: Line[]
+  /** From the drawings to the bow, which is the last line. */
+  lower: Line[]
+  /** The bow is tied here. */
+  knot: Point
+}
+
+const marginOf = ({ isPhone, one }: Page) => (isPhone ? 26 : one('hero').left - 30)
+
+const laneInMargin = (page: Page) => marginOf(page) + (page.isPhone ? 8 : 0)
+
+/** The way over the page. `sceneLane` is where it enters and leaves the scene with the drawings. */
+export function route(page: Page, sceneLane?: number): Route {
+  const margin = marginOf(page)
+  const lane = sceneLane ?? laneInMargin(page)
+  const upper = toMethods(page, margin, lane)
+  if (sceneLane === undefined && page.all('methods').length > 0) {
+    upper.push(...pastMethods(page, margin, lane))
+  }
   const [ribbon, bow] = toBow(page)
 
-  return [
-    { path: smooth(fromCollageToSteps(page, margin)) },
-    { path: smooth(toFirstStep(page, margin)) },
-    { path: smooth(throughSteps(page)), isDashed: true },
-    { path: smooth(ribbon) },
-    { path: smooth(bow) },
-  ]
+  return {
+    upper: [{ points: upper }],
+    lower: [
+      { points: toFirstStep(page, lane) },
+      { points: throughSteps(page), isDashed: true },
+      { points: ribbon },
+      { points: bow },
+    ],
+    knot: bow[0] ?? [0, 0],
+  }
+}
+
+/** Between the words and the drawing where they stand side by side, otherwise in the margin. */
+export const laneOfScene = (page: Page): number =>
+  page.isWide ? (page.one('method-words').right + page.one('drawing').left) / 2 : laneInMargin(page)
+
+/**
+ * Inside the scene, which stands still while the page goes on: from its top to the place where every
+ * drawing starts, and from there to its bottom. `size` is the width of a drawing.
+ */
+export function throughScene(
+  isWide: boolean,
+  lane: number,
+  [x, y]: Point,
+  size: number,
+  height: number,
+): [entry: Line[], exit: Line[]] {
+  const entry: Point[] = isWide
+    ? [
+        [lane, 0],
+        [lane, 44],
+        [lane + 20, height * 0.18],
+        [lane - 18, y - size * 0.68],
+        [lane + 14, y - size * 0.36],
+        [x - 60, y - 6],
+        [x - 24, y],
+        [x, y],
+      ]
+    : [
+        [lane, 0],
+        [lane, 40],
+        [lane + 7, y * 0.3],
+        [lane - 4, y * 0.5],
+        [lane + 6, y * 0.72],
+        [lane + 16, y - 40],
+        [lane + 40, y - 8],
+        [x - 20, y],
+        [x, y],
+      ]
+  const rest = height - y
+  const exit: Point[] = isWide
+    ? [
+        [x, y],
+        [x - 22, y],
+        [x - 50, y + 20],
+        [lane + 18, y + rest * 0.45],
+        [lane, height - 44],
+        [lane, height],
+      ]
+    : [
+        [x, y],
+        [x - 22, y],
+        [x - 44, y + 8],
+        [lane + 8, y + 16],
+        [lane - 3, y + rest * 0.5],
+        [lane, height - 30],
+        [lane, height],
+      ]
+  return [[{ points: entry }], [{ points: exit }]]
 }

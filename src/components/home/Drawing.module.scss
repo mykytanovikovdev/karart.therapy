@@ -1,0 +1,19 @@
+@use 'mixins' as *;
+
+/* In motion the scale keeps the line as thick as the thread that goes into it. */
+.drawing {
+  @include thread(var(--scale, 1));
+
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.shine {
+  @include thread-shine(var(--scale, 1));
+}
+
+.plain {
+  stroke: none;
+}
