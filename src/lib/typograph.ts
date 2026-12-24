@@ -10,5 +10,7 @@ export const typograph = (text: string): string =>
     // Again for the second of two short words in a row: the first pass has consumed its space.
     .replace(SHORT_WORD, `$1${NBSP}`)
     .replace(/(\d) (?=[а-яё])/gi, `$1${NBSP}`)
+    // The number of a house stays with its street.
+    .replace(/(ул\.\u00a0\S+,) (?=\d)/g, `$1${NBSP}`)
     .replace(/ — /g, `${NBSP}— `)
     .replace(/(арт-)(?=[а-яё])/gi, `$1${WORD_JOINER}`)

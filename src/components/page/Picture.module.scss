@@ -1,0 +1,27 @@
+@use 'mixins' as *;
+
+.picture {
+  position: relative;
+
+  svg {
+    @include thread;
+
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.spot {
+  stroke: none;
+}
+
+.shine {
+  @include thread-shine;
+}

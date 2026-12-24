@@ -1,0 +1,36 @@
+@use 'mixins' as *;
+
+.section {
+  position: relative;
+  padding: 76px 0;
+
+  @include desktop {
+    padding: 112px 0;
+  }
+}
+
+/* The torn edge takes its place at the top, it grows with the width of the screen. */
+.cream {
+  @include paper('cream');
+
+  padding-top: calc(14.5vw + 62px);
+
+  @include tablet {
+    padding-top: calc(5.8vw + 76px);
+  }
+}
+
+.afterCream {
+  padding-top: calc(29vw + 60px);
+
+  @include tablet {
+    padding-top: calc(12.6vw + 84px);
+  }
+}
+
+.content {
+  @include container;
+
+  position: relative;
+  z-index: 2;
+}

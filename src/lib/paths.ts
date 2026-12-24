@@ -12,4 +12,8 @@ export const pagePaths = {
   privacy: '/privacy',
 } as const
 
+/** The part of the services page about what brings people to therapy. */
+export const REQUESTS_ID = 'requests'
+export const requestsPath = `${pagePaths['services-page']}#${REQUESTS_ID}`
+
 export type PageSlug = keyof typeof pagePaths

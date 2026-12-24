@@ -1,0 +1,22 @@
+.list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+
+  li {
+    position: relative;
+    max-width: 34em;
+    padding-left: 22px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0.78em;
+      left: 0;
+      width: 11px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--thread);
+    }
+  }
+}

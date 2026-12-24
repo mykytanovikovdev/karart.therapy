@@ -1,0 +1,29 @@
+@use 'mixins' as *;
+
+.columns {
+  display: grid;
+  gap: 24px;
+
+  @include desktop {
+    grid-template-columns: repeat(12, 1fr);
+
+    > :first-child {
+      grid-column: 1 / 6;
+    }
+  }
+}
+
+.text {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  justify-items: start;
+
+  @include desktop {
+    grid-column: 7 / 13;
+  }
+
+  p {
+    max-width: 34em;
+  }
+}

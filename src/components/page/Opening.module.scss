@@ -1,0 +1,50 @@
+@use 'mixins' as *;
+
+/* The thread goes past both edges of the screen. */
+.opening {
+  padding: 20px 0 4px;
+  overflow-x: clip;
+
+  @include desktop {
+    padding-top: 36px;
+  }
+}
+
+.columns {
+  @include container;
+
+  @include desktop {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    column-gap: 24px;
+    align-items: end;
+  }
+}
+
+.words {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+  padding-bottom: 36px;
+
+  @include desktop {
+    grid-column: 1 / 8;
+    gap: 24px;
+    padding-bottom: 88px;
+  }
+}
+
+.lead {
+  @include lead;
+}
+
+.picture {
+  width: min(78vw, 330px);
+  margin-inline: auto;
+
+  @include desktop {
+    grid-column: 8 / 13;
+    width: 100%;
+    max-width: 440px;
+  }
+}
