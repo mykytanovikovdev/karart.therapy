@@ -172,8 +172,10 @@ test('a new request is read, answered and marked', async ({ page, baseURL }) => 
   await expect(page.getByRole('link', { name: 'Редактировать' })).toBeHidden()
 
   await page.getByText('Обработана', { exact: true }).click()
+  // The button is disabled while it is still saving, too.
+  const saved = page.waitForResponse((response) => response.request().method() === 'PATCH')
   await page.locator('#action-save').click()
-  await expect(page.locator('#action-save')).toBeDisabled()
+  expect((await saved).ok()).toBe(true)
   await page.goto('/admin')
   await expect(page.getByRole('link', { name: 'Новых заявок нет' })).toBeVisible()
 
