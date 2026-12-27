@@ -3,7 +3,7 @@ import { request as httpRequest, type IncomingMessage } from 'node:http'
 
 import { expect, test, type Page } from '@playwright/test'
 
-import type { PricesPage, RulesPage } from '@/payload-types'
+import type { EventItem, PricesPage, RulesPage } from '@/payload-types'
 
 import { admin } from '../fixtures'
 
@@ -216,13 +216,18 @@ test.describe('an inner page', () => {
     ['/prices', 'Цены'],
     ['/contacts', 'Контакты'],
     ['/art-therapy', 'Как работает арт-терапия'],
+    ['/methods', 'Направления арт-терапии'],
+    ['/methods/clay', 'Лепка'],
+    ['/events', 'Группы и встречи'],
   ] as const) {
     test(`${path} fits into every screen and tells search engines where it is`, async ({
       page,
     }) => {
       expect((await page.goto(path))?.status()).toBe(200)
       const heading = page.getByRole('heading', { level: 1 })
-      expect((await heading.textContent())?.replace('\u2060', '')).toBe(title)
+      expect((await heading.textContent())?.replace('\u2060', '').replaceAll('\u00a0', ' ')).toBe(
+        title,
+      )
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         'href',
         new RegExp(`${path}$`),
@@ -312,6 +317,105 @@ test.describe('an inner page', () => {
     )
     const facts = (await structuredData(page)).flatMap((data) => data['@graph'] ?? [])
     expect(facts).toContainEqual(expect.objectContaining({ '@type': 'LocalBusiness' }))
+  })
+})
+
+test.describe('directions', () => {
+  test('lead from the list to a page and on to the others', async ({ page }) => {
+    await page.goto('/methods')
+    const list = page.locator('main li')
+    await expect(list.getByRole('heading')).toHaveText(['Рисунок', 'Лепка', 'Песочница', 'Карты'])
+
+    await list.nth(1).getByRole('link').click()
+    await expect(page).toHaveURL('/methods/clay')
+    await expect(page.getByText('Бумага, карандаши и\u00a0всё, что найдётся')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Творческая работа' })).toBeVisible()
+    await expect(page.locator('main ul a')).toHaveText(['Рисунок', 'Песочница', 'Карты'])
+
+    const [breadcrumbs] = await structuredData(page)
+    expect(breadcrumbs).toMatchObject({
+      itemListElement: [{}, { name: 'Направления арт-терапии' }, { name: 'Лепка' }],
+    })
+  })
+
+  test('that do not exist answer 404 and are not stored: writes are paid for', async ({
+    request,
+  }) => {
+    const path = `/methods/unknown-${Date.now()}`
+    for (let visit = 0; visit < 2; visit++) {
+      const response = await request.get(path)
+      expect(response.status()).toBe(404)
+      expect(response.headers()['x-nextjs-cache']).not.toBe('HIT')
+    }
+  })
+})
+
+test.describe('events', () => {
+  const change = async (page: Page, method: 'post' | 'patch', path: string, data: object) => {
+    const headers = await accessHeaders(page.request, admin.email)
+    const origin = new URL(page.url()).origin
+    const response = await page.request[method](`/api/events${path}`, {
+      data,
+      headers: { ...headers, origin },
+    })
+    expect(response.ok()).toBe(true)
+  }
+
+  test('show when, where and for how much', async ({ page }) => {
+    await page.goto('/events')
+    const event = page.locator('main li').filter({ hasText: 'Будущая встреча' })
+    await expect(event).toContainText(/, 12:00–15:00, 25\sлари/)
+    await expect(event).toContainText('Выдуманная улица')
+    await expect(page.getByText('Прошедшая встреча')).toHaveCount(0)
+  })
+
+  test('leave the site the night after they are over', async ({ page }) => {
+    await page.goto('/events')
+    const time = { startsAt_tz: 'Asia/Tbilisi', endsAt_tz: 'Asia/Tbilisi' } as const
+    const endsAt = Date.now() + 5000
+    await change(page, 'post', '', {
+      ...time,
+      _status: 'published',
+      title: 'Скоро закончится',
+      startsAt: new Date(endsAt - 60_000).toISOString(),
+      endsAt: new Date(endsAt).toISOString(),
+      price: 10,
+      text: 'Выдуманная встреча.',
+    })
+    const event = page.getByRole('heading', { name: 'Скоро закончится' })
+    await page.goto('/events')
+    await expect(event).toBeVisible()
+
+    await page.waitForTimeout(Math.max(0, endsAt - Date.now()) + 100)
+    await page.goto('/events')
+    await expect(event).toBeVisible()
+    expect((await page.request.get('/cdn-cgi/handler/scheduled')).ok()).toBe(true)
+    await page.goto('/events')
+    await expect(event).toHaveCount(0)
+  })
+
+  test('may be absent: the page says what to do', async ({ page }) => {
+    await page.goto('/events')
+    const headers = await accessHeaders(page.request, admin.email)
+    const upcoming = `where[endsAt][greater_than]=${new Date().toISOString()}`
+    const found = await page.request.get(
+      `/api/events?where[_status][equals]=published&${upcoming}`,
+      {
+        headers,
+      },
+    )
+    const { docs } = (await found.json()) as { docs: EventItem[] }
+    expect(docs.length).toBeGreaterThan(0)
+
+    for (const { id } of docs) await change(page, 'patch', `/${id}`, { _status: 'draft' })
+    await page.goto('/events')
+    await expect(page.getByRole('heading', { name: /^Пока ничего\sнет/ })).toBeVisible()
+    for (const { id } of docs) await change(page, 'patch', `/${id}`, { _status: 'published' })
+  })
+
+  test('are renewed only from inside', async ({ request, baseURL }) => {
+    const headers = { origin: String(baseURL) }
+    expect((await request.post('/api/renew-events', { headers })).status()).toBe(403)
   })
 })
 

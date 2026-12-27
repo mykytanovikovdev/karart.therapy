@@ -45,7 +45,8 @@ of recycled paper: [Paper002](https://ambientcg.com/view?id=Paper002) and
 - **Backgrounds** are seamless tiles, the mixin `paper` in [\_mixins.scss](../src/styles/_mixins.scss).
 - **Torn sheets** are [TornSheet](../src/components/site/TornSheet.tsx) with the data from
   [sheets.ts](../src/components/site/sheets.ts). Phones have their own, steeper tear. All sizes are in
-  the width of the screen, so the composition is the same everywhere.
+  the width of the screen, so the composition is the same everywhere. Every direction has paper of its own color:
+  [materials.ts](../src/components/method/materials.ts).
 - **Torn photos** are cut in the browser by [TornPhoto](../src/components/site/TornPhoto.tsx). A mask gives the
   shape, and a frame over the photo has the fibrous rim and the shadow, so any uploaded photo gets a torn edge.
 - **WebP and not AVIF:** Chrome shifts the colors of AVIF slightly, and the edge of a sheet becomes
@@ -57,4 +58,4 @@ of recycled paper: [Paper002](https://ambientcg.com/view?id=Paper002) and
 replaced photos, documents and made-up addresses. [content.test.ts](../tests/int/content.test.ts) covers
 the refusal to delete a photo in use.
 
-Last reviewed: 2026-12-24
+Last reviewed: 2026-12-27

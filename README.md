@@ -3,8 +3,8 @@
 Website and content management for an art therapy practice. One Next.js application holds the
 public site and the Payload admin panel, and runs on Cloudflare Workers.
 
-**Status:** the admin panel holds the content of every page. The pages of the site are ready except
-the directions and the announcements, which come next.
+**Status:** the admin panel holds the content of every page. All the pages of the site are ready, the contact
+form comes next.
 
 ## Stack
 
@@ -60,6 +60,7 @@ src/
   app/(site)/          public pages
   components/site/     what every page has: the header, the footer, photos, torn paper
   components/page/     building blocks of the inner pages
+  components/method/   pages of the directions: the drawing and the paper of each
   components/home/     sections of the home page and the thread, see docs/motion.md
   assets/paper/        backgrounds and torn sheets, see docs/images.md
   styles/              design tokens, base styles and mixins
@@ -79,7 +80,8 @@ tests/                 see tests/README.md
 
 Pages are rendered during a build, stored in R2 and served as static HTML. Publishing anything in the admin
 panel renews the whole site at once ([revalidate.ts](src/lib/revalidate.ts)): the pages share the header, the
-footer, prices and photos, and there are few of them. A page that is not published answers 404. Pages read content only
+footer, prices and photos, and there are few of them. Events that are over leave the site at night, by the schedule in
+[worker.ts](worker.ts). A page that is not published answers 404. Pages read content only
 through [content.ts](src/lib/content.ts), where the access rules leave drafts out.
 
 In the admin panel every page of the site is one entry, and its sections go in the same order as on the
