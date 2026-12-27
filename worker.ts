@@ -8,13 +8,20 @@ import { guard } from './src/security/guard'
 
 const app = application as Required<Pick<ExportedHandler<CloudflareEnv>, 'fetch'>>
 
+/** Takes events that are over off the site. Goes straight to the application, around the guard. */
+async function renewEvents(env: CloudflareEnv, ctx: ExecutionContext): Promise<void> {
+  const request = new Request(new URL('/api/renew-events', env.SERVER_URL), { method: 'POST' })
+  const { status } = await app.fetch(request as Parameters<typeof app.fetch>[0], env, ctx)
+  if (status !== 204) throw new Error(`The page of events was not renewed: ${status}`)
+}
+
 const worker: ExportedHandler<CloudflareEnv> = {
   async fetch(request, env, ctx) {
     const isSignedIn = async () => (await getAccessEmail(request.headers)) !== undefined
     return (await guard(request, isSignedIn)) ?? app.fetch(request, env, ctx)
   },
-  async scheduled(_controller, env) {
-    await deleteExpiredRequests(env.D1)
+  async scheduled(_controller, env, ctx) {
+    await Promise.all([deleteExpiredRequests(env.D1), renewEvents(env, ctx)])
   },
 }
 
