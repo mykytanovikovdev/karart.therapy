@@ -1,0 +1,42 @@
+# Cache of pages
+
+## Purpose
+
+Visitors get ready HTML from R2, and a publication in the admin panel replaces it.
+[page-cache.ts](../src/lib/page-cache.ts) wraps the [R2 cache of
+OpenNext](https://opennext.js.org/cloudflare/caching) and corrects two things in it.
+
+## How it works
+
+A publication does not delete pages. It writes the time of the publication to D1, and a page that is older
+than this is rendered again for the next visitor.
+
+### The age of a page is the start of its rendering
+
+OpenNext takes the time when the page was written to R2. Between reading the database and that moment
+somebody can publish a change:
+
+```
+visitor    reads the old text ───────────── writes the page
+editor                  publishes a new text
+```
+
+The page with the old text looks newer than the publication and stays until the next one. The wrapper
+remembers when the request began to look for the page and stores that time with it.
+
+### Pages that do not exist are not stored
+
+Next.js stores a 404 like any page. There is no end of addresses like `/methods/anything`, and [every write to
+R2 is paid for](https://developers.cloudflare.com/r2/pricing/).
+
+## How it is tested
+
+[site.spec.ts](../tests/e2e/site.spec.ts) publishes while a visitor is opening the page, and asks twice for an
+address that does not exist. [page-cache.test.ts](../tests/unit/page-cache.test.ts) covers the wrapper itself.
+
+## How to change it safely
+
+After an update of OpenNext check that both corrections are still needed and still work: replace the wrapper
+with the original cache, and the browser tests must fail.
+
+Last reviewed: 2026-12-27

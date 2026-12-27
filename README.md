@@ -81,7 +81,7 @@ tests/                 see tests/README.md
 Pages are rendered during a build, stored in R2 and served as static HTML. Publishing anything in the admin
 panel renews the whole site at once ([revalidate.ts](src/lib/revalidate.ts)): the pages share the header, the
 footer, prices and photos, and there are few of them. Events that are over leave the site at night, by the schedule in
-[worker.ts](worker.ts). A page that is not published answers 404. Pages read content only
+[worker.ts](worker.ts). How rendered pages are kept: [docs/page-cache.md](docs/page-cache.md). A page that is not published answers 404. Pages read content only
 through [content.ts](src/lib/content.ts), where the access rules leave drafts out.
 
 In the admin panel every page of the site is one entry, and its sections go in the same order as on the

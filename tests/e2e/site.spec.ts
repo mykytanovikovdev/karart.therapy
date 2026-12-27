@@ -452,6 +452,29 @@ test('a change in the admin panel is on the site without a new build', async ({
   await expect(heading).toHaveText('Правила работы')
 })
 
+test('a visit at the moment of a publication does not bring the old page back', async ({
+  request,
+  baseURL,
+}) => {
+  const headers = { ...(await accessHeaders(request, admin.email)), origin: String(baseURL) }
+  const save = async (lead: string) => {
+    const data = { lead, _status: 'published' }
+    const response = await request.post('/api/globals/events-page', { data, headers })
+    expect(response.ok()).toBe(true)
+  }
+
+  // Without the correction in page-cache.ts about every third round fails.
+  for (let round = 0; round < 12; round++) {
+    await save(`Before ${round}.`)
+    const visit = request.get('/events')
+    await new Promise((resolve) => setTimeout(resolve, round * 2))
+    await save(`After ${round}.`)
+    await visit
+    expect(await (await request.get('/events')).text()).toContain(`After ${round}.`)
+  }
+  await save('Ближайшие даты.')
+})
+
 test('an unknown address answers 404 in the design of the site', async ({ page }) => {
   expect((await page.goto('/nothing-here'))?.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Такой страницы нет')
