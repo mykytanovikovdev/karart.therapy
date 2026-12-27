@@ -30,15 +30,16 @@ export default async function AboutPage() {
 
   const { title, lead, photo, approach, education, clients, closing } = page
   const portrait = isLoaded(photo) && (
-    <Picture name="loop">
+    <div className={styles.portrait}>
       <TornPhoto
         photo={photo}
         tear="tall"
         sizes="(width >= 1040px) 300px, 60vw"
         isFirst
-        className={styles.portrait}
+        className={styles.photo}
       />
-    </Picture>
+      <Picture name="loop" />
+    </div>
   )
 
   return (

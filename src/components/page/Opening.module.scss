@@ -1,7 +1,9 @@
 @use 'mixins' as *;
 
-/* The thread goes past both edges of the screen. */
+/* The thread goes past both edges of the screen and lies on the torn sheet below. */
 .opening {
+  position: relative;
+  z-index: 2;
   padding: 20px 0 4px;
   overflow-x: clip;
 
@@ -32,6 +34,13 @@
     gap: 24px;
     padding-bottom: 88px;
   }
+}
+
+.parent {
+  padding: 10px 0;
+  margin-bottom: -10px;
+  color: var(--muted);
+  font-size: 16px;
 }
 
 .lead {

@@ -1,0 +1,37 @@
+.block {
+  position: relative;
+  align-self: start;
+  max-width: 600px;
+}
+
+.scrap {
+  position: absolute;
+  width: 46%;
+  height: auto;
+}
+
+.photo,
+.cards {
+  .scrap {
+    inset: -10% auto auto -4%;
+    transform: rotate(-7deg);
+  }
+}
+
+.clay .scrap {
+  inset: -12% -1% auto auto;
+  transform: rotate(9deg);
+}
+
+.sand .scrap {
+  inset: auto -1% -10% auto;
+  transform: rotate(-9deg);
+}
+
+.paint,
+.cloth {
+  .scrap {
+    inset: auto auto -11% -4%;
+    transform: rotate(6deg);
+  }
+}

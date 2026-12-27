@@ -10,7 +10,7 @@ import type { GenerateDescription, GenerateTitle, GenerateURL } from '@payloadcm
 import type { HomePage, Method } from '@/payload-types'
 
 import { pageTitle } from './page-title'
-import { pagePaths, type PageSlug } from './paths'
+import { methodPath, pagePaths, type PageSlug } from './paths'
 
 type Page = Partial<Pick<HomePage, 'title' | 'lead'>> & Partial<Pick<Method, 'slug'>>
 
@@ -27,9 +27,7 @@ export const generateTitle: GenerateTitle<Page> = async ({ doc, req }) => {
 const generateDescription: GenerateDescription<Page> = ({ doc }) => doc.lead ?? ''
 
 export const generateURL: GenerateURL<Page> = ({ doc, globalSlug, req }) => {
-  const path = globalSlug
-    ? pagePaths[globalSlug as PageSlug]
-    : `${pagePaths['methods-page']}/${doc.slug ?? ''}`
+  const path = globalSlug ? pagePaths[globalSlug as PageSlug] : methodPath(doc.slug ?? '')
   return new URL(path, req.payload.config.serverURL).href
 }
 

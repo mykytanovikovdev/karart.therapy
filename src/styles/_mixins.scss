@@ -53,6 +53,36 @@
   line-height: 1.55;
 }
 
+/* A few large words that a small heading only names. */
+@mixin statement-title {
+  margin-bottom: 14px;
+  font:
+    500 17px/1.5 var(--font-text),
+    system-ui,
+    sans-serif;
+  letter-spacing: 0;
+}
+
+@mixin statement {
+  max-width: 18em;
+  font-family: var(--font-display), georgia, serif;
+  font-size: clamp(30px, 4.6vw, 58px);
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+@mixin step-number {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+  font-size: 21px;
+}
+
 @mixin text-link {
   justify-self: start;
   padding: 9px 0;

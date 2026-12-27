@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react'
 
 import { ButtonLink } from '@/components/site/ButtonLink'
 import { ui } from '@/content/ui.ru'
-import { pagePaths } from '@/lib/paths'
+import { methodPath, pagePaths } from '@/lib/paths'
 import { typograph } from '@/lib/typograph'
 import type { Method } from '@/payload-types'
 
@@ -41,7 +41,7 @@ export const Methods = ({ title, methods }: { title: string; methods: Method[] }
               <div className={styles.words} data-thread="method-words">
                 <h3>{typograph(name)}</h3>
                 <p>{typograph(lead)}</p>
-                <Link href={`${pagePaths['methods-page']}/${slug}`}>
+                <Link href={methodPath(slug)}>
                   {typograph(linkText || ui.home.aboutMethod(name))}
                 </Link>
               </div>
