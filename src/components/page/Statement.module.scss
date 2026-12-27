@@ -1,23 +1,14 @@
 @use 'mixins' as *;
 
-/* The words below are the large ones: the heading only names them. */
+/* The words below are the large ones. */
 .title {
-  margin-bottom: 14px;
+  @include statement-title;
+
   color: var(--muted);
-  font:
-    500 17px/1.5 var(--font-text),
-    system-ui,
-    sans-serif;
-  letter-spacing: 0;
 }
 
 .highlight {
-  max-width: 18em;
-  font-family: var(--font-display), georgia, serif;
-  font-size: clamp(30px, 4.6vw, 58px);
-  line-height: 1.2;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
+  @include statement;
 }
 
 .text {

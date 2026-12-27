@@ -1,0 +1,123 @@
+@use 'mixins' as *;
+
+/* Dates are strung on the thread. */
+.events {
+  @include container;
+
+  position: relative;
+  display: grid;
+  gap: 64px;
+  padding: 52px 0 76px 44px;
+  list-style: none;
+
+  @include desktop {
+    gap: 88px;
+    padding: 72px 0 112px;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 8px auto 76px 6px;
+    width: 20px;
+    background: var(--thread);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='240'%3E%3Cpath d='M10 0C10 40 12 80 10 120S8 200 10 240' fill='none' stroke='%23000' stroke-width='3'/%3E%3C/svg%3E")
+      repeat-y;
+
+    @include desktop {
+      bottom: 112px;
+      left: calc(33.333% - 32px);
+    }
+  }
+
+  li {
+    position: relative;
+    display: grid;
+    gap: 14px;
+
+    @include desktop {
+      grid-template-columns: repeat(12, 1fr);
+      gap: 24px;
+    }
+  }
+}
+
+.knot {
+  position: absolute;
+  top: 4px;
+  left: -46px;
+  width: 36px;
+  height: 40px;
+  overflow: visible;
+
+  @include desktop {
+    top: 12px;
+    left: calc(33.333% - 40px);
+  }
+}
+
+.line {
+  @include thread;
+}
+
+.gap {
+  fill: var(--page);
+  stroke: var(--page);
+  stroke-width: 9px;
+}
+
+.day {
+  font-size: clamp(30px, 3.6vw, 46px);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+
+  @include desktop {
+    grid-column: 1 / 5;
+    padding-right: 48px;
+  }
+}
+
+.about {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+
+  @include desktop {
+    grid-column: 5 / 11;
+  }
+
+  p {
+    max-width: 33em;
+    color: var(--muted);
+  }
+
+  > a {
+    margin-top: 6px;
+  }
+}
+
+p.facts {
+  color: var(--ink);
+  font-weight: 500;
+
+  span {
+    display: block;
+    font-weight: 400;
+  }
+}
+
+.follow {
+  display: grid;
+  gap: 20px;
+  justify-items: start;
+
+  p {
+    @include lead;
+  }
+}
+
+.links {
+  display: flex;
+  gap: 28px;
+}

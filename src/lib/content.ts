@@ -2,7 +2,14 @@ import config from '@payload-config'
 import { getPayload } from 'payload'
 import { cache } from 'react'
 
-import type { Config, ContactsPage, Service, SiteSettings } from '@/payload-types'
+import type {
+  Config,
+  ContactsPage,
+  EventItem,
+  Method,
+  Service,
+  SiteSettings,
+} from '@/payload-types'
 
 import type { PageSlug } from './paths'
 
@@ -45,6 +52,33 @@ export const getServices = cache(async (): Promise<Service[]> => {
 
 export const getFirstMeeting = async (): Promise<Service | undefined> =>
   (await getServices()).find(({ kind }) => kind === 'introduction')
+
+/** In the order of the admin panel. */
+export const getMethods = cache(async (): Promise<Method[]> => {
+  const payload = await getPayload({ config })
+  const { docs } = await payload.find({
+    collection: 'methods',
+    sort: '_order',
+    pagination: false,
+    depth: 1,
+    overrideAccess: false,
+  })
+  return docs
+})
+
+/** The page is renewed every night, see the scheduled handler of worker.ts. */
+export async function getUpcomingEvents(): Promise<EventItem[]> {
+  const payload = await getPayload({ config })
+  const { docs } = await payload.find({
+    collection: 'events',
+    where: { endsAt: { greater_than: new Date().toISOString() } },
+    sort: 'startsAt',
+    pagination: false,
+    depth: 0,
+    overrideAccess: false,
+  })
+  return docs
+}
 
 /** A relation is only a number when a visitor may not see the entry, and empty when it was deleted. */
 export const isLoaded = <T extends object>(

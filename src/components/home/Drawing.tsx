@@ -1,7 +1,7 @@
 import type { Method } from '@/payload-types'
 
 import styles from './Drawing.module.scss'
-import { drawings } from './drawings'
+import { drawings } from '@/components/method/drawings'
 
 export function Drawing({ theme }: { theme: Method['theme'] }) {
   const { top, line, details } = drawings[theme]

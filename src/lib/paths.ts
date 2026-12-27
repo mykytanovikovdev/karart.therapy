@@ -12,6 +12,8 @@ export const pagePaths = {
   privacy: '/privacy',
 } as const
 
+export const methodPath = (slug: string): string => `${pagePaths['methods-page']}/${slug}`
+
 /** The part of the services page about what brings people to therapy. */
 export const REQUESTS_ID = 'requests'
 export const requestsPath = `${pagePaths['services-page']}#${REQUESTS_ID}`

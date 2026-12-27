@@ -1,0 +1,42 @@
+@use 'mixins' as *;
+
+.steps {
+  display: grid;
+  gap: 36px;
+  align-content: start;
+  list-style: none;
+
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    gap: 18px;
+
+    /* Stitches from one number to the next. */
+    &:not(:last-child)::before {
+      content: '';
+      position: absolute;
+      top: 46px;
+      bottom: -36px;
+      left: 21.5px;
+      width: 3px;
+      background: repeating-linear-gradient(var(--thread) 0 10px, transparent 10px 18px);
+    }
+  }
+}
+
+.number {
+  @include step-number;
+}
+
+.text {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  padding-top: 8px;
+
+  p {
+    max-width: 32em;
+    color: var(--muted);
+  }
+}

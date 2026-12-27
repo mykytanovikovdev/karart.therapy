@@ -50,6 +50,15 @@ export const ui = {
     meetings: 'Группы и вечеринки',
     payment: 'Оплата и перенос',
   },
+  methods: {
+    materials: 'Что будет под рукой',
+    steps: ['Разговор', 'Творческая работа', 'Снова словами'],
+    prices: 'Все цены',
+    others: 'Другие направления',
+  },
+  events: {
+    price: (amount: number) => `${amount} лари`,
+  },
   contacts: {
     write: 'Написать',
     telegram: 'Написать в Telegram',

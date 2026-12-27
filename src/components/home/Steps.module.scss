@@ -53,12 +53,5 @@
 }
 
 .number {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border: 1.5px solid var(--ink);
-  border-radius: 50%;
-  background: #fff;
-  font-size: 21px;
+  @include step-number;
 }

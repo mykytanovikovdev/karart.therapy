@@ -1,0 +1,23 @@
+@use 'mixins' as *;
+
+.drawing {
+  @include thread;
+
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+
+  path {
+    vector-effect: non-scaling-stroke;
+  }
+}
+
+.plain {
+  stroke: none;
+}
+
+.shine {
+  @include thread-shine;
+}

@@ -1,0 +1,99 @@
+@use 'mixins' as *;
+
+/* The thread goes past both edges of the screen. */
+.section {
+  padding: 20px 0 76px;
+  overflow-x: clip;
+
+  @include desktop {
+    padding: 40px 0 112px;
+  }
+}
+
+.methods {
+  --picture: min(62vw, 250px);
+
+  @include container;
+
+  display: grid;
+  gap: 64px;
+  list-style: none;
+
+  @include tablet {
+    --picture: 64%;
+    --shape: 400 / 392;
+
+    grid-template-columns: repeat(2, 1fr);
+    gap: 72px 0;
+  }
+
+  @include desktop {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Where the row begins and ends, the thread leaves the screen. */
+  li {
+    --before: 20px;
+    --after: 20px;
+
+    @include tablet {
+      --before: 0;
+      --after: 0;
+
+      &:nth-child(2n + 1) {
+        --before: 100vw;
+      }
+
+      &:nth-child(2n),
+      &:last-child {
+        --after: 100vw;
+      }
+    }
+
+    @include desktop {
+      &:nth-child(n) {
+        --before: 0;
+        --after: 0;
+      }
+
+      &:nth-child(3n + 1) {
+        --before: 100vw;
+      }
+
+      &:nth-child(3n),
+      &:last-child {
+        --after: 100vw;
+      }
+    }
+  }
+
+  a {
+    display: block;
+    text-decoration: none;
+
+    @include hover {
+      h2 {
+        text-decoration: underline 1.5px var(--thread);
+        text-underline-offset: 6px;
+      }
+    }
+  }
+
+  h2 {
+    font-size: clamp(28px, 2.6vw, 34px);
+  }
+
+  p {
+    color: var(--muted);
+  }
+}
+
+.words {
+  display: grid;
+  gap: 10px;
+  margin-top: 26px;
+
+  @include tablet {
+    padding-inline: 28px;
+  }
+}

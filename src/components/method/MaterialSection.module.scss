@@ -1,0 +1,49 @@
+@use 'mixins' as *;
+
+.section {
+  position: relative;
+  padding: calc(10vw + 44px) 0 72px;
+
+  @include tablet {
+    padding-top: calc(3.6vw + 72px);
+  }
+}
+
+.content {
+  @include container;
+
+  position: relative;
+  z-index: 2;
+
+  h2 {
+    @include statement-title;
+  }
+
+  p {
+    @include statement;
+  }
+}
+
+/* The torn sheets of the same colors are pictures, see materials.ts. */
+$materials: (
+  'paint': #c3c9a9,
+  'photo': #dacbb2,
+  'clay': #d0b797,
+  'sand': #e6d3a6,
+  'cards': #44604f,
+  'cloth': #b9c4b6,
+);
+
+@each $theme, $color in $materials {
+  .#{$theme} {
+    background: $color url('../../assets/paper/tile-#{$theme}.webp') 0 0 / 640px;
+  }
+}
+
+.cards {
+  color: #f3efe4;
+
+  h2 {
+    color: #dce4dc;
+  }
+}

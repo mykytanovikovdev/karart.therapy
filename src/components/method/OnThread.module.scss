@@ -1,0 +1,41 @@
+.cell {
+  position: relative;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -1.5px;
+    height: 3px;
+    background: var(--thread);
+  }
+
+  &::before {
+    right: 100%;
+    width: var(--before, 0);
+  }
+
+  &::after {
+    left: 100%;
+    width: var(--after, 0);
+  }
+}
+
+/* One easy wave, flat where the picture stands. Its ends meet those of the next cell. */
+.thread {
+  position: absolute;
+  inset: auto 0 -6px;
+  height: 12px;
+  background: var(--thread);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='12' preserveAspectRatio='none' viewBox='0 0 400 12'%3E%3Cpath d='M-1 6C16 6 24 8.4 36 8S52 6 64 6H336C348 6 352 4 364 3.8S384 6 401 6' fill='none' stroke='%23000' stroke-width='3' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    0 0 / 100% 100% no-repeat;
+}
+
+.picture {
+  position: relative;
+  display: grid;
+  align-items: end;
+  width: var(--picture);
+  aspect-ratio: var(--shape, auto);
+  margin-inline: auto;
+}

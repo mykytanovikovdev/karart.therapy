@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { edges } from '@/components/site/sheets'
+import { edges, type Sheet } from '@/components/site/sheets'
 import { TornEdge } from '@/components/site/TornSheet'
 
 import styles from './Section.module.scss'
@@ -8,6 +8,8 @@ import styles from './Section.module.scss'
 interface SectionProps {
   /** Without it the section goes on with the paper of the page. */
   paper?: 'cream' | 'afterCream'
+  /** Instead of the usual torn edge of this paper. */
+  edge?: Sheet[]
   /** The footer lies on the last section and has to know its paper. */
   isLast?: boolean
   id?: string
@@ -19,8 +21,9 @@ const papers = {
   afterCream: { edge: edges.artTherapyStart, className: styles.afterCream },
 }
 
-export function Section({ paper, isLast, id, children }: SectionProps) {
-  const { edge, className } = paper ? papers[paper] : {}
+export function Section({ paper, edge, isLast, id, children }: SectionProps) {
+  const { edge: usualEdge, className } = paper ? papers[paper] : {}
+  const sheets = edge ?? usualEdge
 
   return (
     <section
@@ -28,7 +31,7 @@ export function Section({ paper, isLast, id, children }: SectionProps) {
       className={className ? `${styles.section} ${className}` : styles.section}
       data-ends={isLast && paper === 'cream' ? 'cream' : undefined}
     >
-      {edge && <TornEdge sheets={edge} />}
+      {sheets && <TornEdge sheets={sheets} />}
       <div className={styles.content}>{children}</div>
     </section>
   )

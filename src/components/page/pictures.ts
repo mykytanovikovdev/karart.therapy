@@ -1,8 +1,7 @@
 interface Picture {
-  /** Empty space above the picture. All of them are 400 wide and stand on the thread at the bottom. */
   top: number
   /** A spot of color under the lines. */
-  spot?: { path: string; color: string }
+  spot?: { path: string; fill: string }
   lines: { path: string; fill?: string }[]
 }
 
@@ -15,7 +14,7 @@ export const pictures: Record<'brushes' | 'pin' | 'tangle' | 'loop', Picture> = 
     top: 70,
     spot: {
       path: 'M138,300C168,292 184,308 210,300S250,296 263,300L262,376Q260,390 248,390H152Q138,390 138,376Z',
-      color: '#bfc7a8',
+      fill: '#bfc7a8',
     },
     lines: [
       {
@@ -63,7 +62,7 @@ export const pictures: Record<'brushes' | 'pin' | 'tangle' | 'loop', Picture> = 
     top: 76,
     spot: {
       path: 'M200,391C194,377.3 190.3,364.8 182,350C170.8,330.1 149,306.2 136,284C124,263.5 110.9,243.4 106,222C101.3,201.4 100.2,177.4 106,158C111.7,138.8 124.4,118 140,106C155.7,93.9 180,86 200,86C220,86 244.3,93.9 260,106C275.6,118 288.3,138.8 294,158C299.8,177.4 298.7,201.4 294,222C289.1,243.4 276,263.5 264,284C251,306.2 229.2,330.1 218,350C209.7,364.8 206,377.3 200,391Z',
-      color: '#e9dac3',
+      fill: '#e9dac3',
     },
     lines: [
       {
@@ -77,7 +76,7 @@ export const pictures: Record<'brushes' | 'pin' | 'tangle' | 'loop', Picture> = 
     top: 116,
     spot: {
       path: 'M92,256C86,180 150,132 214,138S318,190 312,262 250,374 188,370 98,322 92,256Z',
-      color: '#e9dac3',
+      fill: '#e9dac3',
     },
     lines: [
       {

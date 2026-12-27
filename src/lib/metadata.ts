@@ -1,14 +1,18 @@
 import type { Metadata } from 'next'
 
-import { getPage, getSite, isLoaded } from './content'
+import type { Method } from '@/payload-types'
+
+import { getMethods, getPage, getSite, isLoaded } from './content'
 import { pageTitle } from './page-title'
-import { pagePaths, type PageSlug } from './paths'
+import { methodPath, pagePaths, type PageSlug } from './paths'
 import { photoUrl } from './photo'
 
-export async function pageMetadata(slug: PageSlug): Promise<Metadata> {
-  const [page, { settings }] = await Promise.all([getPage(slug), getSite()])
+type Described = Pick<Method, 'title' | 'lead' | 'meta'>
+
+async function describe(page: Described | undefined, path: string): Promise<Metadata> {
   if (!page) return {}
 
+  const { settings } = await getSite()
   const title = page.meta?.title || pageTitle(page.title, settings.name)
   const description = page.meta?.description || page.lead
   const image = [page.meta?.image, settings.shareImage].find(isLoaded)
@@ -16,11 +20,11 @@ export async function pageMetadata(slug: PageSlug): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: pagePaths[slug] },
+    alternates: { canonical: path },
     openGraph: {
       title,
       description,
-      url: pagePaths[slug],
+      url: path,
       siteName: settings.name,
       locale: 'ru_RU',
       type: 'website',
@@ -30,3 +34,12 @@ export async function pageMetadata(slug: PageSlug): Promise<Metadata> {
     },
   }
 }
+
+export const pageMetadata = async (slug: PageSlug): Promise<Metadata> =>
+  describe(await getPage(slug), pagePaths[slug])
+
+export const methodMetadata = async (slug: string): Promise<Metadata> =>
+  describe(
+    (await getMethods()).find((method) => method.slug === slug),
+    methodPath(slug),
+  )
