@@ -101,7 +101,10 @@ properties.
    into `/api/users` after the guard, which would lift every rule for the API.
 5. A new collection or global is closed by default: its access rules are written out and tested.
 6. A format is accepted for upload only if `strip-metadata.ts` can clean it. AVIF and HEIC are not.
-7. Deployment happens [from a clean checkout only](deployment.md#decisions-and-alternatives).
+7. Visitors cannot make the site write to R2, D1 or Images without a limit: each write is paid for. Pages that do
+   not exist are not stored ([open-next.config.ts](../open-next.config.ts)), sizes of photos are a [fixed
+   list](images.md#invariants).
+8. Deployment happens [from a clean checkout only](deployment.md#decisions-and-alternatives).
 
 Static files (scripts, styles) are served before the Worker and are covered by Access alone.
 
@@ -146,4 +149,4 @@ Static files (scripts, styles) are served before the Worker and are covered by A
 - When visitors need an API address, allow the exact method and path in `isPublic` of the guard.
 - After any change here, break the rule by hand and make sure a test fails.
 
-Last reviewed: 2026-12-24
+Last reviewed: 2026-12-27
