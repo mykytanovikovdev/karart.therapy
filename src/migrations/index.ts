@@ -6,6 +6,7 @@ import * as migration_20261223_104347_requests from './20261223_104347_requests'
 import * as migration_20261224_032532_home_photo from './20261224_032532_home_photo';
 import * as migration_20261228_121310_booking from './20261228_121310_booking';
 import * as migration_20261228_140159_request_notifications from './20261228_140159_request_notifications';
+import * as migration_20261228_144343_event_booking from './20261228_144343_event_booking';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261228_140159_request_notifications.up,
     down: migration_20261228_140159_request_notifications.down,
-    name: '20261228_140159_request_notifications'
+    name: '20261228_140159_request_notifications',
+  },
+  {
+    up: migration_20261228_144343_event_booking.up,
+    down: migration_20261228_144343_event_booking.down,
+    name: '20261228_144343_event_booking'
   },
 ];

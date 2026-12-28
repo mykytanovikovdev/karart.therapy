@@ -25,6 +25,16 @@ The order is in [route.ts](<../src/app/(site)/booking/send/route.ts>).
 
 The browser runs the same rules for the fields before it sends anything.
 
+### A place at an event
+
+Every event has a page of its own with the same form, `/booking/<number>`, and a link to it can be sent in a chat. The
+form does not ask about the time, because the event has one. It sends only the number, and the server takes the name and
+the date from the database ([event-booking.ts](../src/lib/event-booking.ts)). They are saved as a text: what a person has
+agreed to stays in the request when the event moves or is deleted.
+
+A place can be booked until the event begins. Pages are renewed at night, so a form that is still open after that is
+refused by the server.
+
 After the request is saved, a bot writes about it in Telegram: [notifications.md](notifications.md).
 
 Turnstile needs several seconds on a phone, so it loads and does its check when a person first touches the form, not
@@ -71,6 +81,7 @@ fake a message to the owner.
 | ----------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
 | Too many attempts                   | 429    | The limit of the address. It passes in a minute                                                                                    |
 | Could not check that it is a person | 403    | Turnstile is blocked, did not load, or its secret is wrong                                                                         |
+| Booking of this event is closed     | 410    | It has begun, was taken off the site or never existed                                                                              |
 | The form is closed today            | 503    | The limit per day                                                                                                                  |
 | No connection                       |        | The browser could not reach the site. Noticed by the browser                                                                       |
 | Something broke                     | 503    | The database, or a refusal without an explanation, for example of the guard. The log says `A request was not saved` for the former |
@@ -80,7 +91,7 @@ fake a message to the owner.
 - [request-form.test.ts](../tests/unit/request-form.test.ts) the rules for the fields,
   [turnstile.test.ts](../tests/unit/turnstile.test.ts) foreign tokens and an outage,
   [guard.test.ts](../tests/unit/guard.test.ts) that no other address takes anything.
-- [send-request.test.ts](../tests/int/send-request.test.ts) saving, copies, both limits and the logs.
+- [send-request.test.ts](../tests/int/send-request.test.ts) saving, copies, both limits, events and the logs.
 - [booking.spec.ts](../tests/e2e/booking.spec.ts) the form in a browser and attacks on the built Worker, among them scripts in every field. The script
   and the answers of Turnstile are played by the tests, so a change on the side of Cloudflare shows up only on the
   live site.

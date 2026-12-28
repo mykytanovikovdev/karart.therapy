@@ -13,6 +13,7 @@ const forbidden = { status: 403 }
 const data = {
   status: 'new' as const,
   name: 'Мария Выдуманная',
+  purpose: 'Знакомство',
   contactMethod: 'telegram' as const,
   contact: '@example_name',
   preferredTime: 'По будням',
@@ -64,6 +65,7 @@ describe('requests of visitors', () => {
         data: {
           status: 'processed',
           name: 'Other',
+          purpose: 'Other',
           contactMethod: 'email',
           contact: 'other@example.com',
           preferredTime: 'Other',

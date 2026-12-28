@@ -1,9 +1,12 @@
 import config from '@payload-config'
-import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
+import { getPayload, type Payload, type RequiredDataFromCollectionSlug } from 'payload'
 
+import { ui } from '@/content/ui.ru'
 import { getCloudflare } from '@/lib/cloudflare'
+import { bookableEvent, formatEventDate } from '@/lib/event-booking'
 import { notifyAbout } from '@/lib/notifications'
 import {
+  EVENT_FIELD,
   findMistakes,
   hasMistakes,
   readAnswers,
@@ -23,6 +26,7 @@ const STATUS: Record<Reply['outcome'], number> = {
   sent: 200,
   mistakes: 400,
   notChecked: 403,
+  eventClosed: 410,
   tooOften: 429,
   closed: 503,
   unavailable: 503,
@@ -31,9 +35,26 @@ const STATUS: Record<Reply['outcome'], number> = {
 const reply = (body: Reply) =>
   Response.json(body, { status: STATUS[body.outcome], headers: { 'cache-control': 'no-store' } })
 
+/** What the request says about the event. The form knows only its number. */
+async function describeEvent(payload: Payload, id: string): Promise<string | undefined> {
+  const where = bookableEvent(id)
+  if (!where) return undefined
+  const { docs } = await payload.find({
+    collection: 'events',
+    where,
+    limit: 1,
+    pagination: false,
+    depth: 0,
+    select: { title: true, startsAt: true, endsAt: true },
+    overrideAccess: false,
+  })
+  return docs[0] && `${docs[0].title}, ${formatEventDate(docs[0])}`
+}
+
 async function save(
   id: string,
-  answers: Omit<RequiredDataFromCollectionSlug<'requests'>, 'id' | 'status'>,
+  eventId: string,
+  answers: Omit<RequiredDataFromCollectionSlug<'requests'>, 'id' | 'status' | 'purpose'>,
 ): Promise<Reply['outcome']> {
   const payload = await getPayload({ config })
   const { totalDocs } = await payload.count({
@@ -42,10 +63,13 @@ async function save(
   })
   if (totalDocs >= MAX_REQUESTS_A_DAY) return 'closed'
 
+  const purpose = eventId ? await describeEvent(payload, eventId) : ui.booking.introduction
+  if (!purpose) return 'eventClosed'
+
   try {
     await payload.create({
       collection: 'requests',
-      data: { ...answers, id, status: 'new' },
+      data: { ...answers, purpose, id, status: 'new' },
     })
     return 'sent'
   } catch (error) {
@@ -82,7 +106,7 @@ export async function POST(request: Request): Promise<Response> {
   const attempt = readText(form, 'id')
   const id = UUID.test(attempt) ? attempt : crypto.randomUUID()
   try {
-    const outcome = await save(id, { ...answers, contactMethod })
+    const outcome = await save(id, readText(form, EVENT_FIELD), { ...answers, contactMethod })
     if (outcome === 'sent') ctx.waitUntil(notify(env.D1, id))
     return reply({ outcome })
   } catch (error) {

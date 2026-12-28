@@ -36,6 +36,11 @@ describe('the request form', () => {
     })
   })
 
+  it('does not ask about the time when a person books an event, which has its own', () => {
+    expect(wrongFields({ preferredTime: '' })).toEqual(['preferredTime'])
+    expect(wrongFields({ preferredTime: '', event: '1' })).toEqual([])
+  })
+
   it('names every gap at once', () => {
     expect(Object.keys(findMistakes(new FormData())).sort()).toEqual([
       'consent',

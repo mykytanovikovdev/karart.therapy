@@ -2,9 +2,10 @@ import type { Metadata } from 'next'
 
 import type { Method } from '@/payload-types'
 
-import { getMethods, getPage, getSite, isLoaded } from './content'
+import { getBookableEvent, getMethods, getPage, getSite, isLoaded } from './content'
+import { formatEventDate } from './event-booking'
 import { pageTitle } from './page-title'
-import { methodPath, pagePaths, type PageSlug } from './paths'
+import { eventBookingPath, methodPath, pagePaths, type PageSlug } from './paths'
 import { photoUrl } from './photo'
 
 type Described = Pick<Method, 'title' | 'lead' | 'meta'>
@@ -43,3 +44,11 @@ export const methodMetadata = async (slug: string): Promise<Metadata> =>
     (await getMethods()).find((method) => method.slug === slug),
     methodPath(slug),
   )
+
+/** For a link sent in a chat. A search engine would keep the page long after the event. */
+export async function eventMetadata(id: string): Promise<Metadata> {
+  const event = await getBookableEvent(id)
+  if (!event) return {}
+  const page = { title: event.title, lead: formatEventDate(event) }
+  return { ...(await describe(page, eventBookingPath(event.id))), robots: { index: false } }
+}

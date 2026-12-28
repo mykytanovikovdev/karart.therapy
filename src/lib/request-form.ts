@@ -8,6 +8,8 @@ export const MAX_LENGTH = { name: 100, contact: 200, preferredTime: 200, message
 /** People do not see this field, so only a program fills it in. */
 export const TRAP_FIELD = 'subject'
 export const TOKEN_FIELD = 'token'
+/** Holds the number of an event. Its date answers the question about the time. */
+export const EVENT_FIELD = 'event'
 
 const CONTACT_METHODS = ['telegram', 'whatsapp', 'phone', 'email'] as const
 const GENDERS = ['female', 'male', 'other'] as const
@@ -21,7 +23,14 @@ export type Mistakes = Partial<Record<keyof Answers, string>>
 
 /** How sending has ended, see docs/request-form.md. */
 export type Outcome =
-  'sent' | 'mistakes' | 'tooOften' | 'notChecked' | 'closed' | 'unavailable' | 'offline'
+  | 'sent'
+  | 'mistakes'
+  | 'tooOften'
+  | 'notChecked'
+  | 'closed'
+  | 'eventClosed'
+  | 'unavailable'
+  | 'offline'
 
 export interface Reply {
   /** Only the browser can notice that there is no connection. */
@@ -48,7 +57,7 @@ export function readAnswers(form: FormData): Answers {
     name: readText(form, 'name'),
     contactMethod: CONTACT_METHODS.find((method) => method === form.get('contactMethod')),
     contact: readText(form, 'contact'),
-    preferredTime: readText(form, 'preferredTime'),
+    preferredTime: readText(form, 'preferredTime') || undefined,
     message: readParagraphs(form, 'message') || undefined,
     age: age ? Number(age) : undefined,
     gender: GENDERS.find((gender) => gender === form.get('gender')),
@@ -82,7 +91,7 @@ export function findMistakes(form: FormData): Mistakes {
   if (!name) found.name = mistakes.name
   if (!contactMethod) found.contactMethod = mistakes.contactMethod
   else if (!isContact(contactMethod, contact)) found.contact = mistakes.contact[contactMethod]
-  if (!preferredTime) found.preferredTime = mistakes.preferredTime
+  if (!preferredTime && !readText(form, EVENT_FIELD)) found.preferredTime = mistakes.preferredTime
   if (typeof age === 'number') found.age = findAgeMistake(age)
   if (!consent) found.consent = mistakes.consent
 

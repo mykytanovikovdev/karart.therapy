@@ -13,6 +13,7 @@ import button from '@/components/site/ButtonLink.module.scss'
 import { ui } from '@/content/ui.ru'
 import { pagePaths } from '@/lib/paths'
 import {
+  EVENT_FIELD,
   findMistakes,
   hasMistakes,
   MAX_LENGTH,
@@ -38,12 +39,13 @@ const CONTACT_INPUT = {
 
 interface RequestFormProps {
   telegram?: string
+  eventId?: number
   introduction: ReactNode
   /** Takes the place of the form once the request is sent. */
   thanks: ReactNode
 }
 
-export function RequestForm({ telegram, introduction, thanks }: RequestFormProps) {
+export function RequestForm({ telegram, eventId, introduction, thanks }: RequestFormProps) {
   const [contactMethod, setContactMethod] = useState<ContactMethod>('telegram')
   const [mistakes, setMistakes] = useState<Mistakes>({})
   const [outcome, setOutcome] = useState<Outcome>()
@@ -165,18 +167,22 @@ export function RequestForm({ telegram, introduction, thanks }: RequestFormProps
             required
           />
         </Field>
-        <Field
-          name="preferredTime"
-          label={booking.preferredTime}
-          hint={booking.preferredTimeHint}
-          mistake={mistakes.preferredTime}
-        >
-          <input
-            {...described('preferredTime', mistakes.preferredTime, true)}
-            maxLength={MAX_LENGTH.preferredTime}
-            required
-          />
-        </Field>
+        {eventId ? (
+          <input type="hidden" name={EVENT_FIELD} value={eventId} />
+        ) : (
+          <Field
+            name="preferredTime"
+            label={booking.preferredTime}
+            hint={booking.preferredTimeHint}
+            mistake={mistakes.preferredTime}
+          >
+            <input
+              {...described('preferredTime', mistakes.preferredTime, true)}
+              maxLength={MAX_LENGTH.preferredTime}
+              required
+            />
+          </Field>
+        )}
         <div className={styles.extra}>
           <Field
             name="message"

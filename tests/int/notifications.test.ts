@@ -23,6 +23,7 @@ const create = (changes: Partial<VisitorRequest> = {}) =>
     data: {
       status: 'new',
       name: 'Мария Выдуманная',
+      purpose: 'Группа, 16 января',
       contactMethod: 'whatsapp',
       contact: '+995 555 00 00 00',
       preferredTime: 'По будням',
