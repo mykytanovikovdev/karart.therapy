@@ -38,13 +38,21 @@ const CONTACT_INPUT = {
   email: { type: 'email', autoComplete: 'email' },
 }
 
-async function send(body: FormData): Promise<Reply> {
+interface Ending {
+  outcome: Outcome
+  mistakes?: Mistakes
+}
+
+async function send(body: FormData): Promise<Ending> {
   const response = await fetch(SEND_REQUEST_PATH, {
     method: 'POST',
     body,
     signal: AbortSignal.timeout(SEND_TIMEOUT),
   })
-  return response.json<Reply>()
+  // The guard and Cloudflare itself refuse in their own words, without an outcome.
+  const { outcome, mistakes } = await response.json<Partial<Reply>>()
+  const isExplained = outcome && (outcome !== 'mistakes' || mistakes)
+  return isExplained ? { outcome, mistakes } : { outcome: 'unavailable' }
 }
 
 interface RequestFormProps {
@@ -92,16 +100,19 @@ export function RequestForm({ telegram, introduction, thanks }: RequestFormProps
     if (first instanceof HTMLElement) first.focus()
   }
 
-  const deliver = async (body: FormData): Promise<Reply> => {
+  const deliver = async (body: FormData): Promise<Ending> => {
     try {
       const { getToken } = await preparePersonCheck()
       body.set(TOKEN_FIELD, await getToken())
     } catch {
-      return { outcome: 'notChecked' }
+      return { outcome: navigator.onLine ? 'notChecked' : 'offline' }
     }
     requestId.current ??= crypto.randomUUID()
     body.set('id', requestId.current)
-    return send(body).catch(() => ({ outcome: 'unavailable' }))
+    // fetch throws a TypeError when it cannot reach the server at all.
+    return send(body).catch((error: unknown) => ({
+      outcome: error instanceof TypeError ? 'offline' : 'unavailable',
+    }))
   }
 
   const submit = async (event: SyntheticEvent<HTMLFormElement>) => {

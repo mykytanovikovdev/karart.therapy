@@ -19,11 +19,6 @@
   gap: 28px;
 
   button {
-    justify-self: start;
-    border: 0;
-    font-family: inherit;
-    cursor: pointer;
-
     &[aria-disabled='true'] {
       opacity: 0.72;
       cursor: progress;

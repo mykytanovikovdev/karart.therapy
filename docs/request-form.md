@@ -50,11 +50,13 @@ touches the form, and its widget is visible only when Cloudflare wants a tap.
 
 ## Failure modes
 
-| What the visitor reads              | Status | Reason                                                                                   |
-| ----------------------------------- | ------ | ---------------------------------------------------------------------------------------- |
-| Too many attempts                   | 429    | The limit of the address. It passes in a minute                                          |
-| Could not check that it is a person | 403    | Turnstile is blocked, did not load, or its secret is wrong                               |
-| Cannot send now                     | 503    | The limit per day or the database. The log says `A request was not saved` for the latter |
+| What the visitor reads              | Status | Reason                                                                                                                             |
+| ----------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Too many attempts                   | 429    | The limit of the address. It passes in a minute                                                                                    |
+| Could not check that it is a person | 403    | Turnstile is blocked, did not load, or its secret is wrong                                                                         |
+| The form is closed today            | 503    | The limit per day                                                                                                                  |
+| No connection                       |        | The browser could not reach the site. Noticed by the browser                                                                       |
+| Something broke                     | 503    | The database, or a refusal without an explanation, for example of the guard. The log says `A request was not saved` for the former |
 
 ## How it is tested
 

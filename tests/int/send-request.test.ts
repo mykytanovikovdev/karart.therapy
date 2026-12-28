@@ -108,7 +108,7 @@ describe('a request from the form', () => {
   it('is refused when the whole site has got too many in a day', async () => {
     const count = vi.spyOn(payload, 'count')
     count.mockResolvedValueOnce({ totalDocs: MAX_REQUESTS_A_DAY })
-    expect(await send()).toMatchObject({ status: 503, outcome: 'unavailable' })
+    expect(await send()).toMatchObject({ status: 503, outcome: 'closed' })
     count.mockResolvedValueOnce({ totalDocs: MAX_REQUESTS_A_DAY - 1 })
     expect(await send()).toMatchObject({ outcome: 'sent' })
   })

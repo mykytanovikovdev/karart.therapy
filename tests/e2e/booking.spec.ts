@@ -109,11 +109,44 @@ test.describe('the form', () => {
     await expect(page.getByLabel('Как тебя зовут')).toHaveValue('Мария')
 
     await playTurnstile(page, person)
-    await page.route(`**${SEND_REQUEST_PATH}`, (route) => route.abort())
     await page.reload()
     await fillIn(page, 'Мария')
+    const refusals = [
+      { json: { outcome: 'tooOften' }, text: 'Подожди минуту' },
+      { json: { outcome: 'closed' }, text: 'форма больше не\u00a0принимает заявки' },
+      { json: { outcome: 'unavailable' }, text: 'на\u00a0сайте что-то сломалось' },
+      // The guard, and then Cloudflare itself.
+      { json: { errors: [] }, text: 'на\u00a0сайте что-то сломалось' },
+      { body: '<html>', text: 'на\u00a0сайте что-то сломалось' },
+    ]
+    for (const { text, ...response } of refusals) {
+      await page.route(`**${SEND_REQUEST_PATH}`, (route) => route.fulfill(response), { times: 1 })
+      await sendButton(page).click()
+      await expect(problem).toContainText(text)
+    }
+    await page.route(`**${SEND_REQUEST_PATH}`, (route) => route.abort())
     await sendButton(page).click()
-    await expect(problem).toContainText('Сейчас не\u00a0получается')
+    await expect(problem).toContainText('Проверь интернет')
+    await expect(page.getByLabel('Как тебя зовут')).toHaveValue('Мария')
+  })
+
+  test('that breaks leaves the site around it and a way to try again', async ({ page }) => {
+    await playTurnstile(page, person)
+    await page.addInitScript(() => {
+      window.scrollTo = () => {
+        throw new Error('Made up by a test.')
+      }
+    })
+    await page.route(`**${SEND_REQUEST_PATH}`, (route) =>
+      route.fulfill({ json: { outcome: 'sent' } }),
+    )
+    await page.goto('/booking')
+    await fillIn(page, 'Мария')
+    await sendButton(page).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Страница не\u00a0открылась')
+    await expect(page.getByRole('banner')).toBeVisible()
+    await page.getByRole('button', { name: 'Попробовать ещё раз' }).click()
+    await expect(page.locator('form')).toBeVisible()
   })
 })
 

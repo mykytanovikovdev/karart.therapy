@@ -9,7 +9,6 @@ import {
   readText,
   TOKEN_FIELD,
   TRAP_FIELD,
-  type Outcome,
   type Reply,
 } from '@/lib/request-form'
 import { clientKey } from '@/security/client-key'
@@ -19,11 +18,12 @@ import { isHuman } from '@/security/turnstile'
 const DAY = 24 * 60 * 60 * 1000
 const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/
 
-const STATUS: Record<Outcome, number> = {
+const STATUS: Record<Reply['outcome'], number> = {
   sent: 200,
   mistakes: 400,
   notChecked: 403,
   tooOften: 429,
+  closed: 503,
   unavailable: 503,
 }
 
@@ -33,13 +33,13 @@ const reply = (body: Reply) =>
 async function save(
   id: string,
   answers: Omit<RequiredDataFromCollectionSlug<'requests'>, 'id' | 'status'>,
-): Promise<Outcome> {
+): Promise<Reply['outcome']> {
   const payload = await getPayload({ config })
   const { totalDocs } = await payload.count({
     collection: 'requests',
     where: { createdAt: { greater_than: new Date(Date.now() - DAY).toISOString() } },
   })
-  if (totalDocs >= MAX_REQUESTS_A_DAY) return 'unavailable'
+  if (totalDocs >= MAX_REQUESTS_A_DAY) return 'closed'
 
   try {
     await payload.create({

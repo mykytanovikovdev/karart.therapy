@@ -19,10 +19,13 @@ type Answers = Pick<
 
 export type Mistakes = Partial<Record<keyof Answers, string>>
 
-/** What the server says about a request, see docs/request-form.md. */
-export type Outcome = 'sent' | 'mistakes' | 'tooOften' | 'notChecked' | 'unavailable'
+/** How sending has ended, see docs/request-form.md. */
+export type Outcome =
+  'sent' | 'mistakes' | 'tooOften' | 'notChecked' | 'closed' | 'unavailable' | 'offline'
+
 export interface Reply {
-  outcome: Outcome
+  /** Only the browser can notice that there is no connection. */
+  outcome: Exclude<Outcome, 'offline'>
   mistakes?: Mistakes
 }
 
