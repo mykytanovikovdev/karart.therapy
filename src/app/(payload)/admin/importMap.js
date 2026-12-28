@@ -1,5 +1,6 @@
 import { Answer as Answer_c84c1fd670bd1c1cafce8b93504e61d7 } from '../../../components/admin/Answer'
 import { ContactAnswer as ContactAnswer_c84c1fd670bd1c1cafce8b93504e61d7 } from '../../../components/admin/Answer'
+import { PreviewButton as PreviewButton_5f32e6dab79a8c9d0707d0d5893b327a } from '../../../components/admin/PreviewButton'
 import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
@@ -30,6 +31,7 @@ import { R2ClientUploadHandler as R2ClientUploadHandler_85cc02ed84006fcc91d3aff3
 export const importMap = {
   "/components/admin/Answer#Answer": Answer_c84c1fd670bd1c1cafce8b93504e61d7,
   "/components/admin/Answer#ContactAnswer": ContactAnswer_c84c1fd670bd1c1cafce8b93504e61d7,
+  "/components/admin/PreviewButton#PreviewButton": PreviewButton_5f32e6dab79a8c9d0707d0d5893b327a,
   "@payloadcms/plugin-seo/client#MetaTitleComponent": MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,

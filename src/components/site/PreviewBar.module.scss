@@ -1,0 +1,23 @@
+@use 'mixins' as *;
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 24px;
+  padding: 6px 20px calc(6px + env(safe-area-inset-bottom));
+  background: var(--ink);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.4;
+
+  a {
+    padding-block: 11px;
+    color: inherit;
+    font-weight: 600;
+  }
+}

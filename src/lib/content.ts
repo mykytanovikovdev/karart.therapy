@@ -1,25 +1,44 @@
 import config from '@payload-config'
-import { getPayload } from 'payload'
+import { getPayload, type Where } from 'payload'
 import { cache } from 'react'
 
-import type {
-  Config,
-  ContactsPage,
-  EventItem,
-  Method,
-  Service,
-  SiteSettings,
-} from '@/payload-types'
+import type { Config, ContactsPage, Service, SiteSettings } from '@/payload-types'
 
 import type { PageSlug } from './paths'
+import { fillGaps, getViewer } from './preview'
 
 type Page<S extends PageSlug> = Config['globals'][S]
 
-/** What a visitor may see: the access rules leave drafts out. Nothing when the page is not published. */
+/** Access rules leave drafts out for a visitor. Only a signed-in person in the preview gets them. */
+async function openContent() {
+  const [payload, viewer] = await Promise.all([getPayload({ config }), getViewer()])
+  return {
+    payload,
+    viewer,
+    rights: { overrideAccess: false, user: viewer, draft: viewer !== null },
+  }
+}
+
+async function findAll<S extends 'services' | 'methods' | 'events'>(
+  collection: S,
+  options: { sort: string; depth: 0 | 1; where?: Where },
+): Promise<Config['collections'][S][]> {
+  const { payload, viewer, rights } = await openContent()
+  const { docs } = await payload.find({ collection, pagination: false, ...options, ...rights })
+  const entries = docs as Config['collections'][S][]
+  if (!viewer) return entries
+  const { flattenedFields } = payload.collections[collection].config
+  return entries.map((entry) => fillGaps(entry, flattenedFields))
+}
+
+/** Nothing when the page is not published. */
 export const getPage = cache(async <S extends PageSlug>(slug: S): Promise<Page<S> | undefined> => {
-  const payload = await getPayload({ config })
-  const page = (await payload.findGlobal({ slug, depth: 1, overrideAccess: false })) as Page<S>
-  return page._status === 'published' ? page : undefined
+  const { payload, viewer, rights } = await openContent()
+  const page = (await payload.findGlobal({ slug, depth: 1, ...rights })) as Page<S>
+  if (!viewer) return page._status === 'published' ? page : undefined
+  const fields =
+    payload.globals.config.find((global) => global.slug === slug)?.flattenedFields ?? []
+  return fillGaps(page, fields)
 })
 
 export interface Site {
@@ -38,47 +57,40 @@ export const getSite = cache(async (): Promise<Site> => {
 })
 
 /** In the order of the admin panel. */
-export const getServices = cache(async (): Promise<Service[]> => {
-  const payload = await getPayload({ config })
-  const { docs } = await payload.find({
-    collection: 'services',
-    sort: '_order',
-    pagination: false,
-    depth: 0,
-    overrideAccess: false,
-  })
-  return docs
-})
+export const getServices = cache(() => findAll('services', { sort: '_order', depth: 0 }))
 
 export const getFirstMeeting = async (): Promise<Service | undefined> =>
   (await getServices()).find(({ kind }) => kind === 'introduction')
 
 /** In the order of the admin panel. */
-export const getMethods = cache(async (): Promise<Method[]> => {
+export const getMethods = cache(() => findAll('methods', { sort: '_order', depth: 1 }))
+
+/** For a build, which has no request and therefore no preview. */
+export async function getMethodSlugs(): Promise<string[]> {
   const payload = await getPayload({ config })
   const { docs } = await payload.find({
     collection: 'methods',
-    sort: '_order',
-    pagination: false,
-    depth: 1,
-    overrideAccess: false,
-  })
-  return docs
-})
-
-/** The page is renewed every night, see the scheduled handler of worker.ts. */
-export async function getUpcomingEvents(): Promise<EventItem[]> {
-  const payload = await getPayload({ config })
-  const { docs } = await payload.find({
-    collection: 'events',
-    where: { endsAt: { greater_than: new Date().toISOString() } },
-    sort: 'startsAt',
     pagination: false,
     depth: 0,
+    select: { slug: true },
     overrideAccess: false,
   })
-  return docs
+  return docs.map(({ slug }) => slug)
 }
+
+/** The page is renewed every night, see the scheduled handler of worker.ts. */
+export const getUpcomingEvents = () =>
+  findAll('events', {
+    where: {
+      or: [
+        { endsAt: { greater_than: new Date().toISOString() } },
+        // Only a draft may have no date.
+        { endsAt: { exists: false } },
+      ],
+    },
+    sort: 'startsAt',
+    depth: 0,
+  })
 
 /** A relation is only a number when a visitor may not see the entry, and empty when it was deleted. */
 export const isLoaded = <T extends object>(

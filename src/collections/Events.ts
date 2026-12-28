@@ -5,6 +5,8 @@ import type { EventItem } from '@/payload-types'
 
 import { line, paragraphs, price } from '@/fields'
 
+import { pagePaths } from '@/lib/paths'
+
 import { contentCollection } from './content'
 
 const isAfterStart: DateFieldValidation = (value, options) => {
@@ -39,6 +41,7 @@ const time = (name: string, label: string, options: Partial<DateField> = {}): Da
 
 export const Events = contentCollection({
   slug: 'events',
+  path: pagePaths['events-page'],
   labels: { singular: 'Анонс', plural: 'Анонсы' },
   typescript: { interface: 'EventItem' },
   admin: {
