@@ -8,11 +8,11 @@ import { guard } from './src/security/guard'
 
 const app = application as Required<Pick<ExportedHandler<CloudflareEnv>, 'fetch'>>
 
-/** Takes events that are over off the site. Goes straight to the application, around the guard. */
-async function renewEvents(env: CloudflareEnv, ctx: ExecutionContext): Promise<void> {
-  const request = new Request(new URL('/api/renew-events', env.SERVER_URL), { method: 'POST' })
+/** Events that are over leave the site, see also docs/page-cache.md. Goes to the application around the guard. */
+async function renewSite(env: CloudflareEnv, ctx: ExecutionContext): Promise<void> {
+  const request = new Request(new URL('/api/renew-site', env.SERVER_URL), { method: 'POST' })
   const { status } = await app.fetch(request as Parameters<typeof app.fetch>[0], env, ctx)
-  if (status !== 204) throw new Error(`The page of events was not renewed: ${status}`)
+  if (status !== 204) throw new Error(`The site was not renewed: ${status}`)
 }
 
 const worker: ExportedHandler<CloudflareEnv> = {
@@ -21,7 +21,12 @@ const worker: ExportedHandler<CloudflareEnv> = {
     return (await guard(request, isSignedIn)) ?? app.fetch(request, env, ctx)
   },
   async scheduled(_controller, env, ctx) {
-    await Promise.all([deleteExpiredRequests(env.D1), renewEvents(env, ctx)])
+    // One failure must not stop the other task half-way.
+    const results = await Promise.allSettled([deleteExpiredRequests(env.D1), renewSite(env, ctx)])
+    const failures = results.flatMap((result) =>
+      result.status === 'rejected' ? [result.reason as unknown] : [],
+    )
+    if (failures.length > 0) throw new AggregateError(failures, 'The nightly tasks failed.')
   },
 }
 

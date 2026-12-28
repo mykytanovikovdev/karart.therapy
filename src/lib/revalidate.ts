@@ -5,7 +5,7 @@ import type { PayloadRequest, Plugin } from 'payload'
 const PRIVATE = new Set(['requests', 'users'])
 
 /** Pages share the header, the footer, prices and photos, and there are few of them: all are renewed at once. */
-const revalidateSite = () => {
+export const revalidateSite = () => {
   revalidatePath('/', 'layout')
 }
 

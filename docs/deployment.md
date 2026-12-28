@@ -64,6 +64,9 @@ pnpm live pnpm user:create name@example.com    # an administrator of the live si
 build log>`. It discards everything saved after that moment, including requests from visitors.
   Bookmarks live for 30 days.
 
+After going back publish anything once in the admin panel. Every version keeps rendered pages of its own, and the
+earlier one shows them as they were before it was replaced.
+
 A rollback of the code does not roll the database back. A migration that removes something should go
 out one deploy later than the code that stopped using it.
 

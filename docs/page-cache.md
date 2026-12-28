@@ -28,6 +28,12 @@ One visitor may still get the old page: Next.js gives a render that has already 
 same page meanwhile. It takes a fraction of a second, and the next visit is right, because the shared page
 keeps the time when its rendering began.
 
+### Every night the whole site is rendered anew
+
+[worker.ts](../worker.ts) does it so that events that are over leave the site. It also repairs a publication that was
+lost: during a deployment, by a failure of D1, or by [going back](deployment.md#going-back) to an earlier version, which
+has a cache of its own.
+
 ### Pages that do not exist are not stored
 
 Next.js stores a 404 like any page. There is no end of addresses like `/methods/anything`, and [every write to
