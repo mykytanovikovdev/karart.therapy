@@ -74,7 +74,7 @@
 .name {
   padding-inline: 4px;
   font-family: var(--font-display), georgia, serif;
-  font-size: 20px;
+  font-size: clamp(15px, 5.1vw, 20px);
   line-height: 1.2;
   text-align: center;
 

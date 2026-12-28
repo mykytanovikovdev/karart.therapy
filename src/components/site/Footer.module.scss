@@ -1,6 +1,8 @@
 @use 'mixins' as *;
 
 .footer {
+  --focus: #fff;
+
   position: relative;
   padding: calc(31vw + 70px) 0 34px;
   background: var(--footer);

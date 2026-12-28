@@ -40,17 +40,19 @@ export default async function EventsPage() {
             return (
               <li key={event.id}>
                 <Knot />
-                <p className={styles.day}>
-                  <time dateTime={event.startsAt}>{typograph(formatEventDay(event))}</time>
-                </p>
-                <article className={styles.about}>
-                  <h2>{typograph(event.title)}</h2>
-                  <p className={styles.facts}>
-                    {typograph(`${formatEventTime(event)}, ${ui.events.price(event.price)}`)}
-                    {place && <span>{typograph(place)}</span>}
+                <article>
+                  <p className={styles.day}>
+                    <time dateTime={event.startsAt}>{typograph(formatEventDay(event))}</time>
                   </p>
-                  <Paragraphs text={event.text} />
-                  <ButtonLink href={pagePaths.contacts}>{ui.booking.short}</ButtonLink>
+                  <div className={styles.about}>
+                    <h2>{typograph(event.title)}</h2>
+                    <p className={styles.facts}>
+                      {typograph(`${formatEventTime(event)}, ${ui.events.price(event.price)}`)}
+                      {place && <span>{typograph(place)}</span>}
+                    </p>
+                    <Paragraphs text={event.text} />
+                    <ButtonLink href={pagePaths.contacts}>{ui.booking.short}</ButtonLink>
+                  </div>
                 </article>
               </li>
             )
