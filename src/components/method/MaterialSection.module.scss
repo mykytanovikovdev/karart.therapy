@@ -25,18 +25,9 @@
 }
 
 /* The torn sheets of the same colors are pictures, see materials.ts. */
-$materials: (
-  'paint': #c3c9a9,
-  'photo': #dacbb2,
-  'clay': #d0b797,
-  'sand': #e6d3a6,
-  'cards': #44604f,
-  'cloth': #b9c4b6,
-);
-
-@each $theme, $color in $materials {
+@each $theme in 'paint', 'photo', 'clay', 'sand', 'cards', 'cloth' {
   .#{$theme} {
-    background: $color url('../../assets/paper/tile-#{$theme}.webp') 0 0 / 640px;
+    @include paper($theme);
   }
 }
 

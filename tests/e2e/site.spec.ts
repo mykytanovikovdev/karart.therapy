@@ -8,6 +8,7 @@ import type { EventItem, PricesPage, RulesPage } from '@/payload-types'
 import { admin } from '../fixtures'
 
 import { accessHeaders } from './access'
+import { renewSite } from './renew-site'
 
 /** Playwright cannot override the Host header, so this goes through node:http. */
 function open(
@@ -24,14 +25,7 @@ function open(
   })
 }
 
-// A build renders the pages from another database.
-test.beforeAll(async ({ playwright, baseURL }) => {
-  const request = await playwright.request.newContext({ baseURL })
-  const headers = { ...(await accessHeaders(request, admin.email)), origin: String(baseURL) }
-  const response = await request.post('/api/globals/site-settings', { data: {}, headers })
-  expect(response.ok()).toBe(true)
-  await request.dispose()
-})
+test.beforeAll(renewSite)
 
 const quickly = expect.configure({ timeout: 1000 })
 

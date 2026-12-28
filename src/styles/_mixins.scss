@@ -1,3 +1,6 @@
+@use 'sass:list';
+@use 'sass:map';
+
 @mixin tablet {
   @media (width >= 760px) {
     @content;
@@ -19,9 +22,52 @@
   }
 }
 
-/* The tile is shown at less than half of its size, so the fibres stay sharp on a retina screen. */
+/* All light papers are one picture and both dark ones another: this is subtracted from it, see docs/images.md. */
+$differences: (
+  'cream': rgb(11 16 21),
+  'latte': rgb(23 36 53),
+  'paint': rgb(55 49 74),
+  'photo': rgb(33 46 64),
+  'clay': rgb(43 66 92),
+  'sand': rgb(20 39 76),
+  'cloth': rgb(66 53 62),
+  'footer': rgb(22 29 24),
+);
+
+@function layers($difference, $tile) {
+  @return if($difference, (linear-gradient($difference, $difference), $tile), $tile);
+}
+
+/*
+ * The tile is shown at less than half of its size, so the fibres stay sharp on a retina screen. That of a phone is
+ * a smaller piece of the same paper: it repeats more often, but not across a narrow screen.
+ */
 @mixin paper($name: 'page') {
-  background: var(--#{$name}) url('../assets/paper/tile-#{$name}.webp') 0 0 / 640px;
+  $is-dark: list.index('cards' 'footer', $name);
+  $difference: map.get($differences, $name);
+
+  background-color: if($is-dark, #44604f, var(--page));
+  background-image: layers(
+    $difference,
+    if(
+      $is-dark,
+      url('../assets/paper/tile-dark-phone.webp'),
+      url('../assets/paper/tile-light-phone.webp')
+    )
+  );
+  background-size: 400px;
+
+  @if $difference {
+    background-blend-mode: difference, normal;
+  }
+
+  @include tablet {
+    background-image: layers(
+      $difference,
+      if($is-dark, url('../assets/paper/tile-dark.webp'), url('../assets/paper/tile-light.webp'))
+    );
+    background-size: 640px;
+  }
 }
 
 @mixin container {

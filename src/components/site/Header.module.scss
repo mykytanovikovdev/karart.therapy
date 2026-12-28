@@ -1,24 +1,25 @@
 @use 'mixins' as *;
 
 .header {
-  @include paper;
-
   position: sticky;
   top: 0;
   z-index: 10;
   height: var(--header-height);
 
-  &::after {
+  &::before {
+    @include paper;
+
     content: '';
     position: absolute;
-    inset: auto 0 0;
+    inset: 0;
+    z-index: -1;
     border-bottom: 1px solid var(--line);
 
     /* Appears when the page goes under the header. Older browsers always show it. */
     @supports (animation-timeline: scroll()) {
       animation: appear linear both;
       animation-timeline: scroll();
-      animation-range: 0 40px;
+      animation-range: 0 20px;
     }
   }
 }

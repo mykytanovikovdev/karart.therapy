@@ -40,7 +40,7 @@ export function Hero({ page }: { page: HomePage }) {
               className={styles.above}
             />
           )}
-          <Scrap image={greenScrap} className={styles.green} />
+          <Scrap image={greenScrap} isMain className={styles.green} />
           <Scrap image={latteScrap} className={styles.latte} />
           {isLoaded(portrait) && (
             <Photo

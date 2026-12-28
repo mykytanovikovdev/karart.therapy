@@ -1,15 +1,27 @@
 @use 'mixins' as *;
 
 .footer {
-  @include paper('footer');
-
   position: relative;
   padding: calc(31vw + 70px) 0 34px;
+  background: var(--footer);
   color: var(--footer-text);
   font-size: 15px;
 
   @include tablet {
     padding-top: calc(12.6vw + 90px);
+  }
+}
+
+/* The browser skips what is inside until the reader comes near, and the picture with it. */
+.paper {
+  position: absolute;
+  inset: 0;
+  content-visibility: auto;
+
+  div {
+    @include paper('footer');
+
+    height: 100%;
   }
 }
 
