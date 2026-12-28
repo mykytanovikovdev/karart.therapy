@@ -100,4 +100,4 @@ out one deploy later than the code that stopped using it.
   [wrangler.jsonc](../wrangler.jsonc), and the logs show the error of the last night.
 - **`PAYLOAD_SECRET` is not set:** the upload is refused.
 
-Last reviewed: 2026-12-27
+Last reviewed: 2026-12-28
