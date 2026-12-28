@@ -116,7 +116,11 @@ describe('gaps of a draft', () => {
       }),
     )
     expect(await getUpcomingEvents()).toContainEqual(
-      expect.objectContaining({ title, price: 0, startsAt: '«Начало» не заполнено' }),
+      expect.objectContaining({
+        title,
+        price: '«Цена в лари» не заполнено',
+        startsAt: '«Начало» не заполнено',
+      }),
     )
   })
 })

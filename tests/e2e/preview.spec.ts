@@ -48,9 +48,10 @@ test('an editor looks at a draft on the site, and visitors do not see it', async
 
 test('a new direction opens at its own address', async ({ page, context }, testInfo) => {
   const slug = `aromas-${testInfo.project.name}`
+  const title = `Ароматы ${testInfo.project.name}`
   await signIn(context)
   await page.goto('/admin/collections/methods/create')
-  await page.getByLabel('Название').fill('Ароматы')
+  await page.getByLabel('Название').fill(title)
   await page.getByLabel('Адрес страницы').fill(slug)
   const [site] = await Promise.all([
     context.waitForEvent('page'),
@@ -58,8 +59,28 @@ test('a new direction opens at its own address', async ({ page, context }, testI
   ])
 
   await expect(site).toHaveURL(new RegExp(`/methods/${slug}$`))
-  await expect(site.getByRole('heading', { level: 1 })).toHaveText('Ароматы')
+  await expect(site.getByRole('heading', { level: 1 })).toHaveText(title)
   await expect(site.getByText('«Коротко о направлении» не заполнено')).toBeVisible()
+  await site.close()
+
+  // With an address that cannot be published there is no page yet, and the list opens.
+  await page.getByLabel('Адрес страницы').fill('Ароматы и масла')
+  const [list] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: 'Посмотреть на сайте' }).click(),
+  ])
+  await expect(list).toHaveURL(/\/methods$/)
+  await expect(list.getByRole('heading', { name: title })).toBeVisible()
+})
+
+test('the cookie of the preview does not make the site render pages anew', async ({ request }) => {
+  const headers = await accessHeaders(request, admin.email)
+  const opened = await request.get('/api/preview/on?path=/', { headers, maxRedirects: 0 })
+  const [, key] = /__prerender_bypass=([^;]+)/.exec(opened.headers()['set-cookie'] ?? '') ?? []
+  expect(key).toBeTruthy()
+
+  const attack = { headers: { 'x-prerender-revalidate': String(key) } }
+  expect((await request.get('/about', attack)).status()).toBe(400)
 })
 
 test('the preview is closed for visitors and leads only to pages of the site', async ({

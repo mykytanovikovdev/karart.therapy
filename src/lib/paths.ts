@@ -12,6 +12,9 @@ export const pagePaths = {
   privacy: '/privacy',
 } as const
 
+/** What an editor may type as the address of a direction. */
+export const METHOD_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
+
 export const methodPath = (slug: string): string => `${pagePaths['methods-page']}/${slug}`
 
 /** The part of the services page about what brings people to therapy. */

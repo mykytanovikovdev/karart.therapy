@@ -1,15 +1,22 @@
 'use client'
 
-import { Button, useDocumentInfo, useForm, useFormModified } from '@payloadcms/ui'
+import {
+  Button,
+  useDocumentInfo,
+  useForm,
+  useFormModified,
+  useFormProcessing,
+} from '@payloadcms/ui'
 
 import { ui } from '@/content/ui.ru'
-import { methodPath } from '@/lib/paths'
+import { METHOD_SLUG, methodPath } from '@/lib/paths'
 
 /** Shows the draft on the site. What is not saved yet is saved first: the site reads the database. */
 export function PreviewButton({ path }: { path: string }) {
   const { id, collectionSlug, globalSlug, setUnpublishedVersionCount } = useDocumentInfo()
   const { submit, getDataByPath, disabled } = useForm()
   const isModified = useFormModified()
+  const isSaving = useFormProcessing()
 
   const saveDraft = async (): Promise<boolean> => {
     const document = globalSlug
@@ -37,14 +44,20 @@ export function PreviewButton({ path }: { path: string }) {
         return
       }
     }
-    const slug = collectionSlug === 'methods' && getDataByPath<string>('slug')
-    const page = slug ? methodPath(slug) : path
+    // A draft may have no address yet, or a wrong one: then the list of directions opens.
+    const slug = collectionSlug === 'methods' ? getDataByPath<string | null>('slug') : null
+    const page = METHOD_SLUG.test(slug ?? '') ? methodPath(String(slug)) : path
     tab.location.href = `/api/preview/on?path=${encodeURIComponent(page)}`
   }
 
   if (collectionSlug && !id && !isModified) return null
   return (
-    <Button buttonStyle="secondary" size="medium" disabled={disabled} onClick={() => void open()}>
+    <Button
+      buttonStyle="secondary"
+      size="medium"
+      disabled={disabled || isSaving}
+      onClick={() => void open()}
+    >
       {ui.preview.open}
     </Button>
   )
