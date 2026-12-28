@@ -68,6 +68,9 @@ A request holds a name, a contact and sometimes a few words about the reason, wh
 - **A deleted request stays in the history of D1** until [Time
   Travel](https://developers.cloudflare.com/d1/reference/time-travel/) forgets it, up to 30 days more. After
   restoring the database, the next night deletes the expired requests again.
+- **Traces are off.** [They keep the full
+  address](https://developers.cloudflare.com/workers/observability/traces/spans-and-attributes/) of every outgoing
+  request, and the address of the Telegram API contains the token of the bot.
 - **Logs do not repeat a request.** A failed query carries its values in the error, and
   [logger.ts](../src/lib/logger.ts) leaves them out. A name typed into the search of the admin panel is a part
   of the address, so [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)

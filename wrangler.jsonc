@@ -31,7 +31,8 @@
   "observability": {
     "enabled": true,
     "logs": { "enabled": true },
-    "traces": { "enabled": true, "head_sampling_rate": 0.1 },
+    // They would keep the address of every outgoing request, and that of Telegram contains the token
+    "traces": { "enabled": false },
   },
   "d1_databases": [
     {
