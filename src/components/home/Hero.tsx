@@ -27,7 +27,7 @@ export function Hero({ page }: { page: HomePage }) {
           <h1>{typograph(title)}</h1>
           <p className={styles.slogan}>{typograph(slogan)}</p>
           <p className={styles.lead}>{typograph(lead)}</p>
-          <ButtonLink href={pagePaths.contacts}>{ui.booking.full}</ButtonLink>
+          <ButtonLink href={pagePaths.booking}>{ui.booking.full}</ButtonLink>
         </div>
         {/* From the lowest piece to the highest one. */}
         <div className={styles.collage} data-thread="collage">

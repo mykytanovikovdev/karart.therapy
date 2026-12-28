@@ -3,8 +3,8 @@
 Website and content management for an art therapy practice. One Next.js application holds the
 public site and the Payload admin panel, and runs on Cloudflare Workers.
 
-**Status:** the admin panel holds the content of every page. All the pages of the site are ready, the contact
-form comes next.
+**Status:** the admin panel holds the content of every page. All the pages of the site are ready, and visitors can
+send a request. Notifications about requests come next.
 
 ## Stack
 
@@ -61,6 +61,7 @@ src/
   components/site/     what every page has: the header, the footer, photos, torn paper
   components/page/     building blocks of the inner pages
   components/method/   pages of the directions: the drawing and the paper of each
+  components/booking/  the request form, see docs/request-form.md
   components/home/     sections of the home page and the thread, see docs/motion.md
   assets/paper/        backgrounds and torn sheets, see docs/images.md
   styles/              design tokens, base styles and mixins
@@ -137,11 +138,12 @@ A merge to `main` deploys the site. How it works, how to go back and how to reac
 ## Security
 
 Editors sign in with Google through Cloudflare Access, and every request is checked before it reaches
-the application. See [docs/security.md](docs/security.md).
+the application. See [docs/security.md](docs/security.md). How requests of visitors are taken:
+[docs/request-form.md](docs/request-form.md).
 
 ## Search engines
 
 Every response on `*.workers.dev` carries `X-Robots-Tag: noindex`, so the technical address never
 competes with the real domain. The rule depends on the host name and needs no change at launch.
 
-Last reviewed: 2026-12-24
+Last reviewed: 2026-12-28

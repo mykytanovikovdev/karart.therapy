@@ -7,6 +7,7 @@ export const pagePaths = {
   prices: '/prices',
   'events-page': '/events',
   contacts: '/contacts',
+  booking: '/booking',
   'art-therapy': '/art-therapy',
   rules: '/rules',
   privacy: '/privacy',
@@ -16,6 +17,9 @@ export const pagePaths = {
 export const METHOD_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 export const methodPath = (slug: string): string => `${pagePaths['methods-page']}/${slug}`
+
+/** Where the form sends a request: the only address where a visitor may send anything. */
+export const SEND_REQUEST_PATH = `${pagePaths.booking}/send`
 
 /** The part of the services page about what brings people to therapy. */
 export const REQUESTS_ID = 'requests'

@@ -24,13 +24,13 @@ export function Header({ name }: { name?: string }) {
           </Link>
           <nav className={styles.nav} aria-label={ui.menu.label}>
             {links}
-            <ButtonLink href={pagePaths.contacts} isCompact>
+            <ButtonLink href={pagePaths.booking} isCompact>
               {ui.booking.short}
             </ButtonLink>
           </nav>
           <MobileMenu>
             {links}
-            <ButtonLink href={pagePaths.contacts}>{ui.booking.full}</ButtonLink>
+            <ButtonLink href={pagePaths.booking}>{ui.booking.full}</ButtonLink>
           </MobileMenu>
         </div>
       </header>

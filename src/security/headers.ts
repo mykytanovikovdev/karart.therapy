@@ -3,6 +3,9 @@ interface Header {
   value: string
 }
 
+/** Checks that a request comes from a person, see docs/request-form.md. */
+const TURNSTILE = 'https://challenges.cloudflare.com'
+
 /** Why 'unsafe-inline' stays: docs/security.md. */
 function contentSecurityPolicy(isDevelopment: boolean): string {
   // The development server reloads code with eval() and a WebSocket.
@@ -11,7 +14,8 @@ function contentSecurityPolicy(isDevelopment: boolean): string {
 
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${devScript}`,
+    `script-src 'self' 'unsafe-inline' ${TURNSTILE}${devScript}`,
+    `frame-src 'self' ${TURNSTILE}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",

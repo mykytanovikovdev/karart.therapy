@@ -302,6 +302,19 @@ export async function seed(payload: Payload): Promise<void> {
     },
   })
   await payload.updateGlobal({
+    slug: 'booking',
+    data: {
+      ...published,
+      title: 'Записаться на встречу',
+      lead: 'Оставь контакты, и я напишу.',
+      meeting: {
+        title: '{знакомство}, очно или онлайн.',
+        text: 'Знакомимся и решаем, что дальше.',
+      },
+      thanks: { title: 'Спасибо, заявка у меня', text: 'Отвечу в течение дня.' },
+    },
+  })
+  await payload.updateGlobal({
     slug: 'art-therapy',
     data: {
       ...published,

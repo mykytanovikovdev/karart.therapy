@@ -1,0 +1,166 @@
+@use 'mixins' as *;
+
+$shade: rgb(92 68 44 / 28%);
+
+/* Above it there is room for the letter and the open flap. */
+.envelope {
+  position: relative;
+  width: min(300px, 100% - 16px);
+  aspect-ratio: 3 / 2;
+  margin: 100px 0 16px 8px;
+  perspective: 900px;
+  rotate: -3deg;
+}
+
+.back,
+.sides,
+.bottom::before,
+.flap::before {
+  position: absolute;
+  inset: 0;
+  border-radius: 3px;
+}
+
+.back {
+  @include paper('clay');
+
+  box-shadow: 0 7px 14px rgb(92 68 44 / 22%);
+}
+
+.letter {
+  @include paper;
+
+  position: absolute;
+  inset: 12px 18px 18px;
+  z-index: 1;
+  border-radius: 2px;
+  box-shadow: 0 1px 5px $shade;
+  animation: slide-in 0.8s 0.15s cubic-bezier(0.5, 0, 0.2, 1) both;
+
+  /* Three lines of writing. */
+  &::before {
+    position: absolute;
+    top: 26px;
+    left: 24px;
+    width: 44%;
+    height: 3px;
+    border-radius: 3px;
+    background: #cfc8b6;
+    box-shadow:
+      0 18px #cfc8b6,
+      0 36px #cfc8b6;
+    content: '';
+  }
+}
+
+.sides {
+  @include paper('latte');
+
+  z-index: 2;
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+}
+
+/* The shadow belongs to the wrapper: clip-path would cut it off. */
+.bottom,
+.flap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+
+  &::before {
+    @include paper('latte');
+
+    content: '';
+  }
+}
+
+.bottom {
+  filter: drop-shadow(0 -1px 1.5px $shade);
+
+  &::before {
+    clip-path: polygon(0 100%, 44% 50%, 50% 46.5%, 56% 50%, 100% 100%);
+  }
+}
+
+.flap {
+  z-index: 3;
+  transform-origin: top;
+  filter: drop-shadow(0 2px 2px $shade);
+  animation: shut 0.7s 0.85s cubic-bezier(0.45, 0, 0.25, 1) both;
+
+  &::before {
+    clip-path: polygon(0 0, 100% 0, 56% 59%, 50% 62.5%, 44% 59%);
+  }
+}
+
+.seal {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: visible;
+}
+
+.patch {
+  fill: var(--cream);
+  stroke: #b9a98c;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: press 0.35s 1.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.thread,
+.shine {
+  @include thread;
+
+  stroke-dasharray: 1;
+  animation: tick 0.6s 1.85s cubic-bezier(0.5, 0.1, 0.3, 1) both;
+}
+
+.shine {
+  @include thread-shine;
+}
+
+@keyframes slide-in {
+  from {
+    transform: translateY(-92px);
+  }
+}
+
+/* Open, the flap is behind the letter, closed, in front of it. */
+@keyframes shut {
+  0% {
+    z-index: 0;
+    transform: rotateX(178deg);
+  }
+
+  49% {
+    z-index: 0;
+  }
+
+  50% {
+    z-index: 3;
+  }
+}
+
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+/* A round end of the thread would show as a dot before it starts. */
+@keyframes tick {
+  0% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+
+  1% {
+    opacity: 1;
+  }
+
+  100% {
+    stroke-dashoffset: 0;
+  }
+}

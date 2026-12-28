@@ -1,0 +1,174 @@
+import { expect, test, type APIRequestContext, type Page, type TestInfo } from '@playwright/test'
+
+import { SEND_REQUEST_PATH } from '@/lib/paths'
+import type { VisitorRequest } from '@/payload-types'
+
+import { admin } from '../fixtures'
+
+import { accessHeaders } from './access'
+import { person, playTurnstile } from './turnstile'
+
+const answers = {
+  contactMethod: 'email',
+  contact: 'maria@example.com',
+  preferredTime: 'По будням',
+  consent: 'on',
+  token: person,
+}
+
+/** Three attempts a minute are allowed from one address, so every test has its own. */
+const addressOf = ({ testId }: TestInfo) =>
+  `2001:db8:${testId.slice(-8, -4).replace(/[^\da-f]/g, '0')}:${testId.slice(-4).replace(/[^\da-f]/g, '0')}::1`
+
+/** Also deletes them: the tests of the admin panel count the requests that wait for an answer. */
+async function takeRequests(request: APIRequestContext, baseURL: string | undefined, name: string) {
+  const headers = { origin: String(baseURL), ...(await accessHeaders(request, admin.email)) }
+  const params = { 'where[name][equals]': name }
+  const response = await request.get('/api/requests', { params, headers })
+  const { docs } = (await response.json()) as { docs: VisitorRequest[] }
+  for (const { id } of docs) {
+    expect((await request.delete(`/api/requests/${id}`, { headers })).ok()).toBe(true)
+  }
+  return docs
+}
+
+async function fillIn(page: Page, name: string) {
+  await page.getByLabel('Как тебя зовут').fill(name)
+  await page.getByText('WhatsApp', { exact: true }).click()
+  await page.getByLabel('Твой номер в WhatsApp').fill('+995 555 00 00 00')
+  await page.getByLabel('Когда тебе удобно встречаться').fill('В субботу утром')
+  await page.getByRole('checkbox').check()
+}
+
+const sendButton = (page: Page) => page.getByRole('button', { name: 'Отправить заявку' })
+
+test.describe('the form', () => {
+  test.beforeEach(async ({ page }, testInfo) => {
+    await page.setExtraHTTPHeaders({ 'cf-connecting-ip': addressOf(testInfo) })
+  })
+
+  test('sends a request, and the page says thank you', async ({
+    page,
+    request,
+    baseURL,
+  }, testInfo) => {
+    const name = `Форма ${testInfo.project.name}`
+    await playTurnstile(page, person)
+    const scripts: string[] = []
+    page.on('request', (sent) => {
+      if (sent.url().includes('challenges.cloudflare.com')) scripts.push(sent.url())
+    })
+
+    await page.goto('/')
+    await page
+      .locator('main')
+      .getByRole('link', { name: 'Записаться на знакомство' })
+      .first()
+      .click()
+    await expect(page).toHaveURL('/booking')
+    await expect(page.getByText(/1\sчас, €10, очно или онлайн/)).toBeVisible()
+    expect(scripts).toEqual([])
+
+    await fillIn(page, name)
+    expect(scripts).toHaveLength(1)
+    await sendButton(page).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Спасибо, заявка у\u00a0меня')
+    await expect(page.locator('form')).toHaveCount(0)
+
+    expect(await takeRequests(request, baseURL, name)).toEqual([
+      expect.objectContaining({
+        contactMethod: 'whatsapp',
+        contact: '+995 555 00 00 00',
+        status: 'new',
+      }),
+    ])
+  })
+
+  test('names mistakes at their fields and takes them back', async ({ page }) => {
+    await page.goto('/booking')
+    await sendButton(page).click()
+
+    const name = page.getByLabel('Как тебя зовут')
+    await expect(name).toBeFocused()
+    await expect(name).toHaveAccessibleDescription('Напиши, как к\u00a0тебе обращаться')
+    await expect(page.locator('[aria-invalid="true"]')).toHaveCount(4)
+    await name.fill('Мария')
+    await expect(name).toHaveAccessibleDescription('')
+    await expect(page.locator('[aria-invalid="true"]')).toHaveCount(3)
+  })
+
+  test('keeps the text and offers another way when it cannot send', async ({ page }) => {
+    await playTurnstile(page)
+    await page.goto('/booking')
+    await fillIn(page, 'Мария')
+    await sendButton(page).click()
+
+    const problem = page.locator('form').getByRole('alert')
+    await expect(problem).toContainText('Не\u00a0получилось проверить')
+    await expect(problem.getByRole('link')).toHaveAttribute('href', 'https://t.me/example')
+    await expect(page.getByLabel('Как тебя зовут')).toHaveValue('Мария')
+
+    await playTurnstile(page, person)
+    await page.reload()
+    await fillIn(page, 'Мария')
+    const refusals = [
+      { json: { outcome: 'tooOften' }, text: 'Подожди минуту' },
+      { json: { outcome: 'closed' }, text: 'форма больше не\u00a0принимает заявки' },
+      { json: { outcome: 'unavailable' }, text: 'на\u00a0сайте что-то сломалось' },
+      // The guard, and then Cloudflare itself.
+      { json: { errors: [] }, text: 'на\u00a0сайте что-то сломалось' },
+      { body: '<html>', text: 'на\u00a0сайте что-то сломалось' },
+    ]
+    for (const { text, ...response } of refusals) {
+      await page.route(`**${SEND_REQUEST_PATH}`, (route) => route.fulfill(response), { times: 1 })
+      await sendButton(page).click()
+      await expect(problem).toContainText(text)
+    }
+    await page.route(`**${SEND_REQUEST_PATH}`, (route) => route.abort())
+    await sendButton(page).click()
+    await expect(problem).toContainText('Проверь интернет')
+    await expect(page.getByLabel('Как тебя зовут')).toHaveValue('Мария')
+  })
+
+  test('that breaks leaves the site around it and a way to try again', async ({ page }) => {
+    await playTurnstile(page, person)
+    await page.addInitScript(() => {
+      window.scrollTo = () => {
+        throw new Error('Made up by a test.')
+      }
+    })
+    await page.route(`**${SEND_REQUEST_PATH}`, (route) =>
+      route.fulfill({ json: { outcome: 'sent' } }),
+    )
+    await page.goto('/booking')
+    await fillIn(page, 'Мария')
+    await sendButton(page).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Страница не\u00a0открылась')
+    await expect(page.getByRole('banner')).toBeVisible()
+    await page.getByRole('button', { name: 'Попробовать ещё раз' }).click()
+    await expect(page.locator('form')).toBeVisible()
+  })
+})
+
+test('programs cannot send a request around the form', async ({ request, baseURL }, testInfo) => {
+  const name = `Программа ${testInfo.project.name}`
+  const send = (form: Record<string, string>, address: string, origin = String(baseURL)) =>
+    request.post(SEND_REQUEST_PATH, {
+      multipart: { ...answers, name, ...form },
+      headers: { origin, 'cf-connecting-ip': address },
+    })
+  const own = addressOf(testInfo)
+  const other = own.replace('2001', '2002')
+
+  expect((await send({}, own, 'https://evil.com')).status()).toBe(403)
+  for (const difference of [{ success: false }, { action: 'login' }, { hostname: 'evil.com' }]) {
+    const token = JSON.stringify({ ...(JSON.parse(person) as object), ...difference })
+    expect((await send({ token }, own)).status()).toBe(403)
+  }
+  expect((await send({}, own)).status()).toBe(429)
+  expect((await send({ subject: 'Buy' }, other)).status()).toBe(200)
+  expect(await takeRequests(request, baseURL, name)).toEqual([])
+
+  expect((await send({}, other)).status()).toBe(200)
+  expect(await takeRequests(request, baseURL, name)).toHaveLength(1)
+})

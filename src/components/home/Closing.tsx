@@ -14,7 +14,7 @@ export const Closing = ({ title, text }: { title: string; text: string }) => (
       <h2 data-thread="closing-title">{typograph(title)}</h2>
       <p data-thread="closing-text">{typograph(text)}</p>
       <div className={styles.button} data-thread="closing-button">
-        <ButtonLink href={pagePaths.contacts}>{ui.booking.full}</ButtonLink>
+        <ButtonLink href={pagePaths.booking}>{ui.booking.full}</ButtonLink>
       </div>
     </div>
   </section>

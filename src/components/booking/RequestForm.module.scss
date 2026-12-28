@@ -1,0 +1,135 @@
+@use 'mixins' as *;
+
+.columns {
+  display: grid;
+  gap: 44px;
+
+  &:focus {
+    outline: none;
+  }
+
+  @include desktop {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 24px;
+  }
+}
+
+.form {
+  display: grid;
+  gap: 28px;
+
+  button {
+    &[aria-disabled='true'] {
+      opacity: 0.72;
+      cursor: progress;
+    }
+  }
+}
+
+.methods {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+
+  @include tablet {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  legend {
+    padding: 0;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 52px;
+    border: 1.5px solid var(--field-edge);
+    border-radius: 999px;
+    background: #fff;
+    cursor: pointer;
+
+    &:has(:checked) {
+      border-color: var(--ink);
+      background: var(--ink);
+      color: #fff;
+    }
+
+    &:has(:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+  }
+
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+
+.extra {
+  display: grid;
+  gap: 24px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 16px;
+  align-items: start;
+
+  label span {
+    display: block;
+  }
+}
+
+/* Not display: none, which programs recognize. */
+.trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.consent {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 14px;
+
+  input {
+    width: 26px;
+    height: 26px;
+    margin: 1px 0 0;
+    accent-color: var(--thread);
+  }
+}
+
+/* Below the button: it has no height until Cloudflare asks for a tap. */
+.check {
+  margin-top: 20px;
+}
+
+.problem {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 16px 18px;
+  border: 1.5px solid var(--thread);
+  border-radius: 8px;
+  background: #fff;
+
+  a {
+    font-weight: 500;
+  }
+}

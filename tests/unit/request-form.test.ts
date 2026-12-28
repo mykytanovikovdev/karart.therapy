@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest'
+
+import { findMistakes, hasMistakes, readAnswers } from '@/lib/request-form'
+
+const complete = {
+  name: ' Мария ',
+  contactMethod: 'telegram',
+  contact: '@example_name',
+  preferredTime: 'По будням',
+  consent: 'on',
+}
+
+const fill = (answers: Record<string, string> = {}) => {
+  const form = new FormData()
+  for (const [name, value] of Object.entries({ ...complete, ...answers })) form.set(name, value)
+  return form
+}
+
+const wrongFields = (answers: Record<string, string>) => {
+  const mistakes = findMistakes(fill(answers))
+  return Object.keys(mistakes).filter((name) => mistakes[name as keyof typeof mistakes])
+}
+
+describe('the request form', () => {
+  it('needs only a name, a contact, a time and a consent', () => {
+    expect(hasMistakes(findMistakes(fill()))).toBe(false)
+    expect(readAnswers(fill())).toEqual({
+      name: 'Мария',
+      contactMethod: 'telegram',
+      contact: '@example_name',
+      preferredTime: 'По будням',
+      message: undefined,
+      age: undefined,
+      gender: undefined,
+      consent: true,
+    })
+  })
+
+  it('names every gap at once', () => {
+    expect(Object.keys(findMistakes(new FormData())).sort()).toEqual([
+      'consent',
+      'contactMethod',
+      'name',
+      'preferredTime',
+    ])
+  })
+
+  it.each([
+    [{ name: '   ' }, 'name'],
+    [{ contact: '' }, 'contact'],
+    [{ contactMethod: 'pigeon' }, 'contactMethod'],
+    [{ contactMethod: 'email', contact: 'maria@' }, 'contact'],
+    [{ contactMethod: 'phone', contact: '555 12' }, 'contact'],
+    [{ contactMethod: 'whatsapp', contact: '@maria' }, 'contact'],
+    [{ consent: '' }, 'consent'],
+    [{ name: 'x'.repeat(101) }, 'name'],
+    [{ message: 'x'.repeat(601) }, 'message'],
+    [{ age: '0' }, 'age'],
+    [{ age: '17' }, 'age'],
+    [{ age: '121' }, 'age'],
+    [{ age: '30.5' }, 'age'],
+    [{ age: 'тридцать' }, 'age'],
+  ])('does not accept %o', (answers, field) => {
+    expect(wrongFields(answers)).toEqual([field])
+  })
+
+  it.each<Record<string, string>>([
+    { contactMethod: 'email', contact: 'maria@example.com' },
+    { contactMethod: 'phone', contact: '+995 (555) 00-00-00' },
+    { age: '18' },
+    { gender: 'something else' },
+  ])('accepts %o', (answers) => {
+    expect(wrongFields(answers)).toEqual([])
+  })
+
+  it('tells a person under 18 why', () => {
+    expect(findMistakes(fill({ age: '17' })).age).toMatch(/только со взрослыми/)
+  })
+})

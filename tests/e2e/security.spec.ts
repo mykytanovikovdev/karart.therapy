@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 
+import { SEND_REQUEST_PATH } from '@/lib/paths'
+
 import { admin } from '../fixtures'
 
 import { accessHeaders } from './access'
@@ -59,7 +61,8 @@ test('the data addresses of Next.js are not a way around the guard', async ({ re
 test('large requests from visitors are turned away', async ({ request, baseURL }) => {
   const headers = { origin: String(baseURL) }
   const data = 'x'.repeat(1024 * 1024)
-  expect((await request.post('/', { data, headers })).status()).toBe(413)
+  expect((await request.post(SEND_REQUEST_PATH, { data, headers })).status()).toBe(413)
+  expect((await request.post('/', { data, headers })).status()).toBe(403)
 
   const file = { name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(5 * 1024 * 1024) }
   expect((await request.post('/api/media', { multipart: { file }, headers })).status()).toBe(403)

@@ -1,0 +1,76 @@
+.field {
+  display: grid;
+  gap: 8px;
+
+  /* 16 px and more: a smaller one makes an iPhone zoom the page. */
+  input,
+  textarea,
+  select {
+    width: 100%;
+    min-height: 54px;
+    padding: 13px 16px;
+    border: 1.5px solid var(--field-edge);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.5;
+  }
+
+  textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+
+  select {
+    padding-right: 44px;
+    background: #fff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='m1 1 6 6 6-6' fill='none' stroke='%23B3263E' stroke-width='2'/%3E%3C/svg%3E")
+      no-repeat right 16px center;
+    appearance: none;
+  }
+
+  [aria-invalid='true'] {
+    border-color: var(--thread);
+    box-shadow: inset 0 0 0 1px var(--thread);
+  }
+
+  /* The frame itself gets thicker: the usual outline around it looked like a second one. */
+  :focus-visible {
+    border-color: var(--ink);
+    outline: 2px solid transparent;
+    box-shadow:
+      inset 0 0 0 1px var(--ink),
+      0 0 0 4px rgb(40 51 44 / 14%);
+  }
+
+  [aria-invalid='true']:focus-visible {
+    border-color: var(--thread);
+    box-shadow:
+      inset 0 0 0 1px var(--thread),
+      0 0 0 4px rgb(179 38 62 / 16%);
+  }
+}
+
+.label {
+  font-weight: 500;
+}
+
+.optional {
+  color: var(--muted);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.mistake {
+  color: var(--mistake);
+  font-size: 15.5px;
+  font-weight: 500;
+  line-height: 1.5;
+}

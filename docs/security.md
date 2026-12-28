@@ -58,8 +58,8 @@ checks the account for every page.
 A request holds a name, a contact and sometimes a few words about the reason, which may be health data.
 [src/collections/Requests.ts](../src/collections/Requests.ts) is therefore stricter than the rest:
 
-- **Nobody creates a request through the API,** not even an administrator. Only code on the server can, by
-  the Local API.
+- **Nobody creates a request through the API of Payload,** not even an administrator. Only the form can, through its
+  own address with its own checks: [request-form.md](request-form.md).
 - **Nobody changes what the visitor wrote.** An editor changes the status and nothing else.
 - **A request lives for 90 days.** Every night the `scheduled` handler of [worker.ts](../worker.ts) deletes the
   older ones, answered or not. The number is in
@@ -96,13 +96,14 @@ properties.
 1. Nothing reads a request body before the guard has checked its size.
 2. Without a verified identity only public pages and published files are available. `*.workers.dev`,
    `/admin` and the rest of `/api` are closed.
-3. A change is accepted only from a page of this site. Access recognizes a person by a cookie, and a
+3. A visitor can send something only to the address of the request form. A change is accepted only from a page of this site. Access recognizes a person by a cookie, and a
    browser would send it with a request from any other site, too.
 4. Nothing under `/_next` reaches the application. OpenNext turns `/_next/data/<build>/api/users.json`
    into `/api/users` after the guard, which would lift every rule for the API.
 5. A new collection or global is closed by default: its access rules are written out and tested.
 6. A format is accepted for upload only if `strip-metadata.ts` can clean it. AVIF and HEIC are not.
-7. Visitors cannot make the site write to R2, D1 or Images without a limit: each write is paid for. Pages that do
+7. Visitors cannot make the site write to R2, D1 or Images without a limit: each write is paid for. Requests have
+   [limits of their own](request-form.md#how-it-works). Pages that do
    not exist are not stored ([page-cache.md](page-cache.md)), the header that makes Next.js render a page anew is refused, sizes of photos are a [fixed
    list](images.md#invariants).
 8. Deployment happens [from a clean checkout only](deployment.md#decisions-and-alternatives).
@@ -148,7 +149,7 @@ Static files (scripts, styles) are served before the Worker and are covered by A
 
 - When a page needs a new external service, extend the policy in
   [headers.ts](../src/security/headers.ts) by that one address.
-- When visitors need an API address, allow the exact method and path in `isPublic` of the guard.
+- When visitors need to send something else, allow the exact method and path in `isPublic` of the guard.
 - After any change here, break the rule by hand and make sure a test fails.
 
 Last reviewed: 2026-12-28

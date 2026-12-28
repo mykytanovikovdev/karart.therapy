@@ -2,6 +2,8 @@ import type { CheckboxFieldValidation, CollectionConfig, Field } from 'payload'
 
 import { REQUEST_LIFETIME_DAYS } from '@/lib/delete-expired-requests'
 
+import { ADULT_AGE, MAX_AGE, MAX_LENGTH } from '@/lib/request-form'
+
 import { nobody, signedIn } from './access'
 
 /** What a visitor has written stays as it was sent. */
@@ -45,7 +47,7 @@ export const Requests: CollectionConfig = {
         { label: 'Обработана', value: 'processed' },
       ],
     },
-    sent({ name: 'name', type: 'text', label: 'Имя', required: true, maxLength: 100 }),
+    sent({ name: 'name', type: 'text', label: 'Имя', required: true, maxLength: MAX_LENGTH.name }),
     sent({
       name: 'contactMethod',
       type: 'select',
@@ -59,7 +61,13 @@ export const Requests: CollectionConfig = {
       ],
     }),
     sent(
-      { name: 'contact', type: 'text', label: 'Контакт', required: true, maxLength: 200 },
+      {
+        name: 'contact',
+        type: 'text',
+        label: 'Контакт',
+        required: true,
+        maxLength: MAX_LENGTH.contact,
+      },
       'ContactAnswer',
     ),
     sent({
@@ -67,10 +75,15 @@ export const Requests: CollectionConfig = {
       type: 'text',
       label: 'Когда удобно встречаться',
       required: true,
-      maxLength: 200,
+      maxLength: MAX_LENGTH.preferredTime,
     }),
-    sent({ name: 'message', type: 'textarea', label: 'Кратко о запросе', maxLength: 600 }),
-    sent({ name: 'age', type: 'number', label: 'Возраст', min: 1, max: 120 }),
+    sent({
+      name: 'message',
+      type: 'textarea',
+      label: 'Кратко о запросе',
+      maxLength: MAX_LENGTH.message,
+    }),
+    sent({ name: 'age', type: 'number', label: 'Возраст', min: ADULT_AGE, max: MAX_AGE }),
     sent({
       name: 'gender',
       type: 'select',

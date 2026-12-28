@@ -88,7 +88,7 @@ describe('requests of visitors', () => {
     [{ contact: 'x'.repeat(201) }, 'contact'],
     [{ preferredTime: 'x'.repeat(201) }, 'preferredTime'],
     [{ message: 'x'.repeat(601) }, 'message'],
-    [{ age: 0 }, 'age'],
+    [{ age: 17 }, 'age'],
     [{ age: 121 }, 'age'],
   ])('are not saved with %o', async (mistake, path) => {
     await expect(

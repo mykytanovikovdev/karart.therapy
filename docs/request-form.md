@@ -1,0 +1,79 @@
+# Request form
+
+## Purpose
+
+A visitor asks for a meeting at `/booking`. The request may contain health data, and the address that takes it is
+the only one where a stranger can make the site write to the database. This document describes how it is protected.
+
+## How it works
+
+```
+form → guard → 3 a minute from one address → trap → fields → Turnstile → 200 a day → database
+```
+
+| Step          | Where                                                          | What it stops                                                     |
+| ------------- | -------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Guard         | [guard.ts](../src/security/guard.ts)                           | Other sites, other methods and bodies over 32 KB                  |
+| Rate limit    | `REQUEST_RATE_LIMITER` in [wrangler.jsonc](../wrangler.jsonc)  | Many attempts from one address                                    |
+| Trap          | `TRAP_FIELD` in [request-form.ts](../src/lib/request-form.ts)  | Programs that fill in every field. They are told that all is well |
+| Fields        | [request-form.ts](../src/lib/request-form.ts)                  | Gaps, long texts and people under 18                              |
+| Turnstile     | [turnstile.ts](../src/security/turnstile.ts)                   | Programs in general                                               |
+| Limit per day | `MAX_REQUESTS_A_DAY` in [limits.ts](../src/security/limits.ts) | A flood from many addresses                                       |
+
+The cheap checks go first: Turnstile costs a request to Cloudflare, and the last step a query to the database.
+The order is in [route.ts](<../src/app/(site)/booking/send/route.ts>).
+
+The browser runs the same rules for the fields before it sends anything. Turnstile loads when a person first
+touches the form, and its widget is visible only when Cloudflare wants a tap.
+
+## Invariants
+
+1. Nothing is saved without a consent, or from a person who gives an age under 18.
+2. If Turnstile does not answer or its secret is missing, nobody passes. The form then offers Telegram.
+3. A token counts only with the action of this form and the host name of this site.
+4. Pressing the button again does not make a second request. The form gives every attempt the same random
+   identifier, which becomes the primary key, so the database itself refuses a copy.
+5. Logs get only the kind of an error. Its text can repeat what the visitor wrote.
+6. The form never loses what was typed: it goes away only after the server has saved the request.
+
+## Decisions and alternatives
+
+- **A route handler, not a Server Action.** The address of an action changes with a build, so a form that was open
+  during a deploy could not be sent. A fixed address also lets the guard name exactly what is open.
+- **Several weak checks, not a strong one.** Turnstile lets some automated browsers through, and [rate limits of
+  Workers](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) are approximate and counted
+  in every Cloudflare location apart. The limit per day in the database closes both gaps.
+- **The limit per day is not exact.** Requests that arrive at the same moment can pass it by a few. An exact one
+  would need a lock, and a few more rows harm nobody.
+- **An IPv6 network counts as one visitor** ([client-key.ts](../src/security/client-key.ts)): a subscriber owns a
+  whole /64 and could take a new address for every attempt.
+
+## Failure modes
+
+| What the visitor reads              | Status | Reason                                                                                                                             |
+| ----------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Too many attempts                   | 429    | The limit of the address. It passes in a minute                                                                                    |
+| Could not check that it is a person | 403    | Turnstile is blocked, did not load, or its secret is wrong                                                                         |
+| The form is closed today            | 503    | The limit per day                                                                                                                  |
+| No connection                       |        | The browser could not reach the site. Noticed by the browser                                                                       |
+| Something broke                     | 503    | The database, or a refusal without an explanation, for example of the guard. The log says `A request was not saved` for the former |
+
+## How it is tested
+
+- [request-form.test.ts](../tests/unit/request-form.test.ts) the rules for the fields,
+  [turnstile.test.ts](../tests/unit/turnstile.test.ts) foreign tokens and an outage,
+  [guard.test.ts](../tests/unit/guard.test.ts) that no other address takes anything.
+- [send-request.test.ts](../tests/int/send-request.test.ts) saving, copies, both limits and the logs.
+- [booking.spec.ts](../tests/e2e/booking.spec.ts) the form in a browser and attacks on the built Worker. The script
+  and the answers of Turnstile are played by the tests, so a change on the side of Cloudflare shows up only on the
+  live site.
+
+## How to change it safely
+
+- A new field needs a rule in `request-form.ts`, a field in [Requests.ts](../src/collections/Requests.ts) and a
+  migration.
+- A new domain has to be added to the widget in the Cloudflare dashboard (Turnstile → the widget → Hostnames) and to
+  `SERVER_URL`. Without either every request is refused.
+- `pnpm dev` uses the [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) of Cloudflare.
+
+Last reviewed: 2026-12-28

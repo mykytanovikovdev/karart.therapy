@@ -1,0 +1,46 @@
+@use 'mixins' as *;
+
+.columns {
+  @include container;
+
+  padding: 40px 0 96px;
+
+  @include desktop {
+    padding-top: 72px;
+  }
+}
+
+.words {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+
+  /* The page is about the form: its heading stays smaller than on the other pages. */
+  h1 {
+    font-size: clamp(32px, 4.8vw, 60px);
+  }
+}
+
+.lead {
+  @include lead;
+}
+
+.meeting {
+  display: grid;
+  gap: 10px;
+  max-width: 30em;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.facts {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.done {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}

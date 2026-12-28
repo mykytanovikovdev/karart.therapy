@@ -41,7 +41,7 @@ Elements that the thread needs are marked with `data-thread` in the sections.
 - **No animation library.** The motion comes down to one softened number. The script weighs 4 KB compressed and
   loads after the page has been painted.
 - **The outline of a picture is one line** that starts on the thread, see
-  [drawings.ts](../src/components/home/drawings.ts). The rest appears with the color.
+  [drawings.ts](../src/components/method/drawings.ts). The rest appears with the color.
 - **The condition of the motion is written twice**, in the styles and in the script, because Turbopack does
   not export values from styles. A unit test compares them.
 
@@ -60,4 +60,4 @@ Elements that the thread needs are marked with `data-thread` in the sections.
 and a screen that became too small.
 Smoothness on a real phone is checked by hand: in Safari and in the browser of Telegram.
 
-Last reviewed: 2026-12-24
+Last reviewed: 2026-12-28

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { SEND_REQUEST_PATH } from '@/lib/paths'
 import { guard } from '@/security/guard'
 import { MAX_ANONYMOUS_BODY, MAX_EDITOR_BODY } from '@/security/limits'
 
@@ -74,6 +75,16 @@ describe('visitors', () => {
     expect(await send(path, { signedIn: true })).toBe('passed')
   })
 
+  it('can send something only to the address of the form', async () => {
+    expect(await send(SEND_REQUEST_PATH, { bodySize: 10 })).toBe('passed')
+    for (const path of ['/', '/booking', '/contacts', `${SEND_REQUEST_PATH}/other`]) {
+      expect(await send(path, { bodySize: 10 })).toBe(403)
+    }
+    for (const method of ['PUT', 'PATCH', 'DELETE']) {
+      expect(await send(SEND_REQUEST_PATH, { method })).toBe(403)
+    }
+  })
+
   it('cannot change a published file', async () => {
     expect(await send('/api/media/file/photo.jpg', { method: 'DELETE' })).toBe(403)
   })
@@ -103,6 +114,7 @@ describe('the technical address', () => {
         expect(await send(path, { host })).toBe(403)
         expect(await send(path, { host, signedIn: true })).toBe('passed')
       }
+      expect(await send(SEND_REQUEST_PATH, { host, bodySize: 10 })).toBe(403)
     },
   )
 
@@ -123,7 +135,7 @@ describe('changes from other sites', () => {
     for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
       expect(await send('/api/media/1', { method, origin, signedIn: true })).toBe(403)
     }
-    expect(await send('/contacts', { bodySize: 10, origin })).toBe(403)
+    expect(await send(SEND_REQUEST_PATH, { bodySize: 10, origin })).toBe(403)
   })
 
   it('are refused without an origin, reading is not', async () => {
@@ -134,8 +146,8 @@ describe('changes from other sites', () => {
 
 describe('request size', () => {
   it('is small for visitors', async () => {
-    expect(await send('/contacts', { bodySize: MAX_ANONYMOUS_BODY })).toBe('passed')
-    expect(await send('/contacts', { bodySize: MAX_ANONYMOUS_BODY + 1 })).toBe(413)
+    expect(await send(SEND_REQUEST_PATH, { bodySize: MAX_ANONYMOUS_BODY })).toBe('passed')
+    expect(await send(SEND_REQUEST_PATH, { bodySize: MAX_ANONYMOUS_BODY + 1 })).toBe(413)
   })
 
   it('fits one photo for an editor and no more', async () => {
@@ -145,7 +157,7 @@ describe('request size', () => {
   })
 
   it('must be known in advance', async () => {
-    expect(await send('/contacts', { bodySize: 'unknown' })).toBe(411)
+    expect(await send(SEND_REQUEST_PATH, { bodySize: 'unknown' })).toBe(411)
     expect(await send('/api/media', { bodySize: 'unknown', signedIn: true })).toBe(411)
   })
 })

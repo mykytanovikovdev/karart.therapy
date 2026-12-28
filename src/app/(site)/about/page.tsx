@@ -47,7 +47,7 @@ export default async function AboutPage() {
       <Breadcrumbs slug="about" title={title} />
       <JsonLd data={profileFacts(site, page)} />
       <Opening title={title} lead={lead} picture={portrait}>
-        <ButtonLink href={pagePaths.contacts}>{ui.booking.full}</ButtonLink>
+        <ButtonLink href={pagePaths.booking}>{ui.booking.full}</ButtonLink>
       </Opening>
       <Statement {...approach} />
       <Section paper="cream">

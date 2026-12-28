@@ -18,7 +18,7 @@
     "ZERO_TRUST_AUD": "4062c48f6f14e3c50e6bd10f99f80314b85514d6e8f09672a5ba3cf7a435eb31",
   },
   // A deploy fails while one of these is not set in Cloudflare
-  "secrets": { "required": ["PAYLOAD_SECRET"] },
+  "secrets": { "required": ["PAYLOAD_SECRET", "TURNSTILE_SECRET_KEY"] },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
@@ -54,6 +54,14 @@
     {
       "binding": "NEXT_INC_CACHE_R2_BUCKET",
       "bucket_name": "karart-therapy-cache",
+    },
+  ],
+  // Requests of visitors from one address, see docs/request-form.md
+  "ratelimits": [
+    {
+      "name": "REQUEST_RATE_LIMITER",
+      "namespace_id": "2003",
+      "simple": { "limit": 3, "period": 60 },
     },
   ],
   // Makes smaller copies of photos for /img

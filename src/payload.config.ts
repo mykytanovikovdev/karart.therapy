@@ -15,6 +15,7 @@ import { Services } from '@/collections/Services'
 import { Users } from '@/collections/Users'
 import { About } from '@/globals/About'
 import { ArtTherapy } from '@/globals/ArtTherapy'
+import { Booking } from '@/globals/Booking'
 import { Contacts } from '@/globals/Contacts'
 import { EventsPage } from '@/globals/EventsPage'
 import { Home } from '@/globals/Home'
@@ -59,6 +60,7 @@ export default buildConfig({
     MethodsPage,
     EventsPage,
     Contacts,
+    Booking,
     ArtTherapy,
     Rules,
     Privacy,
