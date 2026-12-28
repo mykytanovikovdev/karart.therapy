@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 
-import { Bow } from '@/components/booking/Bow'
+import { Envelope } from '@/components/booking/Envelope'
 import { RequestForm } from '@/components/booking/RequestForm'
 import { Paragraphs } from '@/components/page/Paragraphs'
 import { TextLink } from '@/components/page/TextLink'
@@ -53,7 +53,7 @@ export default async function BookingPage() {
                 </div>
               </div>
               <div className={styles.done}>
-                <Bow />
+                <Envelope />
                 <TextLink href={pagePaths.home}>{ui.booking.home}</TextLink>
               </div>
             </>
