@@ -8,11 +8,11 @@ Prove that private data stays private and that the application starts and works 
 
 | Suite   | Covers                                                                                                                                                                                                                                                                                                                                        |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `unit/` | Every rule of the request guard, Access tokens, Turnstile, the fields of the form, removing metadata from photos, the way and the pace of the thread, dates of events, the page cache                                                                                                                                                         |
-| `int/`  | Signing in, what each role may do, drafts and their preview, requests and the address that takes them, uploaded files, photos in use, mistakes that cannot be published                                                                                                                                                                       |
+| `unit/` | Every rule of the request guard, Access tokens, Turnstile, the fields of the form, messages in Telegram, removing metadata from photos, the way and the pace of the thread, dates of events, the page cache                                                                                                                                   |
+| `int/`  | Signing in, what each role may do, drafts and their preview, requests, the address that takes them and messages about them, uploaded files, photos in use, mistakes that cannot be published                                                                                                                                                  |
 | `e2e/`  | The built Worker in the Cloudflare runtime: the admin panel of both roles, attacks, Access, the nightly deletion, publishing without a new build, sizes of photos, the home page with its motion, without it and without scripts, the inner pages, events that are over, the preview of drafts, how much paper a page loads, the request form |
 
-Not covered: visual appearance and the real Turnstile, which the tests play themselves.
+Not covered: visual appearance and the real Turnstile and Telegram, which the tests play themselves.
 
 ## How to run
 
@@ -45,7 +45,7 @@ all migrations to it, so tests never touch development data and also check the m
   the content of a page, something has to be published: that renews the whole site.
 - **The first visit after a publication** may still show the old page, because Next.js opens links in advance and shares
   the render ([page-cache.md](../docs/page-cache.md)). Use `openRenewed` from [site.spec.ts](e2e/site.spec.ts).
-- **Signing in.** Browser tests do not go through Google. [access-server.ts](e2e/access-server.ts) plays
+- **Signing in.** Browser tests do not go through Google. [outside-services.ts](e2e/outside-services.ts) plays
   Cloudflare Access: it signs tokens for `accessHeaders()` and publishes the keys for the Worker.
 - **The rate limit of the form.** Three attempts a minute from one address: a test sends its own `cf-connecting-ip`.
 

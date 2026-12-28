@@ -3,6 +3,7 @@
 // @ts-ignore
 import application from './.open-next/worker.js'
 import { deleteExpiredRequests } from './src/lib/delete-expired-requests'
+import { notifyAboutRest, remindAboutWaiting } from './src/lib/notifications'
 import { getAccessEmail } from './src/security/cloudflare-access'
 import { guard } from './src/security/guard'
 
@@ -15,18 +16,26 @@ async function renewSite(env: CloudflareEnv, ctx: ExecutionContext): Promise<voi
   if (status !== 204) throw new Error(`The site was not renewed: ${status}`)
 }
 
+/** By the schedules of wrangler.jsonc. */
+const tasks: Record<string, (env: CloudflareEnv, ctx: ExecutionContext) => Promise<void>[]> = {
+  '0 1 * * *': (env, ctx) => [deleteExpiredRequests(env.D1), renewSite(env, ctx)],
+  '*/15 * * * *': ({ D1 }) => [notifyAboutRest(D1), remindAboutWaiting(D1)],
+}
+
 const worker: ExportedHandler<CloudflareEnv> = {
   async fetch(request, env, ctx) {
     const isSignedIn = async () => (await getAccessEmail(request.headers)) !== undefined
     return (await guard(request, isSignedIn)) ?? app.fetch(request, env, ctx)
   },
-  async scheduled(_controller, env, ctx) {
+  async scheduled({ cron }, env, ctx) {
+    const start = tasks[cron]
+    if (!start) throw new Error(`Nothing to do on the schedule ${cron}`)
     // One failure must not stop the other task half-way.
-    const results = await Promise.allSettled([deleteExpiredRequests(env.D1), renewSite(env, ctx)])
+    const results = await Promise.allSettled(start(env, ctx))
     const failures = results.flatMap((result) =>
       result.status === 'rejected' ? [result.reason as unknown] : [],
     )
-    if (failures.length > 0) throw new AggregateError(failures, 'The nightly tasks failed.')
+    if (failures.length > 0) throw new AggregateError(failures, `The tasks of ${cron} failed.`)
   },
 }
 

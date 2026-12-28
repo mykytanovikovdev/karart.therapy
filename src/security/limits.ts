@@ -10,5 +10,8 @@ export const MAX_ANONYMOUS_BODY = 32 * KB
 /** For the whole site: the limit for one address does not stop many of them. Real ones are a few a day. */
 export const MAX_REQUESTS_A_DAY = 200
 
+/** Messages in Telegram about single requests. More of them arrive as one summary. */
+export const MAX_NOTIFICATIONS_AN_HOUR = 20
+
 /** Largest request body from a signed-in editor: one file plus its form fields. */
 export const MAX_EDITOR_BODY = MAX_FILE_SIZE + MB

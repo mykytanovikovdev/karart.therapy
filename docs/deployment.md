@@ -43,6 +43,8 @@ uses no secrets, so a pull request from a fork has nothing to steal. Actions are
 | Build API token                      | A token of its own with edit rights to Workers, R2 and D1 only                                      |
 | Worker secret `PAYLOAD_SECRET`       | `openssl rand -hex 32`, passed to `wrangler secret put` through a pipe                              |
 | Worker secret `TURNSTILE_SECRET_KEY` | Turnstile → the widget of the [request form](request-form.md) → Secret Key                          |
+| Worker secret `TELEGRAM_BOT_TOKEN`   | From BotFather, see [notifications.md](notifications.md#how-to-change-it-safely)                    |
+| Worker secret `TELEGRAM_CHAT_ID`     | The person whom the bot writes to                                                                   |
 | Zero Trust → Identity providers      | Google, and One-time PIN as a spare way in                                                          |
 | Worker → Security → Access           | The whole Worker, allowed for the owners' addresses                                                 |
 
@@ -99,6 +101,6 @@ out one deploy later than the code that stopped using it.
   version does not know. Publish it once more.
 - **Old requests are not deleted:** Worker → Settings → Trigger events must list the schedule from
   [wrangler.jsonc](../wrangler.jsonc), and the logs show the error of the last night.
-- **`PAYLOAD_SECRET` or `TURNSTILE_SECRET_KEY` is not set:** the upload is refused.
+- **A secret from `secrets.required` in [wrangler.jsonc](../wrangler.jsonc) is not set:** the upload is refused.
 
 Last reviewed: 2026-12-28

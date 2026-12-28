@@ -13,6 +13,15 @@ const sent = <T extends Field>(field: T, component = 'Answer'): T => ({
   admin: { ...field.admin, components: { Field: `/components/admin/Answer#${component}` } },
 })
 
+/** When the bot wrote about the request, see src/lib/notifications.ts. */
+const mark = (name: string): Field => ({
+  name,
+  type: 'date',
+  index: name === 'notifiedAt',
+  access: { update: () => false },
+  admin: { hidden: true },
+})
+
 const isGiven: CheckboxFieldValidation = (value) =>
   value === true || 'Без согласия заявку сохранять нельзя.'
 
@@ -102,5 +111,7 @@ export const Requests: CollectionConfig = {
       validate: isGiven,
     }),
     sent({ name: 'createdAt', type: 'date', label: 'Когда пришла', index: true }),
+    mark('notifiedAt'),
+    mark('remindedAt'),
   ],
 }

@@ -13,6 +13,7 @@ import type { VisitorRequest } from '@/payload-types'
 import { admin } from '../fixtures'
 
 import { accessHeaders } from './access'
+import { sentMessages, telegram } from './telegram'
 import { person, playTurnstile } from './turnstile'
 
 const answers = {
@@ -82,13 +83,21 @@ test.describe('the form', () => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Спасибо, заявка у\u00a0меня')
     await expect(page.locator('form')).toHaveCount(0)
 
-    expect(await takeRequests(request, baseURL, name)).toEqual([
+    const requests = await takeRequests(request, baseURL, name)
+    expect(requests).toEqual([
       expect.objectContaining({
         contactMethod: 'whatsapp',
         contact: '+995 555 00 00 00',
         status: 'new',
       }),
     ])
+    const url = `${baseURL}/admin/collections/requests/${requests[0]?.id}`
+    const message = expect.objectContaining({
+      chat_id: telegram.chatId,
+      text: `Новая заявка\nИмя: ${name}\nГде удобнее общаться: WhatsApp`,
+      reply_markup: { inline_keyboard: [[{ text: 'Открыть заявку', url }]] },
+    }) as unknown
+    await expect.poll(() => sentMessages(request)).toContainEqual(message)
   })
 
   test('shows that the request is on its way and sends it once', async ({ page }) => {
