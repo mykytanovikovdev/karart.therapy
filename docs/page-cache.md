@@ -24,6 +24,10 @@ editor                  publishes a new text
 The page with the old text looks newer than the publication and stays until the next one. The wrapper
 remembers when the request began to look for the page and stores that time with it.
 
+One visitor may still get the old page: Next.js gives a render that has already begun to everybody who asks for the
+same page meanwhile. It takes a fraction of a second, and the next visit is right, because the shared page
+keeps the time when its rendering began.
+
 ### Pages that do not exist are not stored
 
 Next.js stores a 404 like any page. There is no end of addresses like `/methods/anything`, and [every write to
@@ -39,4 +43,4 @@ address that does not exist. [page-cache.test.ts](../tests/unit/page-cache.test.
 After an update of OpenNext check that both corrections are still needed and still work: replace the wrapper
 with the original cache, and the browser tests must fail.
 
-Last reviewed: 2026-12-27
+Last reviewed: 2026-12-28

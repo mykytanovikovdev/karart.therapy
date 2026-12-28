@@ -33,6 +33,15 @@ test.beforeAll(async ({ playwright, baseURL }) => {
   await request.dispose()
 })
 
+const quickly = expect.configure({ timeout: 1000 })
+
+/** The first visit after a publication may share a render that began before it: docs/page-cache.md. */
+const openRenewed = (page: Page, path: string, check: () => Promise<void>, status = 200) =>
+  expect(async () => {
+    expect((await page.goto(path))?.status()).toBe(status)
+    await check()
+  }).toPass({ timeout: 10_000 })
+
 async function expectPhotos(page: Page) {
   for (const image of await page.locator('img:visible').all()) {
     await image.scrollIntoViewIfNeeded()
@@ -300,8 +309,7 @@ test.describe('an inner page', () => {
       expect((await page.request.post(address, { data, headers })).ok()).toBe(true)
     }
     await save({ payment: { ...before, text: null } })
-    await page.goto('/prices')
-    await expect(payment).toHaveCount(0)
+    await openRenewed(page, '/prices', () => quickly(payment).toHaveCount(0))
     await save({ payment: before })
   })
 
@@ -383,15 +391,13 @@ test.describe('events', () => {
       text: 'Выдуманная встреча.',
     })
     const event = page.getByRole('heading', { name: 'Скоро закончится' })
-    await page.goto('/events')
-    await expect(event).toBeVisible()
+    await openRenewed(page, '/events', () => quickly(event).toBeVisible())
 
     await page.waitForTimeout(Math.max(0, endsAt - Date.now()) + 100)
     await page.goto('/events')
     await expect(event).toBeVisible()
     expect((await page.request.get('/cdn-cgi/handler/scheduled')).ok()).toBe(true)
-    await page.goto('/events')
-    await expect(event).toHaveCount(0)
+    await openRenewed(page, '/events', () => quickly(event).toHaveCount(0))
   })
 
   test('may be absent: the page says what to do', async ({ page }) => {
@@ -399,7 +405,7 @@ test.describe('events', () => {
     const headers = await accessHeaders(page.request, admin.email)
     const upcoming = `where[endsAt][greater_than]=${new Date().toISOString()}`
     const found = await page.request.get(
-      `/api/events?where[_status][equals]=published&${upcoming}`,
+      `/api/events?limit=0&where[_status][equals]=published&${upcoming}`,
       {
         headers,
       },
@@ -408,8 +414,8 @@ test.describe('events', () => {
     expect(docs.length).toBeGreaterThan(0)
 
     for (const { id } of docs) await change(page, 'patch', `/${id}`, { _status: 'draft' })
-    await page.goto('/events')
-    await expect(page.getByRole('heading', { name: /^Пока ничего\sнет/ })).toBeVisible()
+    const nothing = page.getByRole('heading', { name: /^Пока ничего\sнет/ })
+    await openRenewed(page, '/events', () => quickly(nothing).toBeVisible())
     for (const { id } of docs) await change(page, 'patch', `/${id}`, { _status: 'published' })
   })
 
@@ -431,8 +437,7 @@ test('a change in the admin panel is on the site without a new build', async ({
   const heading = page.getByRole('heading', { level: 1 })
 
   await save({ title: 'Правила', _status: 'published' })
-  expect((await page.goto('/rules'))?.status()).toBe(200)
-  await expect(heading).toHaveText('Правила')
+  await openRenewed(page, '/rules', () => quickly(heading).toHaveText('Правила'))
   await expect(page).toHaveTitle(/^Правила — /)
 
   // Telegram and Instagram open the picture without an account.
@@ -445,11 +450,10 @@ test('a change in the admin panel is on the site without a new build', async ({
   await expect(heading).toHaveText('Правила')
 
   await save({ _status: 'draft' })
-  expect((await page.goto('/rules'))?.status()).toBe(404)
+  await openRenewed(page, '/rules', () => quickly(heading).toHaveText('Такой страницы нет'), 404)
 
   await save({ title: 'Правила работы', _status: 'published' })
-  expect((await page.goto('/rules'))?.status()).toBe(200)
-  await expect(heading).toHaveText('Правила работы')
+  await openRenewed(page, '/rules', () => quickly(heading).toHaveText('Правила работы'))
 })
 
 test('a visit at the moment of a publication does not bring the old page back', async ({
