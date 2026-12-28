@@ -25,6 +25,8 @@ The order is in [route.ts](<../src/app/(site)/booking/send/route.ts>).
 
 The browser runs the same rules for the fields before it sends anything.
 
+After the request is saved, a bot writes about it in Telegram: [notifications.md](notifications.md).
+
 Turnstile needs several seconds on a phone, so it loads and does its check when a person first touches the form, not
 after the button. The token waits for up to four minutes, and an older one is replaced. The widget is visible only
 when Cloudflare wants a tap ([turnstile.ts](../src/components/booking/turnstile.ts)).

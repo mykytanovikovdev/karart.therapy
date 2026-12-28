@@ -3,10 +3,12 @@ import { getPayload, type Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { POST } from '@/app/(site)/booking/send/route'
+import { notifyAbout } from '@/lib/notifications'
 import { MAX_REQUESTS_A_DAY } from '@/security/limits'
 import { isHuman } from '@/security/turnstile'
 
 vi.mock('@/security/turnstile', () => ({ isHuman: vi.fn() }))
+vi.mock('@/lib/notifications', () => ({ notifyAbout: vi.fn() }))
 
 const answers = {
   name: 'Мария Выдуманная',
@@ -40,6 +42,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   vi.mocked(isHuman).mockResolvedValue(true)
+  vi.mocked(notifyAbout).mockReset().mockResolvedValue()
   await payload.delete({ collection: 'requests', where: {} })
 })
 
@@ -77,6 +80,19 @@ describe('a request from the form', () => {
     expect(await saved()).toHaveLength(1)
   })
 
+  it('is announced after it is saved, and the visitor does not wait for that', async () => {
+    vi.mocked(notifyAbout).mockReturnValue(new Promise(() => undefined))
+    expect(await send()).toMatchObject({ outcome: 'sent' })
+    const [request] = await saved()
+    expect(notifyAbout).toHaveBeenCalledExactlyOnceWith(expect.anything(), request?.id)
+  })
+
+  it('is taken even when it cannot be announced', async () => {
+    vi.spyOn(console, 'error').mockReturnValue()
+    vi.mocked(notifyAbout).mockRejectedValue(new Error('No database'))
+    expect(await send()).toMatchObject({ outcome: 'sent' })
+  })
+
   it('does not choose its own address', async () => {
     await send({ id: '1' })
     expect((await saved())[0]?.id).toMatch(/^[\da-f-]{36}$/)
@@ -91,6 +107,7 @@ describe('a request from the form', () => {
     vi.mocked(isHuman).mockResolvedValue(false)
     expect(await send()).toMatchObject({ status: 403, outcome: 'notChecked' })
     expect(await saved()).toHaveLength(0)
+    expect(notifyAbout).not.toHaveBeenCalled()
   })
 
   it('is refused when it is not a form', async () => {
@@ -109,6 +126,7 @@ describe('a request from the form', () => {
     const count = vi.spyOn(payload, 'count')
     count.mockResolvedValueOnce({ totalDocs: MAX_REQUESTS_A_DAY })
     expect(await send()).toMatchObject({ status: 503, outcome: 'closed' })
+    expect(notifyAbout).not.toHaveBeenCalled()
     count.mockResolvedValueOnce({ totalDocs: MAX_REQUESTS_A_DAY - 1 })
     expect(await send()).toMatchObject({ outcome: 'sent' })
   })

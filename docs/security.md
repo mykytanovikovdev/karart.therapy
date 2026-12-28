@@ -75,6 +75,8 @@ A request holds a name, a contact and sometimes a few words about the reason, wh
   [logger.ts](../src/lib/logger.ts) leaves them out. A name typed into the search of the admin panel is a part
   of the address, so [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
   keep it for several days.
+- **Telegram learns only the name and the way to answer.** [notifications.md](notifications.md) describes the bot and
+  its token.
 - **The address of a request is random.** A number would go to the next visitor after a deletion.
 - **The button that answers a visitor is a link made of text typed by a stranger.**
   [contact-link.ts](../src/lib/contact-link.ts) builds it only from what is surely a name, a number or an

@@ -9,6 +9,7 @@ import { admin } from '../fixtures'
 
 import { accessHeaders } from './access'
 import { renewSite } from './renew-site'
+import { EVERY_NIGHT, runSchedule } from './schedule'
 
 /** Playwright cannot override the Host header, so this goes through node:http. */
 function open(
@@ -393,7 +394,7 @@ test.describe('events', () => {
     await page.waitForTimeout(Math.max(0, endsAt - Date.now()) + 100)
     await page.goto('/events')
     await expect(event).toBeVisible()
-    expect((await page.request.get('/cdn-cgi/handler/scheduled')).ok()).toBe(true)
+    await runSchedule(page.request, EVERY_NIGHT)
     await openRenewed(page, '/events', () => quickly(event).toHaveCount(0))
   })
 
@@ -419,7 +420,7 @@ test.describe('events', () => {
   test('are renewed at night together with the whole site', async ({ request }) => {
     const visit = async () => (await request.get('/about')).headers()['x-nextjs-cache']
     await expect.poll(visit).toBe('HIT')
-    expect((await request.get('/cdn-cgi/handler/scheduled')).ok()).toBe(true)
+    await runSchedule(request, EVERY_NIGHT)
     expect(await visit()).toBe('MISS')
   })
 

@@ -18,7 +18,14 @@
     "ZERO_TRUST_AUD": "4062c48f6f14e3c50e6bd10f99f80314b85514d6e8f09672a5ba3cf7a435eb31",
   },
   // A deploy fails while one of these is not set in Cloudflare
-  "secrets": { "required": ["PAYLOAD_SECRET", "TURNSTILE_SECRET_KEY"] },
+  "secrets": {
+    "required": [
+      "PAYLOAD_SECRET",
+      "TURNSTILE_SECRET_KEY",
+      "TELEGRAM_BOT_TOKEN",
+      "TELEGRAM_CHAT_ID",
+    ],
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",
@@ -26,8 +33,8 @@
   // A normal request takes a few milliseconds. The limit stops one that got stuck or was made to
   // be expensive; the platform default is 30 seconds.
   "limits": { "cpu_ms": 5000 },
-  // Every night: requests older than their lifetime are deleted
-  "triggers": { "crons": ["0 1 * * *"] },
+  // Every night and every 15 minutes. What happens then is in worker.ts, by the same strings
+  "triggers": { "crons": ["0 1 * * *", "*/15 * * * *"] },
   "observability": {
     "enabled": true,
     "logs": { "enabled": true },

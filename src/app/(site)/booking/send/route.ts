@@ -2,6 +2,7 @@ import config from '@payload-config'
 import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 
 import { getCloudflare } from '@/lib/cloudflare'
+import { notifyAbout } from '@/lib/notifications'
 import {
   findMistakes,
   hasMistakes,
@@ -44,7 +45,7 @@ async function save(
   try {
     await payload.create({
       collection: 'requests',
-      data: { ...answers, id: UUID.test(id) ? id : crypto.randomUUID(), status: 'new' },
+      data: { ...answers, id, status: 'new' },
     })
     return 'sent'
   } catch (error) {
@@ -55,9 +56,15 @@ async function save(
   }
 }
 
+/** The visitor does not wait for it, and the schedule in worker.ts repeats what has failed. */
+const notify = (db: D1Database, id: string) =>
+  notifyAbout(db, id).catch((error: unknown) => {
+    console.error('Nobody was told about a request', error instanceof Error ? error.name : '')
+  })
+
 /** Takes a request from the form. The order of the checks: docs/request-form.md. */
 export async function POST(request: Request): Promise<Response> {
-  const { env } = await getCloudflare()
+  const { env, ctx } = await getCloudflare()
   const address = request.headers.get('cf-connecting-ip') ?? ''
   const { success } = await env.REQUEST_RATE_LIMITER.limit({ key: clientKey(address) })
   if (!success) return reply({ outcome: 'tooOften' })
@@ -72,8 +79,12 @@ export async function POST(request: Request): Promise<Response> {
   if (!(await isHuman(readText(form, TOKEN_FIELD), address)))
     return reply({ outcome: 'notChecked' })
 
+  const attempt = readText(form, 'id')
+  const id = UUID.test(attempt) ? attempt : crypto.randomUUID()
   try {
-    return reply({ outcome: await save(readText(form, 'id'), { ...answers, contactMethod }) })
+    const outcome = await save(id, { ...answers, contactMethod })
+    if (outcome === 'sent') ctx.waitUntil(notify(env.D1, id))
+    return reply({ outcome })
   } catch (error) {
     // Only the kind of the error: its text may repeat what the visitor wrote.
     console.error('A request was not saved', error instanceof Error ? error.name : '')

@@ -185,6 +185,17 @@ export const ui = {
       email: 'Написать письмо',
     },
   },
+  /** Messages of the bot in Telegram. */
+  notifications: {
+    arrived: { one: 'Новая заявка', many: (count: number) => `Новых заявок: ${count}` },
+    waiting: {
+      one: 'Заявка ждёт ответа больше суток',
+      many: (count: number) => `Заявок ждут ответа больше суток: ${count}`,
+    },
+    details: (name: string, method: string) => `Имя: ${name}\nГде удобнее общаться: ${method}`,
+    open: 'Открыть заявку',
+    openAll: 'Открыть заявки',
+  },
   focalPoint: {
     label: 'Главное на фото',
     hint: 'Коснитесь самого важного места, например лица. Оно останется в кадре, когда фото обрежется.',

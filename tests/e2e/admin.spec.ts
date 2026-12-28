@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { unstable_readConfig } from 'wrangler'
 
 import type { EventItem, VisitorRequest } from '@/payload-types'
 
@@ -6,6 +7,8 @@ import { admin, jpeg } from '../fixtures'
 import { photoFromPhone } from '../photo-from-phone'
 
 import { accessHeaders } from './access'
+import { EVERY_NIGHT, runSchedule } from './schedule'
+import { sentMessages } from './telegram'
 
 async function signIn(page: Page, email: string) {
   await page.setExtraHTTPHeaders(await accessHeaders(page.request, email))
@@ -197,8 +200,16 @@ test('requests older than 90 days are deleted at night', async ({ request }, tes
   }
 
   expect(await names()).toEqual(['Иван Примеров', 'Мария Выдуманная', 'Старая заявка'])
-  expect((await request.get('/cdn-cgi/handler/scheduled')).ok()).toBe(true)
+  await runSchedule(request, EVERY_NIGHT)
   expect(await names()).toEqual(['Иван Примеров', 'Мария Выдуманная'])
+})
+
+test('every schedule has its tasks, and one tells about a request once', async ({ request }) => {
+  const { crons = [] } = unstable_readConfig({ config: 'wrangler.jsonc' }).triggers
+  expect(crons).toContain(EVERY_NIGHT)
+  for (const cron of crons) await runSchedule(request, cron)
+  const texts = (await sentMessages(request)).map(({ text }) => text)
+  expect(texts.filter((text) => text.includes('Мария Выдуманная'))).toHaveLength(1)
 })
 
 test('the start page leads to everyday tasks and says where things are', async ({ page }) => {

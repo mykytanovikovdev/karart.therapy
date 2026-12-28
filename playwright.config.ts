@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 import { access } from './tests/e2e/access'
+import { telegram } from './tests/e2e/telegram'
 import { turnstile } from './tests/e2e/turnstile'
 import { admin } from './tests/fixtures'
 
@@ -23,7 +24,7 @@ export default defineConfig({
     { name: 'desktop', use: { ...devices['Desktop Chrome'] }, dependencies: ['phone'] },
   ],
   webServer: [
-    { command: 'node tests/e2e/access-server.ts', url: `${access.issuer}/cdn-cgi/access/certs` },
+    { command: 'node tests/e2e/outside-services.ts', url: `${access.issuer}/cdn-cgi/access/certs` },
     {
       command: [
         `rm -rf ${state}`,
@@ -34,6 +35,8 @@ export default defineConfig({
         `pnpm exec opennextjs-cloudflare preview -- --local --port ${port} --persist-to ${state}` +
           ` --var PAYLOAD_SECRET:${secret} --var SERVER_URL:${url}` +
           ` --var TURNSTILE_SECRET_KEY:${turnstile.secret} --var TURNSTILE_VERIFY_URL:${turnstile.verifyUrl}` +
+          ` --var TELEGRAM_BOT_TOKEN:${telegram.token} --var TELEGRAM_CHAT_ID:${telegram.chatId}` +
+          ` --var TELEGRAM_API_URL:${telegram.apiUrl}` +
           ` --var ZERO_TRUST_TEAM_DOMAIN:${access.issuer} --var ZERO_TRUST_AUD:${access.audience}` +
           ' --show-interactive-dev-session=false --log-level warn',
       ].join(' && '),

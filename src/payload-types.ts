@@ -171,6 +171,8 @@ export interface VisitorRequest {
   gender?: ('female' | 'male' | 'other') | null;
   consent: boolean;
   createdAt: string;
+  notifiedAt?: string | null;
+  remindedAt?: string | null;
   updatedAt: string;
 }
 /**
@@ -462,6 +464,8 @@ export interface RequestsSelect<T extends boolean = true> {
   gender?: T;
   consent?: T;
   createdAt?: T;
+  notifiedAt?: T;
+  remindedAt?: T;
   updatedAt?: T;
 }
 /**
