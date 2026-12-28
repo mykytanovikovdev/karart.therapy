@@ -18,3 +18,19 @@
 .template-default .collection-list :is(#heading-_select, .cell-_select) {
   display: none;
 }
+
+/* Payload scrolls this row sideways on a phone, and the button that publishes would be out of sight. */
+@media (width < 600px) {
+  .doc-controls .doc-controls__controls-wrapper {
+    height: auto;
+    padding-block: 8px;
+  }
+
+  .doc-controls .doc-controls__controls {
+    flex-wrap: wrap;
+
+    &::after {
+      display: none;
+    }
+  }
+}
