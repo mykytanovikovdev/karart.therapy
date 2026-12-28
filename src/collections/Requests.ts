@@ -1,5 +1,6 @@
 import type { CheckboxFieldValidation, CollectionConfig, Field } from 'payload'
 
+import { ui } from '@/content/ui.ru'
 import { REQUEST_LIFETIME_DAYS } from '@/lib/delete-expired-requests'
 
 import { ADULT_AGE, MAX_AGE, MAX_LENGTH } from '@/lib/request-form'
@@ -34,7 +35,7 @@ export const Requests: CollectionConfig = {
   admin: {
     group: 'Посетители',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'status', 'createdAt', 'contactMethod'],
+    defaultColumns: ['name', 'status', 'purpose', 'createdAt'],
     description:
       'Сюда приходят заявки из формы на сайте. Когда ответите человеку, отметьте заявку обработанной и сохраните. ' +
       `Через ${REQUEST_LIFETIME_DAYS} дней после отправки заявка удаляется сама.`,
@@ -57,6 +58,14 @@ export const Requests: CollectionConfig = {
       ],
     },
     sent({ name: 'name', type: 'text', label: 'Имя', required: true, maxLength: MAX_LENGTH.name }),
+    // A text, not a relation: the date that a person agreed to stays when the event changes or is deleted.
+    sent({
+      name: 'purpose',
+      type: 'text',
+      label: 'На что записывается',
+      required: true,
+      defaultValue: ui.booking.introduction,
+    }),
     sent({
       name: 'contactMethod',
       type: 'select',
@@ -83,7 +92,6 @@ export const Requests: CollectionConfig = {
       name: 'preferredTime',
       type: 'text',
       label: 'Когда удобно встречаться',
-      required: true,
       maxLength: MAX_LENGTH.preferredTime,
     }),
     sent({

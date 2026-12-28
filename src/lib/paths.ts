@@ -18,6 +18,9 @@ export const METHOD_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 export const methodPath = (slug: string): string => `${pagePaths['methods-page']}/${slug}`
 
+/** The page where a person books a place at an event. */
+export const eventBookingPath = (id: number): string => `${pagePaths.booking}/${id}`
+
 /** Where the form sends a request: the only address where a visitor may send anything. */
 export const SEND_REQUEST_PATH = `${pagePaths.booking}/send`
 

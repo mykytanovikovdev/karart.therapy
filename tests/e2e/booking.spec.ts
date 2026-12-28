@@ -100,6 +100,46 @@ test.describe('the form', () => {
     await expect.poll(() => sentMessages(request)).toContainEqual(message)
   })
 
+  test('takes a request for an event without asking about the time', async ({
+    page,
+    request,
+    baseURL,
+  }, testInfo) => {
+    const name = `Встреча ${testInfo.project.name}`
+    await playTurnstile(page, person)
+    await page.goto('/events')
+    const event = page.locator('main li').filter({ hasText: 'Будущая встреча' })
+    await event.getByRole('link', { name: 'Записаться' }).click()
+    await expect(page).toHaveURL(/\/booking\/\d+$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Записаться на\u00a0встречу')
+    await expect(page.getByText('Будущая встреча')).toBeVisible()
+    await expect(page.locator('main').getByText('Выдуманная улица')).toBeVisible()
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+
+    await page.getByLabel('Как тебя зовут').fill(name)
+    await page.getByLabel('Твой ник или номер в Telegram').fill('@example_name')
+    await page.getByRole('checkbox').check()
+    await expect(page.getByLabel('Когда тебе удобно встречаться')).toHaveCount(0)
+    await sendButton(page).click()
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Спасибо, заявка у\u00a0меня')
+    expect(await takeRequests(request, baseURL, name)).toEqual([
+      expect.objectContaining({
+        purpose: expect.stringMatching(/^Будущая встреча, \d+ .+, 12:00–15:00$/),
+        preferredTime: null,
+      }),
+    ])
+  })
+
+  test('is closed for an event that is over', async ({ page }) => {
+    const response = await page.goto('/booking/999999')
+    expect(response?.status()).toBe(404)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      /^Запись на\sэту встречу закрыта/,
+    )
+    await page.locator('main').getByRole('link', { name: 'Смотреть анонсы' }).click()
+    await expect(page).toHaveURL('/events')
+  })
+
   test('shows that the request is on its way and sends it once', async ({ page }) => {
     await playTurnstile(page, person)
     const waiting: Route[] = []
@@ -149,6 +189,7 @@ test.describe('the form', () => {
     const refusals = [
       { json: { outcome: 'tooOften' }, text: 'Подожди минуту' },
       { json: { outcome: 'closed' }, text: 'форма больше не\u00a0принимает заявки' },
+      { json: { outcome: 'eventClosed' }, text: 'Запись на\u00a0эту встречу закрыта' },
       { json: { outcome: 'unavailable' }, text: 'на\u00a0сайте что-то сломалось' },
       // The guard, and then Cloudflare itself.
       { json: { errors: [] }, text: 'на\u00a0сайте что-то сломалось' },

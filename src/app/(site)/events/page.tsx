@@ -9,9 +9,10 @@ import { ButtonLink } from '@/components/site/ButtonLink'
 import { PageIntro } from '@/components/site/PageIntro'
 import { ui } from '@/content/ui.ru'
 import { getPage, getSite, getUpcomingEvents } from '@/lib/content'
+import { isBookable } from '@/lib/event-booking'
 import { formatEventDay, formatEventTime } from '@/lib/event-date'
 import { pageMetadata } from '@/lib/metadata'
-import { pagePaths } from '@/lib/paths'
+import { eventBookingPath } from '@/lib/paths'
 import { typograph } from '@/lib/typograph'
 
 import styles from './page.module.scss'
@@ -51,7 +52,9 @@ export default async function EventsPage() {
                       {place && <span>{typograph(place)}</span>}
                     </p>
                     <Paragraphs text={event.text} />
-                    <ButtonLink href={pagePaths.contacts}>{ui.booking.short}</ButtonLink>
+                    {isBookable(event) && (
+                      <ButtonLink href={eventBookingPath(event.id)}>{ui.booking.short}</ButtonLink>
+                    )}
                   </div>
                 </article>
               </li>

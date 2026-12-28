@@ -112,6 +112,7 @@ const requests: RequiredDataFromCollectionSlug<'requests'>[] = [
   {
     status: 'new',
     name: 'Мария Выдуманная',
+    purpose: 'Знакомство',
     contactMethod: 'telegram',
     contact: '@example_name',
     preferredTime: 'По будням после 18:00',
@@ -124,6 +125,7 @@ const requests: RequiredDataFromCollectionSlug<'requests'>[] = [
   {
     status: 'processed',
     name: 'Иван Примеров',
+    purpose: 'Будущая встреча, 11 января, понедельник, 12:00–15:00',
     contactMethod: 'phone',
     contact: '+995 555 00 00 00',
     preferredTime: 'В субботу утром',
@@ -133,6 +135,7 @@ const requests: RequiredDataFromCollectionSlug<'requests'>[] = [
   {
     status: 'processed',
     name: 'Старая заявка',
+    purpose: 'Знакомство',
     contactMethod: 'email',
     contact: 'old@example.com',
     preferredTime: 'В любой день',

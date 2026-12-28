@@ -163,9 +163,10 @@ export interface VisitorRequest {
   id: string;
   status: 'new' | 'processed';
   name: string;
+  purpose: string;
   contactMethod: 'telegram' | 'whatsapp' | 'phone' | 'email';
   contact: string;
-  preferredTime: string;
+  preferredTime?: string | null;
   message?: string | null;
   age?: number | null;
   gender?: ('female' | 'male' | 'other') | null;
@@ -456,6 +457,7 @@ export interface RequestsSelect<T extends boolean = true> {
   id?: T;
   status?: T;
   name?: T;
+  purpose?: T;
   contactMethod?: T;
   contact?: T;
   preferredTime?: T;

@@ -4,6 +4,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 
 import { POST } from '@/app/(site)/booking/send/route'
 import { notifyAbout } from '@/lib/notifications'
+import type { EventItem } from '@/payload-types'
 import { MAX_REQUESTS_A_DAY } from '@/security/limits'
 import { isHuman } from '@/security/turnstile'
 
@@ -34,6 +35,26 @@ async function send(changes: Record<string, string> = {}, address = `203.0.113.$
   return { status: response.status, ...(await response.json<{ outcome: string }>()) }
 }
 
+const hoursFromNow = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString()
+
+const createEvent = async (changes: Partial<EventItem> = {}) => {
+  const event = await payload.create({
+    collection: 'events',
+    data: {
+      _status: 'published',
+      title: 'Группа',
+      startsAt: '2099-01-16T14:00:00.000Z',
+      startsAt_tz: 'Asia/Tbilisi',
+      endsAt: '2099-01-16T17:00:00.000Z',
+      endsAt_tz: 'Asia/Tbilisi',
+      price: 80,
+      text: 'Выдуманная встреча.',
+      ...changes,
+    },
+  })
+  return String(event.id)
+}
+
 const saved = async () => (await payload.find({ collection: 'requests', limit: 0 })).docs
 
 beforeAll(async () => {
@@ -52,6 +73,7 @@ afterEach(() => {
 
 afterAll(async () => {
   await payload.delete({ collection: 'requests', where: {} })
+  await payload.delete({ collection: 'events', where: {} })
   await payload.destroy()
 })
 
@@ -66,6 +88,7 @@ describe('a request from the form', () => {
       name: answers.name,
       contact: answers.contact,
       message: 'Private',
+      purpose: 'Знакомство',
       status: 'new',
       consent: true,
     })
@@ -145,5 +168,32 @@ describe('a request from the form', () => {
     for (const secret of [answers.name, answers.contact, answers.message]) {
       expect(JSON.stringify(lines.map(String))).not.toContain(secret)
     }
+  })
+})
+
+describe('a request for an event', () => {
+  it('keeps the name and the date from the database, whatever becomes of the event', async () => {
+    const event = await createEvent()
+    expect(await send({ event, preferredTime: '' })).toMatchObject({ outcome: 'sent' })
+    await payload.delete({ collection: 'events', id: event })
+    expect(await saved()).toEqual([
+      expect.objectContaining({
+        purpose: 'Группа, 16 января, пятница, 18:00–21:00',
+        preferredTime: null,
+      }),
+    ])
+  })
+
+  it('is refused when the event has begun, is not published or does not exist', async () => {
+    const begun = { startsAt: hoursFromNow(-0.1), endsAt: hoursFromNow(3) }
+    for (const event of [
+      await createEvent(begun),
+      await createEvent({ _status: 'draft' }),
+      '999999',
+      'Группа',
+    ]) {
+      expect(await send({ event })).toMatchObject({ status: 410, outcome: 'eventClosed' })
+    }
+    expect(await saved()).toHaveLength(0)
   })
 })
