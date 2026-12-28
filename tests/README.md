@@ -9,7 +9,7 @@ Prove that private data stays private and that the application starts and works 
 | Suite   | Covers                                                                                                                                                                                                                                                                  |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `unit/` | Every rule of the request guard, Access tokens, removing metadata from photos, the way and the pace of the thread                                                                                                                                                       |
-| `int/`  | Signing in, what each role may do, drafts, requests, uploaded files, photos in use, mistakes that cannot be published                                                                                                                                                   |
+| `int/`  | Signing in, what each role may do, drafts and their preview, requests, uploaded files, photos in use, mistakes that cannot be published                                                                                                                                 |
 | `e2e/`  | The built Worker in the Cloudflare runtime: the admin panel of both roles, attacks, Access, the nightly deletion, publishing without a new build, sizes of photos, the home page with its motion, without it and without scripts, the inner pages, events that are over |
 
 Not covered yet: the contact form and visual appearance. They arrive together
@@ -40,11 +40,13 @@ all migrations to it, so tests never touch development data and also check the m
 ## What makes tests flaky
 
 - **Parallel files.** Every integration test file starts its own Miniflare on the same SQLite file,
-  so files run one at a time.
+  so files run one at a time, in no fixed order. A file deletes the accounts and entries that another one could meet.
 - **An old build.** E2e tests use whatever is in `.open-next`. Build first.
 - **Pages from another database.** A build renders pages from the development database. Before a test reads
   the content of a page, something has to be published: that renews the whole site.
+- **The first visit after a publication** may still show the old page, because Next.js opens links in advance and shares
+  the render ([page-cache.md](../docs/page-cache.md)). Use `openRenewed` from [site.spec.ts](e2e/site.spec.ts).
 - **Signing in.** Browser tests do not go through Google. [access-server.ts](e2e/access-server.ts) plays
   Cloudflare Access: it signs tokens for `accessHeaders()` and publishes the keys for the Worker.
 
-Last reviewed: 2026-12-27
+Last reviewed: 2026-12-28

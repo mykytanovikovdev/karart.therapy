@@ -2,7 +2,8 @@ import type { Field, GlobalConfig } from 'payload'
 
 import { publishedOrSignedIn, signedIn } from '@/collections/access'
 import { line, paragraphs } from '@/fields'
-import type { PageSlug } from '@/lib/paths'
+import { previewButton } from '@/components/admin/preview-button'
+import { pagePaths, type PageSlug } from '@/lib/paths'
 
 interface Page {
   slug: PageSlug
@@ -31,9 +32,12 @@ export const page = ({
     group: 'Сайт',
     description,
     hideAPIURL: true,
-    components: isPermanent
-      ? { elements: { UnpublishButton: '/components/admin/PermanentPage#PermanentPage' } }
-      : undefined,
+    components: {
+      elements: {
+        beforeDocumentControls: [previewButton(pagePaths[slug])],
+        UnpublishButton: isPermanent ? '/components/admin/PermanentPage#PermanentPage' : undefined,
+      },
+    },
   },
   access: { read: publishedOrSignedIn, readVersions: signedIn, update: signedIn },
   versions: { max: 20, drafts: true },

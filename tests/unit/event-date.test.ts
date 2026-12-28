@@ -8,3 +8,9 @@ it('the date and the time of an event are those of the office', () => {
   expect(formatEventDay(event)).toBe('17 января')
   expect(formatEventTime(event)).toBe('воскресенье, 01:30–05:00')
 })
+
+it('a missing date of a draft is replaced with the words about it', () => {
+  const event = { startsAt: 'no start', endsAt: '2027-01-17T01:00:00.000Z' }
+  expect(formatEventDay(event)).toBe('no start')
+  expect(formatEventTime(event)).toBe('no start, no start–05:00')
+})

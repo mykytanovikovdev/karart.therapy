@@ -8,10 +8,12 @@ const day = inBatumi({ day: 'numeric', month: 'long' })
 const weekday = inBatumi({ weekday: 'long' })
 const time = inBatumi({ hour: '2-digit', minute: '2-digit' })
 
-export const formatEventDay = ({ startsAt }: Pick<EventItem, 'startsAt'>): string =>
-  day.format(new Date(startsAt))
+/** In a draft the date may be missing, and the words about that stay: see fillGaps in preview.ts. */
+const format = (formatter: Intl.DateTimeFormat, date: string): string =>
+  Number.isNaN(Date.parse(date)) ? date : formatter.format(new Date(date))
 
-export function formatEventTime({ startsAt, endsAt }: Pick<EventItem, 'startsAt' | 'endsAt'>) {
-  const [start, end] = [new Date(startsAt), new Date(endsAt)]
-  return `${weekday.format(start)}, ${time.format(start)}–${time.format(end)}`
-}
+export const formatEventDay = ({ startsAt }: Pick<EventItem, 'startsAt'>): string =>
+  format(day, startsAt)
+
+export const formatEventTime = ({ startsAt, endsAt }: Pick<EventItem, 'startsAt' | 'endsAt'>) =>
+  `${format(weekday, startsAt)}, ${format(time, startsAt)}–${format(time, endsAt)}`

@@ -10,7 +10,7 @@ import { Thread } from '@/components/home/thread/Thread'
 import { JsonLd } from '@/components/site/JsonLd'
 import { PageIntro } from '@/components/site/PageIntro'
 import { ui } from '@/content/ui.ru'
-import { getFirstMeeting, getPage, getSite, isLoaded } from '@/lib/content'
+import { getFirstMeeting, getMethods, getPage, getSite, isLoaded } from '@/lib/content'
 import { withFirstMeeting } from '@/lib/first-meeting'
 import { toLines } from '@/lib/lines'
 import { pageMetadata } from '@/lib/metadata'
@@ -21,15 +21,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [page, site, firstMeeting] = await Promise.all([
+  const [page, site, allMethods, firstMeeting] = await Promise.all([
     getPage('home'),
     getSite(),
+    getMethods(),
     getFirstMeeting(),
   ])
   if (!page) return <PageIntro title={ui.placeholder.title} lead={ui.placeholder.text} />
 
   const { requests, artTherapy, start, closing } = page
-  const methods = page.methods.items.filter(isLoaded)
+  const methods = page.methods.items.flatMap(
+    (item) => allMethods.find(({ id }) => id === (isLoaded(item) ? item.id : item)) ?? [],
+  )
 
   return (
     <>

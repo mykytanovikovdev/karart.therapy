@@ -50,7 +50,8 @@ the local database. The branch depends on `NODE_ENV`, and a build removes it.
 Pages, services, methods and events have drafts. Payload returns them to anyone who adds `?draft=true` unless
 the access rule itself asks for published content, so everything with drafts uses `publishedOrSignedIn` from
 [src/collections/access.ts](../src/collections/access.ts). The Local API skips access rules: a page of the
-site has to pass `overrideAccess: false`.
+site has to pass `overrideAccess: false`. An editor sees drafts on the site through the [preview](preview.md), which
+checks the account for every page.
 
 ## Requests from visitors
 
@@ -138,7 +139,8 @@ Static files (scripts, styles) are served before the Worker and are covered by A
   removing metadata from photos.
 - [tests/int/access.test.ts](../tests/int/access.test.ts) covers signing in, both roles and photos,
   [requests.test.ts](../tests/int/requests.test.ts) requests of visitors and their deletion,
-  [content.test.ts](../tests/int/content.test.ts) drafts, documents and mistakes in content.
+  [content.test.ts](../tests/int/content.test.ts) drafts, documents and mistakes in content,
+  [preview.test.ts](../tests/int/preview.test.ts) who sees drafts on the site.
 - [tests/e2e/security.spec.ts](../tests/e2e/security.spec.ts) attacks the built Worker: entering without
   Access or with a forged identity, changes from another site, oversized bodies, going around the guard.
 
@@ -149,4 +151,4 @@ Static files (scripts, styles) are served before the Worker and are covered by A
 - When visitors need an API address, allow the exact method and path in `isPublic` of the guard.
 - After any change here, break the rule by hand and make sure a test fails.
 
-Last reviewed: 2026-12-27
+Last reviewed: 2026-12-28

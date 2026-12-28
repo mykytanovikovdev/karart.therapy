@@ -5,6 +5,8 @@ import type { Service } from '@/payload-types'
 
 import { line, paragraphs, price } from '@/fields'
 
+import { pagePaths } from '@/lib/paths'
+
 import { contentCollection } from './content'
 
 const isUpperPrice: NumberFieldSingleValidation = (value, options) => {
@@ -17,6 +19,7 @@ const isUpperPrice: NumberFieldSingleValidation = (value, options) => {
 
 export const Services = contentCollection({
   slug: 'services',
+  path: pagePaths['services-page'],
   labels: { singular: 'Услуга', plural: 'Услуги и цены' },
   admin: {
     defaultColumns: ['title', 'priceFrom', 'currency', '_status'],

@@ -1,10 +1,13 @@
 import { line, matching, paragraphs, photo } from '@/fields'
 import { refuseTaken } from '@/fields/refuse-taken'
 
+import { pagePaths } from '@/lib/paths'
+
 import { contentCollection } from './content'
 
 export const Methods = contentCollection({
   slug: 'methods',
+  path: pagePaths['methods-page'],
   labels: { singular: 'Направление', plural: 'Направления' },
   admin: {
     defaultColumns: ['title', '_status', 'slug'],

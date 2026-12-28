@@ -1,13 +1,28 @@
 import type { CollectionConfig } from 'payload'
 
+import { previewButton } from '@/components/admin/preview-button'
+
 import { publishedOrSignedIn, signedIn } from './access'
 
-type ContentCollection = Omit<CollectionConfig, 'access' | 'versions'>
+interface ContentCollection extends Omit<CollectionConfig, 'access' | 'versions'> {
+  /** Where the entries are on the site. */
+  path: string
+}
 
 /** What every list of the site has in common: drafts, access and the place in the menu. */
-export const contentCollection = ({ admin, ...config }: ContentCollection): CollectionConfig => ({
+export const contentCollection = ({
+  path,
+  admin,
+  ...config
+}: ContentCollection): CollectionConfig => ({
   ...config,
-  admin: { group: 'Сайт', useAsTitle: 'title', hideAPIURL: true, ...admin },
+  admin: {
+    group: 'Сайт',
+    useAsTitle: 'title',
+    hideAPIURL: true,
+    components: { edit: { beforeDocumentControls: [previewButton(path)] } },
+    ...admin,
+  },
   access: {
     create: signedIn,
     read: publishedOrSignedIn,

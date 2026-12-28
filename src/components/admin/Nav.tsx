@@ -1,16 +1,15 @@
 import { DefaultNavClient, NavHamburger, NavWrapper } from '@payloadcms/next/client'
 import { getNavGroups } from '@payloadcms/ui/shared'
-import type { NavPreferences, PayloadRequest, ServerProps } from 'payload'
+import type { NavPreferences, ServerProps } from 'payload'
 import { PREFERENCE_KEYS } from 'payload/shared'
 
 import { LogoutLink } from './LogoutLink'
 import { inSiteOrder } from './nav-order'
 
-interface NavProps extends ServerProps {
-  req: PayloadRequest
-}
-
-async function getPreferences({ payload, user }: PayloadRequest): Promise<NavPreferences> {
+async function getPreferences({
+  payload,
+  user,
+}: Pick<ServerProps, 'payload' | 'user'>): Promise<NavPreferences> {
   const { docs } = await payload.find({
     collection: 'payload-preferences',
     depth: 0,
@@ -22,14 +21,17 @@ async function getPreferences({ payload, user }: PayloadRequest): Promise<NavPre
 }
 
 /** The menu of Payload with another order. It has no setting for that, so the parts are put together here. */
-export async function Nav({ req, permissions, visibleEntities }: NavProps) {
+export async function Nav({ i18n, payload, permissions, user, visibleEntities }: ServerProps) {
   if (!permissions || !visibleEntities) return null
-  const groups = getNavGroups(permissions, visibleEntities, req.payload.config, req.i18n)
+  const groups = getNavGroups(permissions, visibleEntities, payload.config, i18n)
 
   return (
     <NavWrapper baseClass="nav">
       <nav className="nav__wrap">
-        <DefaultNavClient groups={inSiteOrder(groups)} navPreferences={await getPreferences(req)} />
+        <DefaultNavClient
+          groups={inSiteOrder(groups)}
+          navPreferences={await getPreferences({ payload, user })}
+        />
         <div className="nav__controls">
           <LogoutLink />
         </div>

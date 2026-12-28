@@ -245,6 +245,12 @@ test('the menu follows the order of the site', async ({ page }) => {
   ])
 })
 
+test('a mistake in the address leaves the menu in place', async ({ page }) => {
+  await signIn(page, admin.email)
+  expect((await page.goto('/admin/nothing/here'))?.status()).toBe(404)
+  await expect(page.locator('.nav__link').first()).toBeAttached()
+})
+
 test('lists show no technical controls, but several photos can still be chosen', async ({
   page,
   baseURL,

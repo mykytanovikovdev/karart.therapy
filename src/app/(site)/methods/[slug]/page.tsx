@@ -16,7 +16,7 @@ import { TextLink } from '@/components/page/TextLink'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { ButtonLink } from '@/components/site/ButtonLink'
 import { ui } from '@/content/ui.ru'
-import { getFirstMeeting, getMethods, getPage, isLoaded } from '@/lib/content'
+import { getFirstMeeting, getMethods, getMethodSlugs, getPage, isLoaded } from '@/lib/content'
 import { withFirstMeeting } from '@/lib/first-meeting'
 import { methodMetadata } from '@/lib/metadata'
 import { methodPath, pagePaths } from '@/lib/paths'
@@ -24,7 +24,7 @@ import { typograph } from '@/lib/typograph'
 
 import styles from './page.module.scss'
 
-export const generateStaticParams = async () => (await getMethods()).map(({ slug }) => ({ slug }))
+export const generateStaticParams = async () => (await getMethodSlugs()).map((slug) => ({ slug }))
 
 export const generateMetadata = async ({ params }: PageProps<'/methods/[slug]'>) =>
   methodMetadata((await params).slug)
