@@ -1,13 +1,23 @@
-// Stands in for https://<team>.cloudflareaccess.com. Playwright starts it next to the Worker.
-import { createServer } from 'node:http'
+// Stands in for https://<team>.cloudflareaccess.com and for the check of Turnstile. Playwright starts it next to the Worker.
+import { createServer, type IncomingMessage } from 'node:http'
+import { text } from 'node:stream/consumers'
 
 import { createIssuer } from '../access-token.ts'
 
 import { access } from './access.ts'
+import { turnstile } from './turnstile.ts'
 
 const issuer = await createIssuer()
 
-async function respond(url: URL): Promise<string | undefined> {
+/** The token of a test is the very answer that it wants to get. */
+async function verify(request: IncomingMessage): Promise<string> {
+  const form = new URLSearchParams(await text(request))
+  return form.get('secret') === turnstile.secret ? (form.get('response') ?? '') : '{}'
+}
+
+async function respond(request: IncomingMessage): Promise<string | undefined> {
+  const url = new URL(request.url ?? '/', access.issuer)
+  if (url.href === turnstile.verifyUrl) return verify(request)
   if (url.pathname === '/cdn-cgi/access/certs') return JSON.stringify(issuer.certs)
   if (url.pathname !== '/token') return undefined
 
@@ -16,7 +26,7 @@ async function respond(url: URL): Promise<string | undefined> {
 }
 
 createServer((request, response) => {
-  void respond(new URL(request.url ?? '/', access.issuer)).then((body) => {
+  void respond(request).then((body) => {
     response.writeHead(body === undefined ? 404 : 200).end(body)
   })
 }).listen(Number(new URL(access.issuer).port))

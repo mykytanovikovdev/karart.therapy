@@ -16,6 +16,7 @@ import { ui } from '@/content/ui.ru'
 import { getPage, getSite, isLoaded } from '@/lib/content'
 import { pageMetadata } from '@/lib/metadata'
 import { formatHours } from '@/lib/opening-hours'
+import { pagePaths } from '@/lib/paths'
 import { contactFacts } from '@/lib/structured-data'
 import { typograph } from '@/lib/typograph'
 
@@ -35,7 +36,7 @@ export default async function ContactsPage() {
       <Breadcrumbs slug="contacts" title={title} />
       <JsonLd data={contactFacts(site)} />
       <Opening title={title} lead={lead} picture={<Picture name="pin" />}>
-        <ButtonLink href={telegram}>{ui.contacts.telegram}</ButtonLink>
+        <ButtonLink href={pagePaths.booking}>{ui.booking.request}</ButtonLink>
       </Opening>
       <Section>
         <Columns title={ui.contacts.write}>

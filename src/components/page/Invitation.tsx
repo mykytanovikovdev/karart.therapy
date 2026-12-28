@@ -23,7 +23,7 @@ export async function Invitation({ title, text, paper }: InvitationProps) {
       <div className={styles.invitation}>
         <h2>{typograph(title)}</h2>
         <p className={styles.lead}>{typograph(withFirstMeeting(text, firstMeeting))}</p>
-        <ButtonLink href={pagePaths.contacts}>{ui.booking.full}</ButtonLink>
+        <ButtonLink href={pagePaths.booking}>{ui.booking.full}</ButtonLink>
       </div>
     </Section>
   )

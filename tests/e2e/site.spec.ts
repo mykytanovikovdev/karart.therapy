@@ -218,6 +218,7 @@ test.describe('an inner page', () => {
     ['/services', 'Услуги'],
     ['/prices', 'Цены'],
     ['/contacts', 'Контакты'],
+    ['/booking', 'Записаться на встречу'],
     ['/art-therapy', 'Как работает арт-терапия'],
     ['/methods', 'Направления арт-терапии'],
     ['/methods/clay', 'Лепка'],
@@ -313,7 +314,9 @@ test.describe('an inner page', () => {
     await expect(
       page.getByText(/^Понедельник, вторник, пятница, с\s10:00\sдо\s18:00$/),
     ).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Написать в Telegram' })).toHaveAttribute(
+    const links = page.locator('main').getByRole('link')
+    await expect(links.filter({ hasText: 'Оставить заявку' })).toHaveAttribute('href', '/booking')
+    await expect(links.filter({ hasText: 'Telegram' })).toHaveAttribute(
       'href',
       'https://t.me/example',
     )

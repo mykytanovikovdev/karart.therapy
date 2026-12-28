@@ -52,7 +52,7 @@ export default async function MethodPage({ params }: PageProps<'/methods/[slug]'
         parent={{ href: pagePaths['methods-page'], label: ui.home.allMethods }}
         picture={<MethodDrawing theme={theme} hasThread />}
       >
-        <ButtonLink href={pagePaths.contacts}>{ui.booking.full}</ButtonLink>
+        <ButtonLink href={pagePaths.booking}>{ui.booking.full}</ButtonLink>
       </Opening>
       <MaterialSection theme={theme} text={whatIsUsed} />
       <Section paper="cream" edge={[materials[theme].end]}>

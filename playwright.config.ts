@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 import { access } from './tests/e2e/access'
+import { turnstile } from './tests/e2e/turnstile'
 import { admin } from './tests/fixtures'
 
 const port = 3100
@@ -32,6 +33,7 @@ export default defineConfig({
         'pnpm seed',
         `pnpm exec opennextjs-cloudflare preview -- --local --port ${port} --persist-to ${state}` +
           ` --var PAYLOAD_SECRET:${secret} --var SERVER_URL:${url}` +
+          ` --var TURNSTILE_SECRET_KEY:${turnstile.secret} --var TURNSTILE_VERIFY_URL:${turnstile.verifyUrl}` +
           ` --var ZERO_TRUST_TEAM_DOMAIN:${access.issuer} --var ZERO_TRUST_AUD:${access.audience}` +
           ' --show-interactive-dev-session=false --log-level warn',
       ].join(' && '),
