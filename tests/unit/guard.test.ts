@@ -10,12 +10,13 @@ interface Options {
   origin?: string | null
   bodySize?: number | 'unknown'
   signedIn?: boolean
+  headers?: Record<string, string>
 }
 
 /** Status of the rejection, or 'passed'. */
 async function send(path: string, options: Options = {}) {
   const { bodySize, host = 'example.com', origin = `https://${host}`, signedIn = false } = options
-  const headers = new Headers()
+  const headers = new Headers(options.headers)
   if (origin !== null) headers.set('origin', origin)
   if (typeof bodySize === 'number') headers.set('content-length', String(bodySize))
 
@@ -29,6 +30,11 @@ async function send(path: string, options: Options = {}) {
   expect(request.bodyUsed).toBe(false)
   return rejection?.status ?? 'passed'
 }
+
+it.each([false, true])('nobody renders a page anew, signed in: %s', async (signedIn) => {
+  const headers = { 'x-prerender-revalidate': 'any value' }
+  expect(await send('/about', { headers, signedIn })).toBe(400)
+})
 
 describe('visitors', () => {
   it.each([

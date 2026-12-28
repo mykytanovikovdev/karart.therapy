@@ -103,7 +103,7 @@ properties.
 5. A new collection or global is closed by default: its access rules are written out and tested.
 6. A format is accepted for upload only if `strip-metadata.ts` can clean it. AVIF and HEIC are not.
 7. Visitors cannot make the site write to R2, D1 or Images without a limit: each write is paid for. Pages that do
-   not exist are not stored ([page-cache.md](page-cache.md)), sizes of photos are a [fixed
+   not exist are not stored ([page-cache.md](page-cache.md)), the header that makes Next.js render a page anew is refused, sizes of photos are a [fixed
    list](images.md#invariants).
 8. Deployment happens [from a clean checkout only](deployment.md#decisions-and-alternatives).
 
