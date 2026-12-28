@@ -46,6 +46,7 @@ uses no secrets, so a pull request from a fork has nothing to steal. Actions are
 | Worker secret `TELEGRAM_BOT_TOKEN`   | From BotFather, see [notifications.md](notifications.md#how-to-change-it-safely)                    |
 | Worker secret `TELEGRAM_CHAT_ID`     | The person whom the bot writes to                                                                   |
 | Zero Trust → Identity providers      | Google, and One-time PIN as a spare way in                                                          |
+| Worker → Settings → Domains & Routes | The domain and its `www`, which [leads to the domain](../src/lib/main-address.ts)                   |
 | Worker → Security → Access           | The whole Worker, allowed for the owners' addresses                                                 |
 
 `ZERO_TRUST_TEAM_DOMAIN` and `ZERO_TRUST_AUD` in [wrangler.jsonc](../wrangler.jsonc) tell the Worker whose signature to expect.
@@ -79,6 +80,9 @@ out one deploy later than the code that stopped using it.
   the repository holds no secrets at all.
 - **Never from a developer's machine.** OpenNext copies the values from `.env` into the Worker. The
   script refuses to run outside Workers Builds or next to an `.env` file.
+- **The domain is not in [wrangler.jsonc](../wrangler.jsonc).** With it there, the build token would need rights to the
+  domain as well. A deploy leaves the domains of the Worker alone while the file names none. Access protects [every address
+  of the Worker](https://developers.cloudflare.com/workers/configuration/cloudflare-access/), also one attached later.
 - **`remote` bindings only in a generated file.** With that mark in `wrangler.jsonc`, a local preview
   would work with live data.
 
