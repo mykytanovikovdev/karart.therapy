@@ -1,4 +1,11 @@
-import { expect, test, type APIRequestContext, type Page, type TestInfo } from '@playwright/test'
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type Page,
+  type Route,
+  type TestInfo,
+} from '@playwright/test'
 
 import { SEND_REQUEST_PATH } from '@/lib/paths'
 import type { VisitorRequest } from '@/payload-types'
@@ -84,6 +91,25 @@ test.describe('the form', () => {
     ])
   })
 
+  test('shows that the request is on its way and sends it once', async ({ page }) => {
+    await playTurnstile(page, person)
+    const waiting: Route[] = []
+    await page.route(`**${SEND_REQUEST_PATH}`, (route) => {
+      waiting.push(route)
+    })
+    await page.goto('/booking')
+    await fillIn(page, 'Мария')
+    await sendButton(page).click()
+
+    const progress = page.getByRole('status')
+    await expect(progress).toHaveText('Отправляю заявку…')
+    await expect(progress).toBeInViewport()
+    await page.getByRole('button', { name: 'Отправляю' }).dispatchEvent('click')
+    await waiting[0]?.fulfill({ json: { outcome: 'sent' } })
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Спасибо, заявка у\u00a0меня')
+    expect(waiting).toHaveLength(1)
+  })
+
   test('names mistakes at their fields and takes them back', async ({ page }) => {
     await page.goto('/booking')
     await sendButton(page).click()
@@ -148,6 +174,35 @@ test.describe('the form', () => {
     await page.getByRole('button', { name: 'Попробовать ещё раз' }).click()
     await expect(page.locator('form')).toBeVisible()
   })
+})
+
+test('scripts in the answers stay a text in the admin panel', async ({
+  page,
+  request,
+  baseURL,
+}, testInfo) => {
+  const attack = `<img src=x onerror="window.hacked=1"><script>window.hacked=1</script>`
+  const name = `${attack}${testInfo.project.name}`
+  const response = await request.post(SEND_REQUEST_PATH, {
+    multipart: {
+      ...answers,
+      name,
+      contactMethod: 'telegram',
+      contact: 'javascript:window.hacked=1',
+      preferredTime: attack,
+      message: `"'>${attack}`,
+    },
+    headers: { origin: String(baseURL), 'cf-connecting-ip': addressOf(testInfo) },
+  })
+  expect(response.status()).toBe(200)
+
+  await page.setExtraHTTPHeaders(await accessHeaders(request, admin.email))
+  await page.goto('/admin/collections/requests')
+  await page.getByRole('link', { name }).click()
+  await expect(page.getByText(`"'>${attack}`)).toBeVisible()
+  await expect(page.locator('[href^="javascript:"], img[src="x"]')).toHaveCount(0)
+  expect(await page.evaluate(() => 'hacked' in window)).toBe(false)
+  expect(await takeRequests(request, baseURL, name)).toHaveLength(1)
 })
 
 test('programs cannot send a request around the form', async ({ request, baseURL }, testInfo) => {

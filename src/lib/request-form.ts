@@ -29,10 +29,18 @@ export interface Reply {
   mistakes?: Mistakes
 }
 
-export const readText = (form: FormData, name: string): string => {
+/** They cannot be seen, but break one line into several or turn a text backwards. */
+const INVISIBLE = /(?!\n)[\p{Cc}\p{Cf}]/gu
+
+function readParagraphs(form: FormData, name: string): string {
   const value = form.get(name)
-  return typeof value === 'string' ? value.trim() : ''
+  if (typeof value !== 'string') return ''
+  return value.replace(/\r\n?/g, '\n').replace(/\t/g, ' ').replace(INVISIBLE, '').trim()
 }
+
+/** One line: only the message may have more of them. */
+export const readText = (form: FormData, name: string): string =>
+  readParagraphs(form, name).replace(/\s+/g, ' ')
 
 export function readAnswers(form: FormData): Answers {
   const age = readText(form, 'age')
@@ -41,7 +49,7 @@ export function readAnswers(form: FormData): Answers {
     contactMethod: CONTACT_METHODS.find((method) => method === form.get('contactMethod')),
     contact: readText(form, 'contact'),
     preferredTime: readText(form, 'preferredTime'),
-    message: readText(form, 'message') || undefined,
+    message: readParagraphs(form, 'message') || undefined,
     age: age ? Number(age) : undefined,
     gender: GENDERS.find((gender) => gender === form.get('gender')),
     consent: form.get('consent') === 'on',
@@ -79,7 +87,7 @@ export function findMistakes(form: FormData): Mistakes {
   if (!consent) found.consent = mistakes.consent
 
   for (const [field, length] of Object.entries(MAX_LENGTH)) {
-    if (readText(form, field).length > length) {
+    if (readParagraphs(form, field).length > length) {
       found[field as keyof typeof MAX_LENGTH] = mistakes.tooLong(length)
     }
   }
