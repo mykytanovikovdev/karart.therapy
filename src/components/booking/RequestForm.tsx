@@ -11,48 +11,29 @@ import {
 
 import button from '@/components/site/ButtonLink.module.scss'
 import { ui } from '@/content/ui.ru'
-import { pagePaths, SEND_REQUEST_PATH } from '@/lib/paths'
+import { pagePaths } from '@/lib/paths'
 import {
   findMistakes,
   hasMistakes,
   MAX_LENGTH,
-  TOKEN_FIELD,
   TRAP_FIELD,
   type Mistakes,
   type Outcome,
-  type Reply,
 } from '@/lib/request-form'
 import { typograph } from '@/lib/typograph'
 
 import { described, Field, Mistake } from './Field'
 import styles from './RequestForm.module.scss'
-import { createPersonCheck, type PersonCheck } from './turnstile'
+import { SendingThread } from './SendingThread'
+import { useSending } from './use-sending'
 
 type ContactMethod = keyof typeof ui.booking.contactMethods
 
-const SEND_TIMEOUT = 20 * 1000
 const CONTACT_INPUT = {
   telegram: { type: 'text', autoComplete: 'off' },
   whatsapp: { type: 'tel', autoComplete: 'tel' },
   phone: { type: 'tel', autoComplete: 'tel' },
   email: { type: 'email', autoComplete: 'email' },
-}
-
-interface Ending {
-  outcome: Outcome
-  mistakes?: Mistakes
-}
-
-async function send(body: FormData): Promise<Ending> {
-  const response = await fetch(SEND_REQUEST_PATH, {
-    method: 'POST',
-    body,
-    signal: AbortSignal.timeout(SEND_TIMEOUT),
-  })
-  // The guard and Cloudflare itself refuse in their own words, without an outcome.
-  const { outcome, mistakes } = await response.json<Partial<Reply>>()
-  const isExplained = outcome && (outcome !== 'mistakes' || mistakes)
-  return isExplained ? { outcome, mistakes } : { outcome: 'unavailable' }
 }
 
 interface RequestFormProps {
@@ -66,13 +47,11 @@ export function RequestForm({ telegram, introduction, thanks }: RequestFormProps
   const [contactMethod, setContactMethod] = useState<ContactMethod>('telegram')
   const [mistakes, setMistakes] = useState<Mistakes>({})
   const [outcome, setOutcome] = useState<Outcome>()
-  const [isSending, setIsSending] = useState(false)
   const form = useRef<HTMLFormElement>(null)
   const thanksBlock = useRef<HTMLDivElement>(null)
   const checkBox = useRef<HTMLDivElement>(null)
-  const personCheck = useRef<Promise<PersonCheck>>(undefined)
-  /** The same for every attempt, so that a repeated one does not become a second request. */
-  const requestId = useRef<string>(undefined)
+  const problemBlock = useRef<HTMLDivElement>(null)
+  const { stage, isTapNeeded, prepare, send } = useSending(checkBox)
 
   const isSent = outcome === 'sent'
   useEffect(() => {
@@ -81,15 +60,10 @@ export function RequestForm({ telegram, introduction, thanks }: RequestFormProps
     thanksBlock.current?.focus({ preventScroll: true })
   }, [isSent])
 
-  /** Its script is heavy, so it loads when a person begins to fill in the form. */
-  const preparePersonCheck = (): Promise<PersonCheck> => {
-    if (!checkBox.current) return Promise.reject(new Error('The form is gone.'))
-    personCheck.current ??= createPersonCheck(checkBox.current).catch((error: unknown) => {
-      personCheck.current = undefined
-      throw error
-    })
-    return personCheck.current
-  }
+  const refusal = outcome === 'sent' || outcome === 'mistakes' ? undefined : outcome
+  useEffect(() => {
+    if (refusal) problemBlock.current?.focus()
+  }, [refusal])
 
   const showMistakes = (found: Mistakes) => {
     setMistakes(found)
@@ -100,24 +74,9 @@ export function RequestForm({ telegram, introduction, thanks }: RequestFormProps
     if (first instanceof HTMLElement) first.focus()
   }
 
-  const deliver = async (body: FormData): Promise<Ending> => {
-    try {
-      const { getToken } = await preparePersonCheck()
-      body.set(TOKEN_FIELD, await getToken())
-    } catch {
-      return { outcome: navigator.onLine ? 'notChecked' : 'offline' }
-    }
-    requestId.current ??= crypto.randomUUID()
-    body.set('id', requestId.current)
-    // fetch throws a TypeError when it cannot reach the server at all.
-    return send(body).catch((error: unknown) => ({
-      outcome: error instanceof TypeError ? 'offline' : 'unavailable',
-    }))
-  }
-
   const submit = async (event: SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault()
-    if (isSending) return
+    if (stage) return
 
     const body = new FormData(event.currentTarget)
     const found = findMistakes(body)
@@ -128,13 +87,7 @@ export function RequestForm({ telegram, introduction, thanks }: RequestFormProps
     }
 
     setMistakes({})
-    setIsSending(true)
-    const reply = await deliver(body)
-    setIsSending(false)
-    if (reply.outcome === 'sent')
-      void personCheck.current?.then(({ remove }) => {
-        remove()
-      })
+    const reply = await send(body)
     setOutcome(reply.outcome)
     if (reply.mistakes) showMistakes(reply.mistakes)
   }
@@ -156,7 +109,6 @@ export function RequestForm({ telegram, introduction, thanks }: RequestFormProps
   }
 
   const { booking } = ui
-  const problem = outcome && outcome !== 'mistakes' ? booking.problems[outcome] : undefined
   const telegramLink = telegram && <a href={telegram}>{ui.contacts.telegram}</a>
 
   return (
@@ -168,7 +120,8 @@ export function RequestForm({ telegram, introduction, thanks }: RequestFormProps
         className={styles.form}
         onSubmit={(event) => void submit(event)}
         onChange={recheck}
-        onFocus={() => void preparePersonCheck().catch(() => undefined)}
+        onFocus={() => void prepare().catch(() => undefined)}
+        aria-busy={stage !== undefined}
       >
         <noscript>
           <p className={styles.problem}>
@@ -267,19 +220,24 @@ export function RequestForm({ telegram, introduction, thanks }: RequestFormProps
           </div>
         </div>
         <div>
-          <div role="alert" className={problem && styles.problem}>
-            {problem && (
+          <div ref={problemBlock} role="alert" tabIndex={-1} className={refusal && styles.problem}>
+            {refusal && (
               <>
-                <p>{typograph(problem)}</p>
+                <p>{typograph(booking.problems[refusal])}</p>
                 <p>
                   {typograph(booking.problemHint)} {telegramLink}
                 </p>
               </>
             )}
           </div>
-          <button type="submit" className={button.button} aria-disabled={isSending}>
-            {isSending ? booking.sending : booking.send}
+          <button
+            type="submit"
+            className={stage ? `${button.button} ${button.quiet}` : button.button}
+            aria-disabled={stage !== undefined}
+          >
+            {stage ? booking.sending : booking.send}
           </button>
+          {stage && <SendingThread stage={stage} isTapNeeded={isTapNeeded} />}
           <div ref={checkBox} className={styles.check} />
         </div>
       </form>

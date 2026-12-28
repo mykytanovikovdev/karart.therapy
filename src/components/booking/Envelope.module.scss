@@ -9,6 +9,7 @@ $shade: rgb(92 68 44 / 28%);
   aspect-ratio: 3 / 2;
   margin: 100px 0 16px 8px;
   perspective: 900px;
+  perspective-origin: top;
   rotate: -3deg;
 }
 
@@ -86,7 +87,7 @@ $shade: rgb(92 68 44 / 28%);
   z-index: 3;
   transform-origin: top;
   filter: drop-shadow(0 2px 2px $shade);
-  animation: shut 0.7s 0.85s cubic-bezier(0.45, 0, 0.25, 1) both;
+  animation: shut 0.9s 0.85s both;
 
   &::before {
     clip-path: polygon(0 0, 100% 0, 56% 59%, 50% 62.5%, 44% 59%);
@@ -105,7 +106,7 @@ $shade: rgb(92 68 44 / 28%);
   stroke: #b9a98c;
   transform-box: fill-box;
   transform-origin: center;
-  animation: press 0.35s 1.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation: press 0.35s 1.75s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
 .thread,
@@ -113,7 +114,7 @@ $shade: rgb(92 68 44 / 28%);
   @include thread;
 
   stroke-dasharray: 1;
-  animation: tick 0.6s 1.85s cubic-bezier(0.5, 0.1, 0.3, 1) both;
+  animation: tick 0.6s 2.1s cubic-bezier(0.5, 0.1, 0.3, 1) both;
 }
 
 .shine {
@@ -126,26 +127,37 @@ $shade: rgb(92 68 44 / 28%);
   }
 }
 
-/* Open, the flap is behind the letter, closed, in front of it. */
+/*
+ * Open, the flap is behind the letter, closed, in front of it. It changes sides at a right angle, when only its edge
+ * is seen: the hinge is level with the eye. Both halves have the same speed there.
+ */
 @keyframes shut {
   0% {
     z-index: 0;
     transform: rotateX(178deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.85, 0.7);
   }
 
-  49% {
+  49.99% {
     z-index: 0;
   }
 
   50% {
     z-index: 3;
+    transform: rotateX(90deg);
+    animation-timing-function: cubic-bezier(0.15, 0.3, 0.35, 1);
   }
 }
 
 @keyframes press {
-  from {
+  0% {
     opacity: 0;
     transform: scale(1.7);
+  }
+
+  /* Paper is not transparent: it appears at once and only then lies down. */
+  30% {
+    opacity: 1;
   }
 }
 

@@ -23,8 +23,23 @@ form → guard → 3 a minute from one address → trap → fields → Turnstile
 The cheap checks go first: Turnstile costs a request to Cloudflare, and the last step a query to the database.
 The order is in [route.ts](<../src/app/(site)/booking/send/route.ts>).
 
-The browser runs the same rules for the fields before it sends anything. Turnstile loads when a person first
-touches the form, and its widget is visible only when Cloudflare wants a tap.
+The browser runs the same rules for the fields before it sends anything.
+
+Turnstile needs several seconds on a phone, so it loads and does its check when a person first touches the form, not
+after the button. The token waits for up to four minutes, and an older one is replaced. The widget is visible only
+when Cloudflare wants a tap ([turnstile.ts](../src/components/booking/turnstile.ts)).
+
+While the request is on its way, [SendingThread.tsx](../src/components/booking/SendingThread.tsx) sews a seam. The
+stages under it are real, but the pace is not: nobody knows how long the answer will take, so the thread slows down
+and reaches the end only when the request is saved.
+
+### What strangers may write
+
+Answers are stored as they were typed and shown only as text: React escapes them, the database gets them as values
+and not as a part of a query, and a contact becomes a link only when it is surely a name, a number or an address
+([contact-link.ts](../src/lib/contact-link.ts)). Nothing is cut out of HTML: people may write `<3`. What is removed are
+characters that cannot be seen. They could break a name into several lines or turn a text backwards, and so
+fake a message to the owner.
 
 ## Invariants
 
@@ -64,7 +79,7 @@ touches the form, and its widget is visible only when Cloudflare wants a tap.
   [turnstile.test.ts](../tests/unit/turnstile.test.ts) foreign tokens and an outage,
   [guard.test.ts](../tests/unit/guard.test.ts) that no other address takes anything.
 - [send-request.test.ts](../tests/int/send-request.test.ts) saving, copies, both limits and the logs.
-- [booking.spec.ts](../tests/e2e/booking.spec.ts) the form in a browser and attacks on the built Worker. The script
+- [booking.spec.ts](../tests/e2e/booking.spec.ts) the form in a browser and attacks on the built Worker, among them scripts in every field. The script
   and the answers of Turnstile are played by the tests, so a change on the side of Cloudflare shows up only on the
   live site.
 

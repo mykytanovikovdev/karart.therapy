@@ -73,6 +73,15 @@ describe('the request form', () => {
     expect(wrongFields(answers)).toEqual([])
   })
 
+  it('keeps a name in one line and drops what cannot be seen', () => {
+    const { name, message } = readAnswers(
+      fill({ name: 'Мария\r\nСпособ:\u202e связи\u0000\u200b', message: 'Раз\r\n\u202eдва\tтри' }),
+    )
+    expect(name).toBe('Мария Способ: связи')
+    expect(message).toBe('Раз\nдва три')
+    expect(wrongFields({ name: '\u200b\u202e' })).toEqual(['name'])
+  })
+
   it('tells a person under 18 why', () => {
     expect(findMistakes(fill({ age: '17' })).age).toMatch(/только со взрослыми/)
   })
