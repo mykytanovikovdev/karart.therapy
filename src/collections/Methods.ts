@@ -1,7 +1,7 @@
 import { line, matching, paragraphs, photo } from '@/fields'
 import { refuseTaken } from '@/fields/refuse-taken'
 
-import { pagePaths } from '@/lib/paths'
+import { METHOD_SLUG, pagePaths } from '@/lib/paths'
 
 import { contentCollection } from './content'
 
@@ -19,7 +19,7 @@ export const Methods = contentCollection({
     line('title', 'Название'),
     {
       ...matching('slug', 'Адрес страницы', {
-        pattern: /^[a-z0-9]+(-[a-z0-9]+)*$/,
+        pattern: METHOD_SLUG,
         message: 'Только маленькие английские буквы, цифры и дефис. Например: sand-therapy',
         description:
           'По-английски, например sand-therapy. После публикации не меняйте: старые ссылки перестанут открываться.',

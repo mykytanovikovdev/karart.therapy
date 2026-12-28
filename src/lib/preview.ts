@@ -25,11 +25,10 @@ function placeholder(field: FlattenedField): unknown {
     case 'text':
     case 'textarea':
     case 'date':
+    case 'number':
       return gap
     case 'richText':
       return buildEditorState({ text: gap })
-    case 'number':
-      return 0
     case 'select': {
       const [first] = field.options
       return typeof first === 'object' ? first.value : first

@@ -23,23 +23,25 @@ export default async function MethodsPage() {
     <>
       <Breadcrumbs slug="methods-page" title={page.title} />
       <PageIntro title={page.title} lead={page.lead} />
-      <div className={styles.section}>
-        <ul role="list" className={styles.methods}>
-          {methods.map(({ id, slug, title, lead, theme }) => (
-            <li key={id}>
-              <Link href={methodPath(slug)}>
-                <OnThread>
-                  <MethodDrawing theme={theme} />
-                </OnThread>
-                <div className={styles.words}>
-                  <h2>{typograph(title)}</h2>
-                  <p>{typograph(lead)}</p>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {methods.length > 0 && (
+        <div className={styles.section}>
+          <ul role="list" className={styles.methods}>
+            {methods.map(({ id, slug, title, lead, theme }) => (
+              <li key={id}>
+                <Link href={methodPath(slug)}>
+                  <OnThread>
+                    <MethodDrawing theme={theme} />
+                  </OnThread>
+                  <div className={styles.words}>
+                    <h2>{typograph(title)}</h2>
+                    <p>{typograph(lead)}</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <Invitation {...page.closing} paper="cream" />
     </>
   )

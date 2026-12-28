@@ -374,7 +374,7 @@ test.describe('events', () => {
   test('leave the site the night after they are over', async ({ page }) => {
     await page.goto('/events')
     const time = { startsAt_tz: 'Asia/Tbilisi', endsAt_tz: 'Asia/Tbilisi' } as const
-    const endsAt = Date.now() + 5000
+    const endsAt = Date.now() + 8000
     await change(page, 'post', '', {
       ...time,
       _status: 'published',
@@ -413,9 +413,16 @@ test.describe('events', () => {
     for (const { id } of docs) await change(page, 'patch', `/${id}`, { _status: 'published' })
   })
 
+  test('are renewed at night together with the whole site', async ({ request }) => {
+    const visit = async () => (await request.get('/about')).headers()['x-nextjs-cache']
+    await expect.poll(visit).toBe('HIT')
+    expect((await request.get('/cdn-cgi/handler/scheduled')).ok()).toBe(true)
+    expect(await visit()).toBe('MISS')
+  })
+
   test('are renewed only from inside', async ({ request, baseURL }) => {
     const headers = { origin: String(baseURL) }
-    expect((await request.post('/api/renew-events', { headers })).status()).toBe(403)
+    expect((await request.post('/api/renew-site', { headers })).status()).toBe(403)
   })
 })
 

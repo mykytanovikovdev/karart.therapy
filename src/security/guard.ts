@@ -44,6 +44,9 @@ export async function guard(
   const isChange = CHANGING_METHODS.has(method)
   if (!isChange && !READING_METHODS.has(method)) return reject(405, 'Method not allowed.')
 
+  // With the cookie of the preview as its value, this header renders and stores a page anew on every request.
+  if (request.headers.has('x-prerender-revalidate')) return reject(400, 'Bad request.')
+
   const url = new URL(request.url)
   const path = normalizePath(url.pathname)
   if (path === undefined) return reject(400, 'Bad request.')

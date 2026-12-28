@@ -34,7 +34,7 @@ directions and contacts.
 ## Gaps
 
 A draft is saved without checks, and pages count on required fields. `fillGaps` puts «Заголовок» не заполнено in place
-of a missing text, so the editor sees what is left to write. The names come from the labels of the
+of a missing text, date or price, so the editor sees what is left to write. The names come from the labels of the
 fields: a new required field needs nothing else.
 
 ## Decisions and alternatives

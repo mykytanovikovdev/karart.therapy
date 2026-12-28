@@ -15,5 +15,12 @@ const format = (formatter: Intl.DateTimeFormat, date: string): string =>
 export const formatEventDay = ({ startsAt }: Pick<EventItem, 'startsAt'>): string =>
   format(day, startsAt)
 
-export const formatEventTime = ({ startsAt, endsAt }: Pick<EventItem, 'startsAt' | 'endsAt'>) =>
-  `${format(weekday, startsAt)}, ${format(time, startsAt)}–${format(time, endsAt)}`
+const DAY = 24 * 60 * 60 * 1000
+
+export function formatEventTime({ startsAt, endsAt }: Pick<EventItem, 'startsAt' | 'endsAt'>) {
+  const start = `${format(weekday, startsAt)}, ${format(time, startsAt)}`
+  const end = format(time, endsAt)
+  // A meeting that only ends after midnight still belongs to its evening.
+  const isLong = Date.parse(endsAt) - Date.parse(startsAt) >= DAY
+  return isLong ? `${start} — ${format(day, endsAt)}, ${end}` : `${start}–${end}`
+}
