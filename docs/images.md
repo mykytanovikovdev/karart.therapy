@@ -42,7 +42,12 @@ The pictures in [src/assets/paper/](../src/assets/paper/) are generated outside 
 of recycled paper: [Paper002](https://ambientcg.com/view?id=Paper002) and
 [Paper006](https://ambientcg.com/view?id=Paper006) by ambientCG, CC0.
 
-- **Backgrounds** are seamless tiles, the mixin `paper` in [\_mixins.scss](../src/styles/_mixins.scss).
+- **Backgrounds** are seamless tiles, the mixin `paper` in [\_mixins.scss](../src/styles/_mixins.scss). There are two,
+  a light and a dark one. Other colors are the same paper: the browser subtracts a color from it with
+  `background-blend-mode: difference`, and the grain stays exactly the same. A page loads one picture instead of three or four.
+- **Phones get a smaller piece** of the tile with the same number of pixels per centimeter, not a compressed one: the
+  grain is so faint that a stronger compression erases it.
+- **The paper of the footer** waits until the reader comes near (`content-visibility`).
 - **Torn sheets** are [TornSheet](../src/components/site/TornSheet.tsx) with the data from
   [sheets.ts](../src/components/site/sheets.ts). Phones have their own, steeper tear. All sizes are in
   the width of the screen, so the composition is the same everywhere. Every direction has paper of its own color:
@@ -52,10 +57,15 @@ of recycled paper: [Paper002](https://ambientcg.com/view?id=Paper002) and
 - **WebP and not AVIF:** Chrome shifts the colors of AVIF slightly, and the edge of a sheet becomes
   visible on the background of the same color.
 
+### How to change a color of paper
+
+The torn sheets are pictures of the same colors, and a difference of two levels already shows as a seam. Subtract the
+new color from the average color of the tile, not from the token of the page: WebP shifts it a little.
+
 ## How it is tested
 
 [images.spec.ts](../tests/e2e/images.spec.ts) asks the built Worker for sizes, formats, deleted and
 replaced photos, documents and made-up addresses. [content.test.ts](../tests/int/content.test.ts) covers
-the refusal to delete a photo in use.
+the refusal to delete a photo in use. [paper.spec.ts](../tests/e2e/paper.spec.ts) checks that a page loads one background.
 
-Last reviewed: 2026-12-27
+Last reviewed: 2026-12-28
