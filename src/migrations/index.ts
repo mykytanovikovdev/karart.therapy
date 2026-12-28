@@ -4,6 +4,7 @@ import * as migration_20261223_080309_drop_passwords from './20261223_080309_dro
 import * as migration_20261223_082037_content from './20261223_082037_content';
 import * as migration_20261223_104347_requests from './20261223_104347_requests';
 import * as migration_20261224_032532_home_photo from './20261224_032532_home_photo';
+import * as migration_20261228_121310_booking from './20261228_121310_booking';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261224_032532_home_photo.up,
     down: migration_20261224_032532_home_photo.down,
-    name: '20261224_032532_home_photo'
+    name: '20261224_032532_home_photo',
+  },
+  {
+    up: migration_20261228_121310_booking.up,
+    down: migration_20261228_121310_booking.down,
+    name: '20261228_121310_booking'
   },
 ];

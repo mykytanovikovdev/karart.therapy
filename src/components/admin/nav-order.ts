@@ -12,6 +12,7 @@ const ORDER = [
   'events',
   'events-page',
   'contacts',
+  'booking',
   'art-therapy',
   'rules',
   'privacy',

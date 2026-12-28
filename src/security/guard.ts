@@ -1,3 +1,5 @@
+import { SEND_REQUEST_PATH } from '../lib/paths'
+
 import { MAX_ANONYMOUS_BODY, MAX_EDITOR_BODY } from './limits'
 
 const READING_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
@@ -28,8 +30,8 @@ const isInside = (path: string, root: string) => path === root || path.startsWit
 
 function isPublic(method: string, hostname: string, path: string): boolean {
   if (TECHNICAL_HOST.test(hostname) || isInside(path, '/admin')) return false
-  if (isInside(path, '/api')) return READING_METHODS.has(method) && PUBLIC_FILE.test(path)
-  return true
+  if (!READING_METHODS.has(method)) return method === 'POST' && path === SEND_REQUEST_PATH
+  return !isInside(path, '/api') || PUBLIC_FILE.test(path)
 }
 
 /**

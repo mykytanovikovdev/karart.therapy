@@ -105,6 +105,7 @@ export interface Config {
     'methods-page': MethodsPage;
     'events-page': EventsPage;
     contacts: ContactsPage;
+    booking: BookingPage;
     'art-therapy': ArtTherapyPage;
     rules: RulesPage;
     privacy: PrivacyPage;
@@ -118,6 +119,7 @@ export interface Config {
     'methods-page': MethodsPageSelect<false> | MethodsPageSelect<true>;
     'events-page': EventsPageSelect<false> | EventsPageSelect<true>;
     contacts: ContactsSelect<false> | ContactsSelect<true>;
+    booking: BookingSelect<false> | BookingSelect<true>;
     'art-therapy': ArtTherapySelect<false> | ArtTherapySelect<true>;
     rules: RulesSelect<false> | RulesSelect<true>;
     privacy: PrivacySelect<false> | PrivacySelect<true>;
@@ -920,6 +922,35 @@ export interface ContactsPage {
   createdAt?: string | null;
 }
 /**
+ * Страница с формой, на неё ведут кнопки «Записаться». Сами заявки — в разделе «Заявки».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "booking".
+ */
+export interface BookingPage {
+  id: number;
+  title: string;
+  lead: string;
+  meeting: {
+    /**
+     * Вместо {знакомство} сайт сам подставит длительность и цену услуги «Встреча-знакомство» из раздела «Услуги и цены».
+     */
+    title: string;
+    text: string;
+  };
+  thanks: {
+    title: string;
+    /**
+     * Когда и как вы ответите. Пишите срок, который точно сможете выдержать.
+     */
+    text: string;
+  };
+  meta?: Meta;
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Что это такое, почему помогает и какие есть исследования.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1304,6 +1335,31 @@ export interface ContactsSelect<T extends boolean = true> {
         closes?: T;
       };
   online?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  meta?: T | MetaSelect<T>;
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "booking_select".
+ */
+export interface BookingSelect<T extends boolean = true> {
+  title?: T;
+  lead?: T;
+  meeting?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+      };
+  thanks?:
     | T
     | {
         title?: T;
