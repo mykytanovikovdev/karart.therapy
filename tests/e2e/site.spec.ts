@@ -521,6 +521,14 @@ test('workers.dev opens only through Cloudflare Access and is not indexed', asyn
   expect(allowed.headers['x-robots-tag']).toBe('noindex, nofollow')
 })
 
+test('www leads to the main address before anything else is checked', async ({ baseURL }) => {
+  const response = await open(`${baseURL}/admin?a=b`, {
+    host: `www.${new URL(String(baseURL)).host}`,
+  })
+  expect(response.statusCode).toBe(301)
+  expect(response.headers.location).toBe(`${baseURL}/admin?a=b`)
+})
+
 test('other addresses can be indexed', async ({ baseURL }) => {
   for (const host of ['example.com', 'site.workers.dev.example.com']) {
     const response = await open(baseURL, { host })

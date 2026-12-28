@@ -7,12 +7,12 @@
   // global_fetch_strictly_public: fetch() goes through the public internet, never straight
   // to an origin server of the same zone.
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  // The technical address stays behind Cloudflare Access, see docs/deployment.md
+  // The technical address stays behind Cloudflare Access. The domain is attached apart: docs/deployment.md
   "workers_dev": true,
   "preview_urls": false,
   "vars": {
     // Public origin of the site, no trailing slash. A local .env overrides it.
-    "SERVER_URL": "https://karart-therapy.mykyta-novikov-dev.workers.dev",
+    "SERVER_URL": "https://novikovakaryna.com",
     "ZERO_TRUST_TEAM_DOMAIN": "https://plain-frog-8671.cloudflareaccess.com",
     // Audience tag of the Access application. While it is empty, *.workers.dev is closed to all.
     "ZERO_TRUST_AUD": "4062c48f6f14e3c50e6bd10f99f80314b85514d6e8f09672a5ba3cf7a435eb31",
