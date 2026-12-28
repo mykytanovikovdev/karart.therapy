@@ -1,0 +1,36 @@
+@use 'mixins' as *;
+
+.block {
+  display: grid;
+  gap: 6px;
+  padding-top: 20px;
+  scroll-margin-bottom: 24px;
+  color: var(--muted);
+}
+
+.canvas {
+  width: min(100%, 340px);
+  overflow: visible;
+}
+
+/* Where the needle is going to go. */
+.holes {
+  fill: none;
+  stroke: var(--field-edge);
+  stroke-width: 2px;
+  stroke-linecap: round;
+  stroke-dasharray: 0 9;
+  opacity: 0.55;
+}
+
+/* Hidden until the script measures it. */
+.thread,
+.shine {
+  @include thread;
+
+  stroke-dasharray: 0 999;
+}
+
+.shine {
+  @include thread-shine;
+}
