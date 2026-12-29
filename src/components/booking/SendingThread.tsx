@@ -98,7 +98,7 @@ export function SendingThread({ stage, isTapNeeded }: SendingThreadProps) {
           <NeedleShape />
         </g>
       </svg>
-      <p role="status">{typograph(isDone ? stages.done : text)}</p>
+      <p>{typograph(isDone ? stages.done : text)}</p>
     </div>
   )
 }

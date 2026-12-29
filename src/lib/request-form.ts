@@ -118,7 +118,8 @@ export function findMistakes(form: FormData): Mistakes {
     found.confirmationEmail = mistakes.contact.email
   }
   if (!preferredTime && !readText(form, EVENT_FIELD)) found.preferredTime = mistakes.preferredTime
-  if (typeof age === 'number') found.age = findAgeMistake(age)
+  const ageMistake = typeof age === 'number' && findAgeMistake(age)
+  if (ageMistake) found.age = ageMistake
   if (!consent) found.consent = mistakes.consent
 
   for (const [field, length] of Object.entries(MAX_LENGTH)) {

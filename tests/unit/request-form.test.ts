@@ -42,6 +42,10 @@ describe('the request form', () => {
     expect(wrongFields({ preferredTime: '', event: '1' })).toEqual([])
   })
 
+  it('names only what is wrong, so the first name is the field to go to', () => {
+    expect(Object.keys(findMistakes(fill({ age: '30', consent: '' })))).toEqual(['consent'])
+  })
+
   it('names every gap at once', () => {
     expect(Object.keys(findMistakes(new FormData())).sort()).toEqual([
       'consent',

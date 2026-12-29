@@ -182,7 +182,54 @@ test.describe('the form', () => {
     await expect(forLetter).toHaveAccessibleDescription(/^Напиши адрес почты полностью/)
     await page.getByText('Email', { exact: true }).click()
     await expect(page.getByLabel('Твой email')).toBeVisible()
-    await expect(forLetter).toHaveCount(0)
+    await expect(forLetter).toBeHidden()
+    await page.locator('form').getByText('Telegram', { exact: true }).click()
+    await expect(forLetter).toHaveValue('maria@')
+  })
+
+  test('names no mistake before the button is pressed', async ({ page }) => {
+    await page.goto('/booking')
+    await page.getByText('WhatsApp', { exact: true }).click()
+    await page.getByLabel('Твой номер в WhatsApp').pressSequentially('+9')
+    await expect(page.locator('[aria-invalid="true"]')).toHaveCount(0)
+  })
+
+  test('sends corrected answers as another request, and the same ones as a copy', async ({
+    page,
+  }) => {
+    await playTurnstile(page, person)
+    const ids: string[] = []
+    await page.route(`**${SEND_REQUEST_PATH}`, async (route) => {
+      ids.push(/name="id"\s+([\da-f-]+)/.exec(route.request().postData() ?? '')?.[1] ?? '')
+      await route.abort()
+    })
+    await page.goto('/booking')
+    await fillIn(page, 'Мария')
+    const send = async (attempt: number) => {
+      await sendButton(page).click()
+      await expect.poll(() => ids.length).toBe(attempt)
+      await expect(page.locator('form').getByRole('alert')).toContainText('Проверь интернет')
+    }
+    await send(1)
+    await send(2)
+    await page.getByLabel('Твой номер в WhatsApp').fill('+995 555 11 11 11')
+    await send(3)
+    expect(ids[0]).toMatch(/^[\da-f-]{36}$/)
+    expect(ids[1]).toBe(ids[0])
+    expect(ids[2]).not.toBe(ids[0])
+  })
+
+  test('does not wait for ever when Cloudflare does not answer', async ({ page }) => {
+    await page.clock.install()
+    await page.route('https://challenges.cloudflare.com/**', () => undefined)
+    await page.goto('/booking')
+    await fillIn(page, 'Мария')
+    await sendButton(page).click()
+    await expect(page.getByRole('status')).toHaveText(/^Проверяю/)
+    await page.clock.runFor(21_000)
+    await expect(page.locator('form').getByRole('alert')).toContainText(
+      'Не\u00a0получилось проверить',
+    )
   })
 
   test('keeps the text and offers another way when it cannot send', async ({ page }) => {

@@ -13,8 +13,18 @@ export async function playTurnstile(page: Page, token?: string): Promise<void> {
   const body = `
     let options
     window.turnstile = {
-      render: (_, given) => { options = given; return 'widget' },
-      execute: () => ${token ? `options.callback(${JSON.stringify(token)})` : "options['error-callback']()"},
+      render: (container, given) => {
+        options = given
+        if (given['response-field'] !== false) {
+          container.innerHTML = '<input type="hidden" name="cf-turnstile-response">'
+        }
+        return 'widget'
+      },
+      execute: () => {
+        const input = document.querySelector('[name="cf-turnstile-response"]')
+        if (input) input.value = Math.random()
+        ${token ? `options.callback(${JSON.stringify(token)})` : "options['error-callback']()"}
+      },
       reset() {},
       remove() {},
     }`
