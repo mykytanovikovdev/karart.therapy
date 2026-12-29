@@ -4,6 +4,7 @@ import scrap from '@/assets/paper/scrap-latte.webp'
 import { Article } from '@/components/event/Article'
 import { Opening } from '@/components/page/Opening'
 import { TextLink } from '@/components/page/TextLink'
+import { PhotoLink } from '@/components/photo/PhotoLink'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { ButtonLink } from '@/components/site/ButtonLink'
 import { Scrap } from '@/components/site/Scrap'
@@ -15,6 +16,7 @@ import { formatEventDay, formatEventTime } from '@/lib/event-date'
 import { hasStory } from '@/lib/event-story'
 import { eventMetadata } from '@/lib/metadata'
 import { eventBookingPath, eventPath, pagePaths } from '@/lib/paths'
+import { viewedPhoto } from '@/lib/photo'
 import { typograph } from '@/lib/typograph'
 
 import styles from './page.module.scss'
@@ -62,6 +64,7 @@ export default async function EventPage({ params }: PageProps<'/events/[event]'>
                 sizes="(width >= 1040px) 440px, 78vw"
                 isFirst
               />
+              <PhotoLink photos={viewedPhoto(cover)} />
             </div>
           )
         }

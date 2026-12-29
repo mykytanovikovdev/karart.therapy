@@ -1,0 +1,153 @@
+@use 'mixins' as *;
+
+/* The page stays where it was. */
+html:has(.dialog) {
+  overflow: hidden;
+}
+
+.dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: color-mix(in srgb, var(--ink) 74%, transparent);
+  color: #fff;
+  backdrop-filter: blur(18px);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--ink);
+  }
+
+  /* The page behind is blurred by the dialog itself. */
+  &::backdrop {
+    background: none;
+  }
+
+  &[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    transition: opacity 0.2s;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  &:focus {
+    outline: none;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+
+    &[aria-disabled='true'] {
+      opacity: 0.35;
+      cursor: default;
+    }
+
+    &:focus-visible {
+      outline-color: #fff;
+      outline-offset: -4px;
+    }
+
+    @include hover {
+      background: var(--ink-hover);
+    }
+  }
+
+  svg {
+    width: 24px;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+  }
+}
+
+.row {
+  display: flex;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  touch-action: pan-x pinch-zoom;
+
+  /* Leafing past the first photo is not a step back in the browser. */
+  overscroll-behavior: contain;
+
+  /* Two fingers have made the photo larger: now one finger moves it and does not leaf. */
+  &[data-enlarged] {
+    overflow: hidden;
+    overscroll-behavior: auto;
+    touch-action: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+
+  li {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    container-type: size;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+
+    @include tablet {
+      padding: 24px 72px 8px;
+    }
+  }
+
+  img,
+  .loader {
+    grid-area: 1 / 1;
+  }
+
+  /* Over the loader: the smaller picture hides it. */
+  img {
+    position: relative;
+
+    /* Its place is known before it loads. */
+    width: min(100cqw, 100cqh * var(--ratio));
+    height: auto;
+    background-size: cover;
+  }
+}
+
+.bar {
+  display: grid;
+  gap: 4px;
+  justify-items: center;
+  padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.pages {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.dialog > .close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+
+  /* It may lie on a light photo. */
+  background: color-mix(in srgb, var(--ink) 74%, transparent);
+}

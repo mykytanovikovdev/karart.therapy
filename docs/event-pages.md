@@ -25,6 +25,14 @@ admin panel, without a developer, and cannot break the layout.
 The link to YouTube is checked by [youtube.ts](../src/lib/youtube.ts), which takes only the identifier from it. A page shows
 its own cover. The player loads from `youtube-nocookie.com` after a tap on it, and without scripts the cover is a plain link.
 
+### Photos
+
+Photos of a gallery and the cover are cropped, so [a tap](../src/components/photo/PhotoLink.tsx) shows them whole in
+[a dialog](../src/components/photo/PhotoDialog.tsx). The large picture loads only then. Until it arrives, its place is taken by the smaller one
+that the page has already, or by [a running thread](../src/components/photo/ThreadLoader.tsx) when there is none. The photos of one gallery lie
+in a row that is scrolled sideways, so a finger leafs through them without a script. Two fingers enlarge a photo by the
+means of the browser. While it is enlarged, the row does not scroll: otherwise a finger would leaf instead of moving the photo.
+
 ## Invariants
 
 1. **Nothing goes to YouTube before a tap.** Otherwise it would learn about every visitor of the site of a therapist.
@@ -67,7 +75,8 @@ Gaps in a draft and the protection of photos need nothing: they read the same fi
 
 [content.test.ts](../tests/int/content.test.ts) covers mistakes in insertions and photos in use,
 [preview.test.ts](../tests/int/preview.test.ts) who sees a draft, [youtube.test.ts](../tests/unit/youtube.test.ts) links,
-[site.spec.ts](../tests/e2e/site.spec.ts) the page, the video and addresses that must not open,
-[admin.spec.ts](../tests/e2e/admin.spec.ts) writing a story.
+[site.spec.ts](../tests/e2e/site.spec.ts) the page, its photos and video, and addresses that must not open,
+[admin.spec.ts](../tests/e2e/admin.spec.ts) writing a story. Enlarging with two fingers has no test: check it on a phone after
+a change in the dialog.
 
 Last reviewed: 2026-12-29

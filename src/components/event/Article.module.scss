@@ -100,17 +100,23 @@
     margin-inline: -80px;
   }
 
-  img {
-    width: 100%;
-    height: auto;
-  }
-
   figcaption {
     padding-top: 10px;
     color: var(--muted);
     font-size: 15px;
     line-height: 1.5;
     text-align: center;
+  }
+}
+
+.photo {
+  position: relative;
+  background: var(--cream);
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
   }
 }
 
@@ -136,6 +142,7 @@
   > div {
     position: relative;
     aspect-ratio: 4 / 5;
+    background: var(--cream);
   }
 
   > :last-child:nth-child(odd) {
@@ -149,17 +156,7 @@
 .beside {
   display: grid;
   gap: 20px;
-
-  > img {
-    width: 100%;
-    height: auto;
-  }
-
-  > div {
-    display: grid;
-    gap: 1em;
-    align-content: center;
-  }
+  align-items: center;
 
   @include tablet {
     grid-template-columns: 1fr 1fr;
@@ -172,9 +169,14 @@
   }
 }
 
+.words {
+  display: grid;
+  gap: 1em;
+}
+
 .right {
   @include tablet {
-    > img {
+    > .photo {
       order: 2;
     }
   }
