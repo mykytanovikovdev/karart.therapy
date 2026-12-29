@@ -176,16 +176,13 @@ test('the story of an event is written like in Word and looked at before publica
   }
   await editor.locator('[contenteditable="true"]').first().click()
   await page.keyboard.type('Начнём с чая.')
-  await insert('Вопрос с ответом')
-  await editor.locator('.field-type.text input').fill('Можно опоздать?')
-
-  // After a click on its head the insertion itself is chosen, not a place in the text.
   const insertions = editor.locator('.LexicalEditorTheme__block')
-  const head = insertions.first().getByRole('button', { name: 'Переключить Блок' })
-  await head.click()
   await insert('Черта между частями')
+  // Now the line itself is chosen, not a place in the text.
+  await insertions.click()
+  await insert('Вопрос с ответом')
   await expect(insertions).toHaveCount(2)
-  await head.click()
+  await editor.locator('.field-type.text input').fill('Можно опоздать?')
 
   const publish = page.getByRole('button', { name: 'Опубликовать на сайте' })
   await publish.click()
@@ -203,7 +200,16 @@ test('the story of an event is written like in Word and looked at before publica
   await expect(site.getByText('«Ответ» не заполнено')).toBeVisible()
   await site.close()
 
-  // The answer is still on its way into the text when the button is pressed, twice.
+  // Both buttons are pressed while the last words are still on their way into the text.
+  await editor.locator('.field-type.textarea textarea').fill('Наверное.')
+  const [again] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: 'Посмотреть на сайте' }).click(),
+  ])
+  await again.getByText('Можно опоздать?').click()
+  await expect(again.getByText('Наверное.')).toBeVisible()
+  await again.close()
+
   await editor.locator('.field-type.textarea textarea').fill('Конечно.')
   await publish.dblclick()
   await expect

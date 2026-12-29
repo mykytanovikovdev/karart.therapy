@@ -48,7 +48,8 @@ its own cover. The player loads from `youtube-nocookie.com` after a tap on it, a
 - Payload inserts nothing while an insertion is chosen instead of a place in the text.
   [InsertAfterChosen.tsx](../src/components/admin/InsertAfterChosen.tsx) moves the place after it.
 - An insertion goes to the server and back before it becomes a part of the text, and after a refusal Payload turns the
-  button of publication off. [PublishedButton.tsx](../src/components/admin/PublishedButton.tsx) corrects both.
+  button of publication off. [use-settling.ts](../src/components/admin/use-settling.ts) and
+  [PublishedButton.tsx](../src/components/admin/PublishedButton.tsx) correct that.
 - The editor puts its own translations over those of the config, so [payload.config.ts](../src/payload.config.ts) adds ours last.
 
 - The generator of migrations forgets `ON DELETE` of a new relation. Without it an old version keeps its photo from being

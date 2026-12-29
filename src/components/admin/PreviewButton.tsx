@@ -7,11 +7,14 @@ import {
   useFormModified,
   useFormProcessing,
 } from '@payloadcms/ui'
+import { useEffect, useRef } from 'react'
 
 import { ui } from '@/content/ui.ru'
 import { hasStory } from '@/lib/event-story'
 import { eventPath, METHOD_SLUG, methodPath } from '@/lib/paths'
 import type { EventItem } from '@/payload-types'
+
+import { useSettling } from './use-settling'
 
 /** Shows the draft on the site. What is not saved yet is saved first: the site reads the database. */
 export function PreviewButton({ path }: { path: string }) {
@@ -19,6 +22,13 @@ export function PreviewButton({ path }: { path: string }) {
   const { submit, getDataByPath, disabled } = useForm()
   const isModified = useFormModified()
   const isSaving = useFormProcessing()
+  const own = useRef<HTMLDivElement>(null)
+  const settling = useSettling(own)
+  const hasChanges = useRef(isModified)
+
+  useEffect(() => {
+    hasChanges.current = isModified
+  }, [isModified])
 
   const saveDraft = async (): Promise<boolean> => {
     const document = globalSlug
@@ -52,7 +62,9 @@ export function PreviewButton({ path }: { path: string }) {
     // Safari opens a tab only right after a tap, so it waits for the draft empty.
     const tab = window.open('', '_blank')
     if (!tab) return
-    if (isModified) {
+    // The last typed words may make the form modified only now.
+    await new Promise((resolve) => setTimeout(resolve, settling()))
+    if (hasChanges.current) {
       tab.document.body.textContent = ui.preview.saving
       if (!(await saveDraft())) {
         tab.close()
@@ -64,13 +76,15 @@ export function PreviewButton({ path }: { path: string }) {
 
   if (collectionSlug && !id && !isModified) return null
   return (
-    <Button
-      buttonStyle="secondary"
-      size="medium"
-      disabled={disabled || isSaving}
-      onClick={() => void open()}
-    >
-      {ui.preview.open}
-    </Button>
+    <div ref={own}>
+      <Button
+        buttonStyle="secondary"
+        size="medium"
+        disabled={disabled || isSaving}
+        onClick={() => void open()}
+      >
+        {ui.preview.open}
+      </Button>
+    </div>
   )
 }
