@@ -12,14 +12,14 @@ pull request → GitHub Actions: checks, secrets, audit → merge to main
             → Cloudflare Workers Builds: pnpm run deploy → live site
 ```
 
-`pnpm run deploy` ([scripts/deploy.mjs](../scripts/deploy.mjs)) does four things and stops at the first failure:
+`pnpm run deploy` ([scripts/deploy.mjs](../scripts/deploy.mjs)) does five things and stops at the first failure:
 
 1. Prints the [Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/) bookmark of the database, the point to return to.
 2. Applies new migrations to the live database.
 3. Builds the site. Pages are rendered from live content.
-4. Uploads the Worker, its static files and the rendered pages.
-
-Until the last step the previous version keeps serving visitors.
+4. Uploads the Worker, its static files and the rendered pages. Until then the previous version serves visitors.
+5. Marks the pages as outdated ([renew-pages.mjs](../scripts/renew-pages.mjs)). Something may have been published after
+   step 3 had read the database, and only the previous version knows about it.
 
 ## Checks on GitHub
 
@@ -101,10 +101,10 @@ out one deploy later than the code that stopped using it.
 - **A migration fails:** the deploy stops, the old version keeps running. D1 migrations are not
   atomic, so the database may be half changed: restore the bookmark, then fix the migration.
 - **The build fails after a migration:** the old version runs on the new schema until the next deploy.
-- **Something published during a deploy is not on the site:** the build read the database before that, and the new
-  version does not know. Publish it once more.
+- **Something published during a deploy is not on the site:** the last step has failed. Publish anything once more: that
+  renews every page.
 - **Old requests are not deleted:** Worker → Settings → Trigger events must list the schedule from
   [wrangler.jsonc](../wrangler.jsonc), and the logs show the error of the last night.
 - **A secret from `secrets.required` in [wrangler.jsonc](../wrangler.jsonc) is not set:** the upload is refused.
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-29
