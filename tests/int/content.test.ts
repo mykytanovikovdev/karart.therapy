@@ -7,6 +7,7 @@ import { generateTitle, generateURL } from '@/lib/seo'
 import type { EventItem, Service, User } from '@/payload-types'
 
 import { pdf, seed } from '../../scripts/seed/content'
+import { insertion, paragraph, story } from '../../scripts/seed/story'
 import * as accounts from '../fixtures'
 
 const editor = { ...accounts.editor, id: 1, collection: 'users' } as User
@@ -170,6 +171,40 @@ describe('a photo', () => {
     await change(before)
     expect((await remove(id)).id).toBe(id)
   })
+
+  it('can be deleted when only an old version of an event has it as the cover', async () => {
+    const { id: before } = await upload()
+    const { id: cover } = await upload()
+    const { id } = await payload.create({
+      collection: 'events',
+      data: { title: 'Обложка', cover: before },
+      draft: true,
+    })
+    await expect(remove(before)).rejects.toThrow('«Анонсы: Обложка»')
+    await payload.update({ collection: 'events', id, data: { cover }, draft: true })
+    expect((await remove(before)).id).toBe(before)
+    await payload.delete({ collection: 'events', id })
+    await remove(cover)
+  })
+
+  it.each([
+    ['a photo', (id: number) => insertion('photo', { photo: id })],
+    ['one of several photos', (id: number) => insertion('gallery', { photos: [id] })],
+    [
+      'the cover of a video',
+      (id: number) => insertion('video', { url: 'https://youtu.be/abcdefghijk', cover: id }),
+    ],
+  ])('counts as used when it is %s in the story of an event', async (_, insert) => {
+    const { id } = await upload()
+    const event = await payload.create({
+      collection: 'events',
+      data: { title: 'Рассказ', story: story(paragraph('Чай'), insert(id)) },
+      draft: true,
+    })
+    await expect(remove(id)).rejects.toThrow('«Анонсы: Рассказ»')
+    await payload.delete({ collection: 'events', id: event.id })
+    expect((await remove(id)).id).toBe(id)
+  })
 })
 
 describe('documents', () => {
@@ -269,6 +304,25 @@ describe('mistakes that must not be published', () => {
   ])('in the time of an event %o', async (data, expected) => {
     const id = await first('events')
     expect(await problem(payload.update({ collection: 'events', id, data }))).toEqual(expected)
+  })
+
+  it.each([
+    ['nothing wrong', insertion('divider'), undefined],
+    ['an empty photo', insertion('photo'), '«Фото»'],
+    [
+      'a link to another site',
+      insertion('video', { url: 'https://evil.com/abcdefghijk', cover: 1 }),
+      '«Ссылка на видео»',
+    ],
+    ['an empty question', insertion('question'), '«Вопрос», «Ответ»'],
+  ])('in the story of an event: %s', async (_, inserted, field) => {
+    const id = await first('events')
+    const data = { story: story(paragraph('Чай'), inserted) }
+    const error = await payload.update({ collection: 'events', id, data }).then(
+      () => undefined,
+      (reason: unknown) => (reason as ValidationError).data.errors[0]?.message,
+    )
+    expect(error).toBe(field && `Во вставке не заполнено или заполнено с ошибкой: ${field}.`)
   })
 
   it.each([

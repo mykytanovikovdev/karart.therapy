@@ -7,9 +7,14 @@ import {
   useFormModified,
   useFormProcessing,
 } from '@payloadcms/ui'
+import { useEffect, useRef } from 'react'
 
 import { ui } from '@/content/ui.ru'
-import { METHOD_SLUG, methodPath } from '@/lib/paths'
+import { hasStory } from '@/lib/event-story'
+import { eventPath, METHOD_SLUG, methodPath } from '@/lib/paths'
+import type { EventItem } from '@/payload-types'
+
+import { useSettling } from './use-settling'
 
 /** Shows the draft on the site. What is not saved yet is saved first: the site reads the database. */
 export function PreviewButton({ path }: { path: string }) {
@@ -17,6 +22,13 @@ export function PreviewButton({ path }: { path: string }) {
   const { submit, getDataByPath, disabled } = useForm()
   const isModified = useFormModified()
   const isSaving = useFormProcessing()
+  const own = useRef<HTMLDivElement>(null)
+  const settling = useSettling(own)
+  const hasChanges = useRef(isModified)
+
+  useEffect(() => {
+    hasChanges.current = isModified
+  }, [isModified])
 
   const saveDraft = async (): Promise<boolean> => {
     const document = globalSlug
@@ -33,32 +45,46 @@ export function PreviewButton({ path }: { path: string }) {
     return true
   }
 
+  /** A draft may have no page of its own yet: then the list opens. */
+  const ownPage = (): string | undefined => {
+    if (collectionSlug === 'methods') {
+      const slug = getDataByPath<string | null>('slug') ?? ''
+      return METHOD_SLUG.test(slug) ? methodPath(slug) : undefined
+    }
+    if (collectionSlug === 'events' && id) {
+      const story = getDataByPath<EventItem['story']>('story')
+      return hasStory({ story }) ? eventPath(Number(id)) : undefined
+    }
+    return undefined
+  }
+
   const open = async () => {
     // Safari opens a tab only right after a tap, so it waits for the draft empty.
     const tab = window.open('', '_blank')
     if (!tab) return
-    if (isModified) {
+    // The last typed words may make the form modified only now.
+    await new Promise((resolve) => setTimeout(resolve, settling()))
+    if (hasChanges.current) {
       tab.document.body.textContent = ui.preview.saving
       if (!(await saveDraft())) {
         tab.close()
         return
       }
     }
-    // A draft may have no address yet, or a wrong one: then the list of directions opens.
-    const slug = collectionSlug === 'methods' ? getDataByPath<string | null>('slug') : null
-    const page = METHOD_SLUG.test(slug ?? '') ? methodPath(String(slug)) : path
-    tab.location.href = `/api/preview/on?path=${encodeURIComponent(page)}`
+    tab.location.href = `/api/preview/on?path=${encodeURIComponent(ownPage() ?? path)}`
   }
 
   if (collectionSlug && !id && !isModified) return null
   return (
-    <Button
-      buttonStyle="secondary"
-      size="medium"
-      disabled={disabled || isSaving}
-      onClick={() => void open()}
-    >
-      {ui.preview.open}
-    </Button>
+    <div ref={own}>
+      <Button
+        buttonStyle="secondary"
+        size="medium"
+        disabled={disabled || isSaving}
+        onClick={() => void open()}
+      >
+        {ui.preview.open}
+      </Button>
+    </div>
   )
 }

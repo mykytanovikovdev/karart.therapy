@@ -3,6 +3,8 @@ import type { Payload, RequiredDataFromCollectionSlug } from 'payload'
 
 import { REQUEST_LIFETIME_DAYS } from '@/lib/delete-expired-requests'
 
+import { heading, insertion, paragraph, story } from './story'
+
 /** 16 by 9 pixels, one color. The site stretches it, so every photo has its place in the layout. */
 const picture = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAABAAAAAJCAIAAAC0SDtlAAAAFElEQVR42mNYsWEWSYhhVMOg0AAAX0gYMDuLf1oAAAAASUVORK5CYII=',
@@ -20,19 +22,8 @@ export const pdf = Buffer.from(
 
 const published = { _status: 'published' } as const
 const text = (value: string) => buildDefaultEditorState({ text: value })
-const paragraph = (value: string) => ({
-  type: 'paragraph',
-  version: 1,
-  children: [{ type: 'text', version: 1, text: value }],
-})
-const article = (...sections: [title: string, text: string][]) => {
-  const { root } = text('')
-  const children = sections.flatMap(([title, value]) => [
-    { ...paragraph(title), type: 'heading', tag: 'h2' },
-    paragraph(value),
-  ])
-  return { root: { ...root, children } }
-}
+const article = (...sections: [title: string, text: string][]) =>
+  story(...sections.flatMap(([title, value]) => [heading(title), paragraph(value)]))
 const lines = (...items: string[]) => items.join('\n')
 
 const services: RequiredDataFromCollectionSlug<'services'>[] = [
@@ -95,7 +86,11 @@ const DAY = 24 * 60 * 60 * 1000
 const inDays = (days: number, hours: number) =>
   new Date(Math.floor(Date.now() / DAY) * DAY + days * DAY + hours * 60 * 60 * 1000).toISOString()
 
-const event = (title: string, days: number): RequiredDataFromCollectionSlug<'events'> => ({
+const event = (
+  title: string,
+  days: number,
+  photo: number,
+): RequiredDataFromCollectionSlug<'events'> => ({
   ...published,
   title,
   startsAt: inDays(days, 8),
@@ -104,6 +99,19 @@ const event = (title: string, days: number): RequiredDataFromCollectionSlug<'eve
   endsAt_tz: 'Asia/Tbilisi',
   price: 25,
   text: 'Выдуманная встреча для разработки.',
+  cover: photo,
+  story: story(
+    heading('Что будет'),
+    paragraph('Рисуем, разговариваем и пьём чай.'),
+    insertion('photo', { photo, size: 'large', caption: 'Выдуманный кабинет' }),
+    insertion('beside', { photo, text: 'Краски уже на столе.', side: 'left' }),
+    insertion('gallery', { photos: [photo, photo] }),
+    insertion('columns', { left: 'Утром рисуем.', right: 'Вечером лепим.' }),
+    insertion('video', { url: 'https://youtu.be/abcdefghijk', cover: photo }),
+    insertion('question', { question: 'Можно опоздать?', answer: 'Можно.' }),
+    insertion('divider'),
+    paragraph('До встречи!'),
+  ),
 })
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString()
@@ -168,8 +176,8 @@ export async function seed(payload: Payload): Promise<void> {
   ]) {
     methods.push((await payload.create({ collection: 'methods', data })).id)
   }
-  await payload.create({ collection: 'events', data: event('Будущая встреча', 14) })
-  await payload.create({ collection: 'events', data: event('Прошедшая встреча', -14) })
+  await payload.create({ collection: 'events', data: event('Будущая встреча', 14, photo) })
+  await payload.create({ collection: 'events', data: event('Прошедшая встреча', -14, photo) })
 
   for (const data of requests) await payload.create({ collection: 'requests', data })
 

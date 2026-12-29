@@ -4,8 +4,15 @@ import { typograph } from '@/lib/typograph'
 
 import styles from './TextLink.module.scss'
 
-export const TextLink = ({ href, children }: { href: string; children: string }) => (
-  <Link href={href} className={styles.link}>
+interface TextLinkProps {
+  href: string
+  /** For a screen reader, when the same words lead to different pages. */
+  label?: string
+  children: string
+}
+
+export const TextLink = ({ href, label, children }: TextLinkProps) => (
+  <Link href={href} aria-label={label} className={styles.link}>
     {typograph(children)}
   </Link>
 )

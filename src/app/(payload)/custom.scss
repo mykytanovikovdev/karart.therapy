@@ -49,3 +49,35 @@
     }
   }
 }
+
+/* The toolbar of a text has only icons. These menus are named, because nobody would guess them. */
+.fixed-toolbar {
+  .toolbar-popup__dropdown-blocks::after,
+  .toolbar-popup__dropdown-text::after,
+  .toolbar-popup__dropdown-textState::after {
+    order: 1;
+    margin-inline: 4px;
+    font-size: 13px;
+  }
+
+  .toolbar-popup__dropdown-blocks::after {
+    content: 'Вставить';
+  }
+
+  .toolbar-popup__dropdown-text::after {
+    content: 'Абзац';
+  }
+
+  .toolbar-popup__dropdown-textState::after {
+    content: 'Вид';
+  }
+}
+
+/* The site shows such a text as an ordinary one. */
+.toolbar-popup__dropdown-item.toolbar-popup__dropdown-item-alignJustify {
+  display: none;
+}
+
+.rich-text-lexical .ContentEditable__root > :is(p, ul, ol) {
+  font-family: var(--font-body);
+}

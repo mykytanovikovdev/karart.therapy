@@ -1,23 +1,21 @@
 import { ui } from '@/content/ui.ru'
-import { methodPath, pagePaths, type PageSlug } from '@/lib/paths'
-
-import type { Method } from '@/payload-types'
+import { pagePaths, type PageSlug } from '@/lib/paths'
 
 import { JsonLd } from './JsonLd'
 
 interface BreadcrumbsProps {
   slug: PageSlug
   title: string
-  /** Its page lies below the list of directions. */
-  method?: Pick<Method, 'slug' | 'title'>
+  /** Its page lies below this one. */
+  entry?: { title: string; href: string }
 }
 
 /** For search engines only: they show the path of a page instead of its address. */
-export function Breadcrumbs({ slug, title, method }: BreadcrumbsProps) {
+export function Breadcrumbs({ slug, title, entry }: BreadcrumbsProps) {
   const path = [
     { name: ui.pages.home, href: pagePaths.home },
     { name: title, href: pagePaths[slug] },
-    ...(method ? [{ name: method.title, href: methodPath(method.slug) }] : []),
+    ...(entry ? [{ name: entry.title, href: entry.href }] : []),
   ]
   const data = {
     '@type': 'BreadcrumbList',

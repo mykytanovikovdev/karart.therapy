@@ -4,6 +4,7 @@ import { draftMode, headers } from 'next/headers'
 import { getPayload, type FlattenedField, type TypedUser } from 'payload'
 import { cache } from 'react'
 
+import { insertionFields } from '@/collections/story'
 import { ui } from '@/content/ui.ru'
 
 /** The signed-in person who looks at drafts. The cookie of the preview alone opens nothing: docs/preview.md. */
@@ -33,9 +34,24 @@ function placeholder(field: FlattenedField): unknown {
       const [first] = field.options
       return typeof first === 'object' ? first.value : first
     }
+    case 'upload':
+      return field.hasMany ? [] : null
     default:
       return null
   }
+}
+
+/** The insertions of a text have fields of their own. */
+function fillInsertions(node: unknown): unknown {
+  if (!isData(node)) return node
+  const { type, fields, children } = node
+  if (type === 'block' && isData(fields)) {
+    return {
+      ...node,
+      fields: fillGaps(fields, insertionFields.get(String(fields.blockType)) ?? []),
+    }
+  }
+  return Array.isArray(children) ? { ...node, children: children.map(fillInsertions) } : node
 }
 
 /** Pages count on required fields, but a draft may have gaps: they are named in place of the text. */
@@ -50,6 +66,8 @@ export function fillGaps<T extends object>(document: T, fields: FlattenedField[]
         field.type === 'array' ? ((value ?? []) as unknown[]).map(fill) : fill(value)
     } else if ('required' in field && field.required && (value ?? '') === '') {
       filled[field.name] = placeholder(field)
+    } else if (field.type === 'richText' && isData(value)) {
+      filled[field.name] = { ...value, root: fillInsertions(value.root) }
     }
   }
   return filled as T

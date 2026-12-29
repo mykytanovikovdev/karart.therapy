@@ -1,0 +1,55 @@
+@use 'mixins' as *;
+
+.video {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: var(--ink);
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  /* The whole cover starts the video, not only the round button. */
+  a {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  svg {
+    box-sizing: border-box;
+    width: 84px;
+    height: 84px;
+    padding: 26px 22px 26px 30px;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 0 0 1.5px var(--page);
+    fill: #fff;
+  }
+
+  /* Tells where the tap leads. */
+  span {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  @include hover {
+    svg {
+      background: var(--ink-hover);
+    }
+  }
+}
+
+.upright {
+  aspect-ratio: 9 / 16;
+}

@@ -27,7 +27,8 @@ directions and contacts.
 
 The button «Править» on a page of the site leads to its texts in the admin panel, and to the list that the page shows.
 [admin-links.ts](../src/lib/admin-links.ts) knows which page is edited where. A direction is known to the site only by its
-address, so [a route](../src/app/api/edit-method/route.ts) finds its number. The link «На сайт» at the top of the admin panel
+address, so [a route](../src/app/api/edit-method/route.ts) finds its number. Another one
+[finds out](../src/app/api/open-event/route.ts) whether an event has a page. The link «На сайт» at the top of the admin panel
 leads the other way, to the page as visitors see it.
 
 Pages are the same ready HTML for everybody and cannot know who is looking. So the admin panel leaves a mark in the
@@ -47,7 +48,7 @@ send no request for that. Signing out removes the mark.
 
 A draft is saved without checks, and pages count on required fields. `fillGaps` puts «Заголовок» не заполнено in place
 of a missing text, date or price, so the editor sees what is left to write. The names come from the labels of the
-fields: a new required field needs nothing else.
+fields: a new required field needs nothing else. Insertions in the [story of an event](event-pages.md) are filled in the same way.
 
 ## Decisions and alternatives
 

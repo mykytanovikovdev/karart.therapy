@@ -18,8 +18,8 @@ address is built only by `photoUrl` from [photo.ts](../src/lib/photo.ts). On a p
 - **When Images fails,** for example because the monthly limit is used up, the visitor is sent to the original.
 
 A photo that stands on a page or in a draft cannot be deleted. The message lists the places:
-[photo-usage.ts](../src/collections/photo-usage.ts) finds them by the fields of the config, so a new
-photo field needs nothing extra.
+[photo-usage.ts](../src/collections/photo-usage.ts) finds them by the fields of the config, also inside
+the [stories of events](event-pages.md), so a new photo field needs nothing extra.
 
 ### Invariants
 
@@ -68,4 +68,4 @@ new color from the average color of the tile, not from the token of the page: We
 replaced photos, documents and made-up addresses. [content.test.ts](../tests/int/content.test.ts) covers
 the refusal to delete a photo in use. [paper.spec.ts](../tests/e2e/paper.spec.ts) checks that a page loads one background.
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-29

@@ -5,6 +5,7 @@ import { sqliteD1Adapter } from '@payloadcms/db-d1-sqlite'
 import { r2Storage } from '@payloadcms/storage-r2'
 import { ru } from '@payloadcms/translations/languages/ru'
 import { buildConfig, type Config } from 'payload'
+import { deepMergeSimple } from 'payload/shared'
 
 import { Documents } from '@/collections/Documents'
 import { Events } from '@/collections/Events'
@@ -25,7 +26,7 @@ import { Privacy } from '@/globals/Privacy'
 import { Rules } from '@/globals/Rules'
 import { ServicesPage } from '@/globals/ServicesPage'
 import { SiteSettings } from '@/globals/SiteSettings'
-import { seoWording, wording } from '@/content/payload.ru'
+import { editorWording, seoWording, wording } from '@/content/payload.ru'
 import { getCloudflare } from '@/lib/cloudflare'
 import { editor } from '@/lib/editor'
 import { workersLogger } from '@/lib/logger'
@@ -36,7 +37,7 @@ import { MAX_FILE_SIZE } from '@/security/limits'
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 const { env } = await getCloudflare()
 
-export default buildConfig({
+const payloadConfig = buildConfig({
   admin: {
     // The default avatar sends a hash of the account's email to gravatar.com.
     avatar: 'default',
@@ -101,4 +102,10 @@ export default buildConfig({
   telemetry: false,
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   upload: { abortOnLimit: true, limits: { fileSize: MAX_FILE_SIZE, files: 1 } },
+})
+
+export default payloadConfig.then((config) => {
+  const { ru } = config.i18n.translations as Record<string, Record<string, object>>
+  if (ru) ru.lexical = deepMergeSimple(ru.lexical ?? {}, editorWording)
+  return config
 })

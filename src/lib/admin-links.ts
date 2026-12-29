@@ -41,6 +41,9 @@ export function editLinks(pathname: string): EditLink[] {
       texts('methods-page', menu.sharedTexts),
     ]
   }
+  if (parent === pagePaths['events-page']) {
+    return [{ href: `/admin/collections/events/${entry}`, label: menu.event }, texts('events-page')]
+  }
   if (parent === pagePaths.booking) {
     return [{ href: `/admin/collections/events/${entry}`, label: menu.event }, texts('booking')]
   }
@@ -58,6 +61,7 @@ export function siteLink(pathname: string): string {
   const [, kind, slug = '', id] =
     /^\/admin\/(globals|collections)\/([a-z-]+)(?:\/(\d+))?/.exec(pathname) ?? []
   if (kind === 'collections' && slug === 'methods' && id) return `/api/open-method?id=${id}`
+  if (kind === 'collections' && slug === 'events' && id) return `/api/open-event?id=${id}`
   const page = kind === 'globals' ? slugs.find((name) => name === slug) : listPages.get(slug)
   return pagePaths[page ?? 'home']
 }

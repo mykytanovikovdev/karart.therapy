@@ -123,7 +123,7 @@ test.describe('far from Batumi', () => {
       await input.press('Enter')
     }
     await page.getByLabel('Цена в лари').fill('70')
-    await page.getByLabel('О встрече').fill('Рисуем и разговариваем.')
+    await page.getByLabel('Коротко о встрече').fill('Рисуем и разговариваем.')
     await page.locator('#action-save').click()
     await expect(page).toHaveURL(/\/admin\/collections\/events\/\d+/)
     await expect(page.getByText('Опубликовано').first()).toBeVisible()
@@ -142,6 +142,83 @@ test.describe('far from Batumi', () => {
       endsAt: '2027-01-10T11:30:00.000Z',
     })
   })
+})
+
+test('the story of an event is written like in Word and looked at before publication', async ({
+  page,
+  context,
+}, testInfo) => {
+  const title = `Рассказ ${testInfo.project.name}`
+  // The site opens in a tab of its own, and it needs the account, too.
+  const headers = await accessHeaders(page.request, admin.email)
+  await context.setExtraHTTPHeaders(headers)
+  const { origin } = new URL(testInfo.project.use.baseURL ?? '')
+  const created = await page.request.post('/api/events?draft=true', {
+    data: {
+      title,
+      text: 'Коротко.',
+      price: 10,
+      startsAt: '2099-01-10T08:00:00.000Z',
+      startsAt_tz: 'Asia/Tbilisi',
+      endsAt: '2099-01-10T11:00:00.000Z',
+      endsAt_tz: 'Asia/Tbilisi',
+      _status: 'draft',
+    },
+    headers: { ...headers, origin },
+  })
+  const { doc } = (await created.json()) as { doc: EventItem }
+  await page.goto(`/admin/collections/events/${doc.id}`)
+
+  const editor = page.locator('.rich-text-lexical')
+  const insert = async (name: string) => {
+    await editor.locator('.fixed-toolbar .toolbar-popup__dropdown-blocks').click()
+    await page.getByRole('button', { name, exact: true }).click()
+  }
+  await editor.locator('[contenteditable="true"]').first().click()
+  await page.keyboard.type('Начнём с чая.')
+  const insertions = editor.locator('.LexicalEditorTheme__block')
+  await insert('Черта между частями')
+  // Now the line itself is chosen, not a place in the text.
+  await insertions.click()
+  await insert('Вопрос с ответом')
+  await expect(insertions).toHaveCount(2)
+  await editor.locator('.field-type.text input').fill('Можно опоздать?')
+
+  const publish = page.getByRole('button', { name: 'Опубликовать на сайте' })
+  await publish.click()
+  await expect(page.getByText('Рассказ о встрече → Ответ')).toBeVisible()
+  await expect(publish).toBeEnabled()
+
+  const [site] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: 'Посмотреть на сайте' }).click(),
+  ])
+  await expect(site).toHaveURL(new RegExp(`/events/${doc.id}$`))
+  await expect(site.getByRole('heading', { level: 1 })).toHaveText(title)
+  await expect(site.getByText('Начнём с чая.')).toBeVisible()
+  await site.getByText('Можно опоздать?').click()
+  await expect(site.getByText('«Ответ» не заполнено')).toBeVisible()
+  await site.close()
+
+  // Both buttons are pressed while the last words are still on their way into the text.
+  await editor.locator('.field-type.textarea textarea').fill('Наверное.')
+  const [again] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('button', { name: 'Посмотреть на сайте' }).click(),
+  ])
+  await again.getByText('Можно опоздать?').click()
+  await expect(again.getByText('Наверное.')).toBeVisible()
+  await again.close()
+
+  await editor.locator('.field-type.textarea textarea').fill('Конечно.')
+  await publish.dblclick()
+  await expect
+    .poll(async () => {
+      const saved = await page.request.get(`/api/events/${doc.id}?depth=0`, { headers })
+      const { _status, story } = (await saved.json()) as EventItem
+      return _status === 'published' && JSON.stringify(story)
+    })
+    .toContain('Конечно.')
 })
 
 test('an event cannot end before it begins', async ({ page }) => {
