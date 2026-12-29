@@ -12,17 +12,17 @@ import {
 } from 'react'
 
 import { ui } from '@/content/ui.ru'
-import { photoUrl, type ViewedPhoto } from '@/lib/photo'
+import type { ViewedPhoto } from '@/lib/photo'
 import { typograph } from '@/lib/typograph'
 
 import styles from './PhotoDialog.module.scss'
-
-/** The page most likely has this size already: it is seen until the large one arrives. */
-const SMALL = 640
+import { ThreadLoader } from './ThreadLoader'
 
 interface PhotoDialogProps {
   photos: ViewedPhoto[]
   first: number
+  /** Addresses of smaller pictures in the same order, empty for those that have not loaded. */
+  previews: string[]
   onClose: () => void
 }
 
@@ -32,8 +32,40 @@ const Icon = ({ path }: { path: string }) => (
   </svg>
 )
 
+interface SlideProps {
+  photo: ViewedPhoto
+  preview?: string
+}
+
+function Slide({ photo: { filename, alt, width, height }, preview }: SlideProps) {
+  const [isWaiting, setIsWaiting] = useState(true)
+  const stop = () => {
+    setIsWaiting(false)
+  }
+  const style = {
+    '--ratio': width / height,
+    backgroundImage: preview && `url("${preview}")`,
+  } as CSSProperties
+
+  return (
+    <li>
+      {isWaiting && <ThreadLoader className={styles.loader} />}
+      <Image
+        src={filename}
+        alt={alt}
+        width={width}
+        height={height}
+        sizes="100vw"
+        style={style}
+        onLoad={stop}
+        onError={stop}
+      />
+    </li>
+  )
+}
+
 /** Photos lie in a row that is scrolled sideways, so a finger leafs through them without a script. */
-export function PhotoDialog({ photos, first, onClose }: PhotoDialogProps) {
+export function PhotoDialog({ photos, first, previews, onClose }: PhotoDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const row = useRef<HTMLUListElement>(null)
   const [current, setCurrent] = useState(first)
@@ -89,22 +121,8 @@ export function PhotoDialog({ photos, first, onClose }: PhotoDialogProps) {
           setCurrent(Math.round(scrollLeft / clientWidth))
         }}
       >
-        {photos.map(({ filename, alt, width, height }, index) => (
-          <li key={index}>
-            <Image
-              src={filename}
-              alt={alt}
-              width={width}
-              height={height}
-              sizes="100vw"
-              style={
-                {
-                  '--ratio': width / height,
-                  backgroundImage: `url("${photoUrl(filename, SMALL)}")`,
-                } as CSSProperties
-              }
-            />
-          </li>
+        {photos.map((photo, index) => (
+          <Slide key={index} photo={photo} preview={previews[index]} />
         ))}
       </ul>
       <div className={styles.bar}>

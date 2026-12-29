@@ -160,6 +160,7 @@ export const ui = {
   photo: {
     open: (alt: string) => `Открыть фото целиком: ${alt}`,
     viewer: 'Просмотр фото',
+    loading: 'Фото загружается',
     previous: 'Предыдущее фото',
     next: 'Следующее фото',
     count: (current: number, all: number) => `${current} из ${all}`,

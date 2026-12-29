@@ -59,6 +59,7 @@ const blocks = {
     return (
       <div
         className={styles.gallery}
+        data-photos
         style={{ '--columns': photos.length % 3 ? 2 : 3 } as CSSProperties}
       >
         {photos.map((photo, index) => (

@@ -111,7 +111,15 @@ html:has(.dialog) {
     }
   }
 
+  img,
+  .loader {
+    grid-area: 1 / 1;
+  }
+
+  /* Over the loader: the smaller picture hides it. */
   img {
+    position: relative;
+
     /* Its place is known before it loads. */
     width: min(100cqw, 100cqh * var(--ratio));
     height: auto;

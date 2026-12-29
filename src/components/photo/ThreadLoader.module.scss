@@ -1,0 +1,50 @@
+@use 'mixins' as *;
+
+.loader {
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: var(--page);
+
+  /* A photo that comes at once needs no loader. */
+  animation: appear 0.2s 0.25s backwards;
+}
+
+.loader svg {
+  width: 64px;
+  overflow: visible;
+}
+
+.way {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2px;
+}
+
+.thread,
+.shine {
+  @include thread;
+
+  @media (prefers-reduced-motion: no-preference) {
+    stroke-dasharray: 62 38;
+    animation: run 1.8s linear infinite;
+  }
+}
+
+.shine {
+  @include thread-shine;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes run {
+  to {
+    stroke-dashoffset: -100;
+  }
+}

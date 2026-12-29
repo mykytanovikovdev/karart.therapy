@@ -111,6 +111,7 @@
 
 .photo {
   position: relative;
+  background: var(--cream);
 
   img {
     display: block;
@@ -141,6 +142,7 @@
   > div {
     position: relative;
     aspect-ratio: 4 / 5;
+    background: var(--cream);
   }
 
   > :last-child:nth-child(odd) {

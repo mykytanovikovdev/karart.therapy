@@ -433,7 +433,7 @@ test.describe('events', () => {
 
     await page.locator('figure').filter({ hasText: 'Выдуманный кабинет' }).getByRole('link').click()
     await expect(viewer.getByText('Выдуманный кабинет')).toBeVisible()
-    await expect(viewer.getByRole('img')).toHaveJSProperty('complete', true)
+    await expect(viewer.locator('img')).toHaveJSProperty('complete', true)
     await viewer.getByRole('button', { name: 'Закрыть фото' }).click()
     await expect(viewer).toHaveCount(0)
 
@@ -447,6 +447,16 @@ test.describe('events', () => {
     await page.keyboard.press('Escape')
     await expect(viewer).toHaveCount(0)
     await expect(photos.last()).toBeFocused()
+
+    // On a slow connection the thread runs until the photo comes.
+    const photo = '**/img/**'
+    await page.route(photo, () => undefined)
+    await photos.first().click()
+    await expect(viewer.getByRole('status')).toBeVisible()
+    // Lets the held requests go.
+    await page.unroute(photo)
+    await expect(viewer.getByRole('status')).toHaveCount(0)
+    await page.keyboard.press('Escape')
 
     // What a browser without scripts opens.
     const picture = await page.request.get(String(await photos.last().getAttribute('href')))

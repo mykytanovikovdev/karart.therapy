@@ -17,15 +17,18 @@ interface PhotoLinkProps {
 
 /** Lies over a photo and shows it whole. Without scripts it is a plain link to the picture. */
 export function PhotoLink({ photos, index = 0 }: PhotoLinkProps) {
-  const [isOpen, setIsOpen] = useState(false)
+  /** While the photos are open: the pictures of them that the page has already. */
+  const [previews, setPreviews] = useState<string[]>()
   const photo = photos[index]
   if (!photo) return null
 
-  const open = (event: MouseEvent) => {
+  const open = (event: MouseEvent<HTMLElement>) => {
     // A new tab, if that is what the person has asked for.
     if (event.metaKey || event.ctrlKey || event.shiftKey) return
     event.preventDefault()
-    setIsOpen(true)
+    const place = event.currentTarget.closest('[data-photos]') ?? event.currentTarget.parentElement
+    const seen = place?.querySelectorAll<HTMLImageElement>('img[srcset]') ?? []
+    setPreviews(Array.from(seen, ({ complete, currentSrc }) => (complete ? currentSrc : '')))
   }
 
   return (
@@ -37,13 +40,14 @@ export function PhotoLink({ photos, index = 0 }: PhotoLinkProps) {
         className={styles.link}
         onClick={open}
       />
-      {isOpen &&
+      {previews &&
         createPortal(
           <PhotoDialog
             photos={photos}
             first={index}
+            previews={previews}
             onClose={() => {
-              setIsOpen(false)
+              setPreviews(undefined)
             }}
           />,
           document.body,
