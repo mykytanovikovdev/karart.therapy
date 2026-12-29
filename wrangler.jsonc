@@ -13,6 +13,8 @@
   "vars": {
     // Public origin of the site, no trailing slash. A local .env overrides it.
     "SERVER_URL": "https://novikovakaryna.com",
+    // The binding EMAIL below takes letters only from this address
+    "LETTERS_FROM": "hello@novikovakaryna.com",
     "ZERO_TRUST_TEAM_DOMAIN": "https://plain-frog-8671.cloudflareaccess.com",
     // Audience tag of the Access application. While it is empty, *.workers.dev is closed to all.
     "ZERO_TRUST_AUD": "4062c48f6f14e3c50e6bd10f99f80314b85514d6e8f09672a5ba3cf7a435eb31",
@@ -72,6 +74,8 @@
       "simple": { "limit": 3, "period": 60 },
     },
   ],
+  // Letters to visitors, see docs/letter.md
+  "send_email": [{ "name": "EMAIL", "allowed_sender_addresses": ["hello@novikovakaryna.com"] }],
   // Makes smaller copies of photos for /img
   "images": { "binding": "IMAGES" },
   "services": [

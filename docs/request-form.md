@@ -25,6 +25,17 @@ The order is in [route.ts](<../src/app/(site)/booking/send/route.ts>).
 
 The browser runs the same rules for the fields before it sends anything.
 
+After the request is saved, a bot writes about it in Telegram ([notifications.md](notifications.md)), and the visitor
+gets a letter ([letter.md](letter.md)).
+
+Turnstile needs several seconds on a phone, so it loads and does its check when a person first touches the form, not
+after the button. The token waits for up to four minutes, and an older one is replaced. The widget is visible only
+when Cloudflare wants a tap ([turnstile.ts](../src/components/booking/turnstile.ts)).
+
+While the request is on its way, [SendingThread.tsx](../src/components/booking/SendingThread.tsx) sews a seam. The
+stages under it are real, but the pace is not: nobody knows how long the answer will take, so the thread slows down
+and reaches the end only when the request is saved.
+
 ### A place at an event
 
 Every event has a page of its own with the same form, `/booking/<number>`, and a link to it can be sent in a chat. The
@@ -35,19 +46,9 @@ agreed to stays in the request when the event moves or is deleted.
 A place can be booked until the event begins. Pages are renewed at night, so a form that is still open after that is
 refused by the server.
 
-After the request is saved, a bot writes about it in Telegram: [notifications.md](notifications.md).
-
-Turnstile needs several seconds on a phone, so it loads and does its check when a person first touches the form, not
-after the button. The token waits for up to four minutes, and an older one is replaced. The widget is visible only
-when Cloudflare wants a tap ([turnstile.ts](../src/components/booking/turnstile.ts)).
-
-While the request is on its way, [SendingThread.tsx](../src/components/booking/SendingThread.tsx) sews a seam. The
-stages under it are real, but the pace is not: nobody knows how long the answer will take, so the thread slows down
-and reaches the end only when the request is saved.
-
 ### What strangers may write
 
-Answers are stored as they were typed and shown only as text: React escapes them, the database gets them as values
+Answers are stored as they were typed (only email addresses become lowercase) and shown only as text: React escapes them, the database gets them as values
 and not as a part of a query, and a contact becomes a link only when it is surely a name, a number or an address
 ([contact-link.ts](../src/lib/contact-link.ts)). Nothing is cut out of HTML: people may write `<3`. What is removed are
 characters that cannot be seen. They could break a name into several lines or turn a text backwards, and so
@@ -64,8 +65,9 @@ condition: a request that arrived a moment ago would go too, and nobody has seen
 1. Nothing is saved without a consent, or from a person who gives an age under 18.
 2. If Turnstile does not answer or its secret is missing, nobody passes. The form then offers Telegram.
 3. A token counts only with the action of this form and the host name of this site.
-4. Pressing the button again does not make a second request. The form gives every attempt the same random
-   identifier, which becomes the primary key, so the database itself refuses a copy.
+4. Pressing the button again does not make a second request. The form gives the same answers the same random
+   identifier, which becomes the primary key, so the database itself refuses a copy. Corrected answers get a new one:
+   otherwise the correction would be lost without a word.
 5. Logs get only the kind of an error. Its text can repeat what the visitor wrote.
 6. The form never loses what was typed: it goes away only after the server has saved the request.
 
@@ -77,7 +79,7 @@ condition: a request that arrived a moment ago would go too, and nobody has seen
   Workers](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) are approximate and counted
   in every Cloudflare location apart. The limit per day in the database closes both gaps.
 - **The limit per day is not exact.** Requests that arrive at the same moment can pass it by a few. An exact one
-  would need a lock, and a few more rows harm nobody.
+  would need a lock, and a few more rows harm nobody. It counts saved requests, so deleting some opens the form again.
 - **An IPv6 network counts as one visitor** ([client-key.ts](../src/security/client-key.ts)): a subscriber owns a
   whole /64 and could take a new address for every attempt.
 

@@ -36,8 +36,8 @@ export function useSending(checkBox: RefObject<HTMLDivElement | null>) {
   const [stage, setStage] = useState<Stage>()
   const [isTapNeeded, setIsTapNeeded] = useState(false)
   const personCheck = useRef<Promise<PersonCheck>>(undefined)
-  /** The same for every attempt, so that a repeated one does not become a second request. */
-  const requestId = useRef<string>(undefined)
+  /** The same answers keep their number, so that a repeated attempt does not become a second request. */
+  const attempt = useRef<{ answers: string; id: string }>(undefined)
 
   /** Its script is heavy, so it loads when a person begins to fill in the form. */
   const prepare = (): Promise<PersonCheck> => {
@@ -53,6 +53,11 @@ export function useSending(checkBox: RefObject<HTMLDivElement | null>) {
 
   const deliver = async (body: FormData): Promise<Ending> => {
     setStage('checking')
+    const answers = JSON.stringify([...body])
+    if (attempt.current?.answers !== answers) {
+      attempt.current = { answers, id: crypto.randomUUID() }
+    }
+    body.set('id', attempt.current.id)
     try {
       const { getToken } = await prepare()
       body.set(TOKEN_FIELD, await getToken())
@@ -61,8 +66,6 @@ export function useSending(checkBox: RefObject<HTMLDivElement | null>) {
     }
 
     setStage('sending')
-    requestId.current ??= crypto.randomUUID()
-    body.set('id', requestId.current)
     // fetch throws a TypeError when it cannot reach the server at all.
     return post(body).catch((error: unknown) => ({
       outcome: error instanceof TypeError ? 'offline' : 'unavailable',

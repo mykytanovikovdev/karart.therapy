@@ -154,7 +154,7 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Сюда приходят заявки из формы на сайте. Когда ответите человеку, отметьте заявку обработанной и сохраните. Чтобы удалить несколько заявок сразу, отметьте их галочками. Через 90 дней после отправки заявка удаляется сама.
+ * Сюда приходят заявки из формы на сайте. Когда ответите человеку, отметьте заявку обработанной и сохраните. Кто оставил email, получает от сайта письмо, что заявка дошла. Чтобы удалить несколько заявок сразу, отметьте их галочками. Через 90 дней после отправки заявка удаляется сама.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "requests".
@@ -166,6 +166,7 @@ export interface VisitorRequest {
   purpose: string;
   contactMethod: 'telegram' | 'whatsapp' | 'phone' | 'email';
   contact: string;
+  confirmationEmail?: string | null;
   preferredTime?: string | null;
   message?: string | null;
   age?: number | null;
@@ -460,6 +461,7 @@ export interface RequestsSelect<T extends boolean = true> {
   purpose?: T;
   contactMethod?: T;
   contact?: T;
+  confirmationEmail?: T;
   preferredTime?: T;
   message?: T;
   age?: T;
@@ -1084,7 +1086,7 @@ export interface PrivacyPage {
 export interface SiteSettings {
   id: number;
   /**
-   * В шапке, внизу страниц и в результатах поиска.
+   * В шапке, внизу страниц, в результатах поиска и в письме тому, кто оставил заявку.
    */
   name: string;
   /**

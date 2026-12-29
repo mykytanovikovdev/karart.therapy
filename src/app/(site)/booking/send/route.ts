@@ -1,9 +1,11 @@
 import config from '@payload-config'
-import { getPayload, type Payload, type RequiredDataFromCollectionSlug } from 'payload'
+import { getPayload, type Payload, type RequiredDataFromCollectionSlug, type Where } from 'payload'
 
 import { ui } from '@/content/ui.ru'
 import { getCloudflare } from '@/lib/cloudflare'
+import { confirmRequest } from '@/lib/confirm-request'
 import { bookableEvent, formatEventDate } from '@/lib/event-booking'
+import type { BookedEvent } from '@/lib/letter'
 import { notifyAbout } from '@/lib/notifications'
 import {
   EVENT_FIELD,
@@ -35,8 +37,8 @@ const STATUS: Record<Reply['outcome'], number> = {
 const reply = (body: Reply) =>
   Response.json(body, { status: STATUS[body.outcome], headers: { 'cache-control': 'no-store' } })
 
-/** What the request says about the event. The form knows only its number. */
-async function describeEvent(payload: Payload, id: string): Promise<string | undefined> {
+/** The form knows only the number of the event. */
+async function findEvent(payload: Payload, id: string): Promise<BookedEvent | undefined> {
   const where = bookableEvent(id)
   if (!where) return undefined
   const { docs } = await payload.find({
@@ -48,35 +50,48 @@ async function describeEvent(payload: Payload, id: string): Promise<string | und
     select: { title: true, startsAt: true, endsAt: true },
     overrideAccess: false,
   })
-  return docs[0] && `${docs[0].title}, ${formatEventDate(docs[0])}`
+  return docs[0]
 }
 
-async function save(
-  id: string,
-  eventId: string,
-  answers: Omit<RequiredDataFromCollectionSlug<'requests'>, 'id' | 'status' | 'purpose'>,
-): Promise<Reply['outcome']> {
-  const payload = await getPayload({ config })
-  const { totalDocs } = await payload.count({
-    collection: 'requests',
-    where: { createdAt: { greater_than: new Date(Date.now() - DAY).toISOString() } },
-  })
-  if (totalDocs >= MAX_REQUESTS_A_DAY) return 'closed'
+type SavedAnswers = Omit<RequiredDataFromCollectionSlug<'requests'>, 'id' | 'status' | 'purpose'>
 
-  const purpose = eventId ? await describeEvent(payload, eventId) : ui.booking.introduction
-  if (!purpose) return 'eventClosed'
+interface Result {
+  outcome: Reply['outcome']
+  /** Not for a copy of a saved request: its letter has already been sent. */
+  confirm?: (env: CloudflareEnv) => Promise<void>
+}
+
+async function save(id: string, eventId: string, answers: SavedAnswers): Promise<Result> {
+  const payload = await getPayload({ config })
+  const count = async (where: Where) =>
+    (await payload.count({ collection: 'requests', where })).totalDocs
+  const [sentToday, copies] = await Promise.all([
+    count({ createdAt: { greater_than: new Date(Date.now() - DAY).toISOString() } }),
+    count({ id: { equals: id } }),
+  ])
+  // The answer to the first attempt was lost on the way, and the visitor has pressed the button again.
+  if (copies > 0) return { outcome: 'sent' }
+  if (sentToday >= MAX_REQUESTS_A_DAY) return { outcome: 'closed' }
+
+  const event = eventId ? await findEvent(payload, eventId) : undefined
+  if (eventId && !event) return { outcome: 'eventClosed' }
+  const purpose = event ? `${event.title}, ${formatEventDate(event)}` : ui.booking.introduction
 
   try {
     await payload.create({
       collection: 'requests',
       data: { ...answers, purpose, id, status: 'new' },
     })
-    return 'sent'
   } catch (error) {
-    // The answer to the first attempt was lost on the way, and the visitor has pressed the button again.
-    const sent = await payload.count({ collection: 'requests', where: { id: { equals: id } } })
-    if (sent.totalDocs > 0) return 'sent'
+    // Both attempts came at the same moment.
+    if ((await count({ id: { equals: id } })) > 0) return { outcome: 'sent' }
     throw error
+  }
+
+  const address = answers.contactMethod === 'email' ? answers.contact : answers.confirmationEmail
+  return {
+    outcome: 'sent',
+    confirm: address ? (env) => confirmRequest(payload, env, address, event) : undefined,
   }
 }
 
@@ -85,6 +100,12 @@ const notify = (db: D1Database, id: string) =>
   notifyAbout(db, id).catch((error: unknown) => {
     console.error('Nobody was told about a request', error instanceof Error ? error.name : '')
   })
+
+/** The page has already said thank you, so a letter that failed is not repeated. */
+const reportNoLetter = (error: unknown) => {
+  const { code, name } = error as Partial<Error & { code: string }>
+  console.error('A visitor got no letter', code ?? name)
+}
 
 /** Takes a request from the form. The order of the checks: docs/request-form.md. */
 export async function POST(request: Request): Promise<Response> {
@@ -105,13 +126,22 @@ export async function POST(request: Request): Promise<Response> {
 
   const attempt = readText(form, 'id')
   const id = UUID.test(attempt) ? attempt : crypto.randomUUID()
-  try {
-    const outcome = await save(id, readText(form, EVENT_FIELD), { ...answers, contactMethod })
-    if (outcome === 'sent') ctx.waitUntil(notify(env.D1, id))
-    return reply({ outcome })
-  } catch (error) {
-    // Only the kind of the error: its text may repeat what the visitor wrote.
-    console.error('A request was not saved', error instanceof Error ? error.name : '')
-    return reply({ outcome: 'unavailable' })
+  const eventId = readText(form, EVENT_FIELD)
+  const take = async (): Promise<Response> => {
+    try {
+      const { outcome, confirm } = await save(id, eventId, { ...answers, contactMethod })
+      if (outcome === 'sent') ctx.waitUntil(notify(env.D1, id))
+      if (confirm) ctx.waitUntil(confirm(env).catch(reportNoLetter))
+      return reply({ outcome })
+    } catch (error) {
+      // Only the kind of the error: its text may repeat what the visitor wrote.
+      console.error('A request was not saved', error instanceof Error ? error.name : '')
+      return reply({ outcome: 'unavailable' })
+    }
   }
+
+  // Somebody who leaves the page in the middle still gets everything that follows the saving.
+  const answer = take()
+  ctx.waitUntil(answer)
+  return answer
 }

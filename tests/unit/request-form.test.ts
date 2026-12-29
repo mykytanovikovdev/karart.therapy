@@ -28,6 +28,7 @@ describe('the request form', () => {
       name: 'Мария',
       contactMethod: 'telegram',
       contact: '@example_name',
+      confirmationEmail: undefined,
       preferredTime: 'По будням',
       message: undefined,
       age: undefined,
@@ -39,6 +40,10 @@ describe('the request form', () => {
   it('does not ask about the time when a person books an event, which has its own', () => {
     expect(wrongFields({ preferredTime: '' })).toEqual(['preferredTime'])
     expect(wrongFields({ preferredTime: '', event: '1' })).toEqual([])
+  })
+
+  it('names only what is wrong, so the first name is the field to go to', () => {
+    expect(Object.keys(findMistakes(fill({ age: '30', consent: '' })))).toEqual(['consent'])
   })
 
   it('names every gap at once', () => {
@@ -55,6 +60,9 @@ describe('the request form', () => {
     [{ contact: '' }, 'contact'],
     [{ contactMethod: 'pigeon' }, 'contactMethod'],
     [{ contactMethod: 'email', contact: 'maria@' }, 'contact'],
+    [{ contactMethod: 'email', contact: 'a@example.com,b@example.com' }, 'contact'],
+    [{ contactMethod: 'email', contact: 'Мария <a@example.com>' }, 'contact'],
+    [{ confirmationEmail: 'maria@' }, 'confirmationEmail'],
     [{ contactMethod: 'phone', contact: '555 12' }, 'contact'],
     [{ contactMethod: 'whatsapp', contact: '@maria' }, 'contact'],
     [{ consent: '' }, 'consent'],

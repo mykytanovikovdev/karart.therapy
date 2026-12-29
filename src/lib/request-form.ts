@@ -3,7 +3,13 @@ import type { VisitorRequest } from '@/payload-types'
 
 export const ADULT_AGE = 18
 export const MAX_AGE = 120
-export const MAX_LENGTH = { name: 100, contact: 200, preferredTime: 200, message: 600 } as const
+export const MAX_LENGTH = {
+  name: 100,
+  contact: 200,
+  confirmationEmail: 200,
+  preferredTime: 200,
+  message: 600,
+} as const
 
 /** People do not see this field, so only a program fills it in. */
 export const TRAP_FIELD = 'subject'
@@ -16,7 +22,14 @@ const GENDERS = ['female', 'male', 'other'] as const
 
 type Answers = Pick<
   VisitorRequest,
-  'name' | 'contact' | 'preferredTime' | 'message' | 'age' | 'gender' | 'consent'
+  | 'name'
+  | 'contact'
+  | 'confirmationEmail'
+  | 'preferredTime'
+  | 'message'
+  | 'age'
+  | 'gender'
+  | 'consent'
 > & { contactMethod?: VisitorRequest['contactMethod'] }
 
 export type Mistakes = Partial<Record<keyof Answers, string>>
@@ -51,12 +64,18 @@ function readParagraphs(form: FormData, name: string): string {
 export const readText = (form: FormData, name: string): string =>
   readParagraphs(form, name).replace(/\s+/g, ' ')
 
+/** The same address in other letters must not pass the limit of letters. */
+const readEmail = (form: FormData, name: string) => readText(form, name).toLowerCase()
+
 export function readAnswers(form: FormData): Answers {
   const age = readText(form, 'age')
+  const contactMethod = CONTACT_METHODS.find((method) => method === form.get('contactMethod'))
+  const isEmail = contactMethod === 'email'
   return {
     name: readText(form, 'name'),
-    contactMethod: CONTACT_METHODS.find((method) => method === form.get('contactMethod')),
-    contact: readText(form, 'contact'),
+    contactMethod,
+    contact: isEmail ? readEmail(form, 'contact') : readText(form, 'contact'),
+    confirmationEmail: isEmail ? undefined : readEmail(form, 'confirmationEmail') || undefined,
     preferredTime: readText(form, 'preferredTime') || undefined,
     message: readParagraphs(form, 'message') || undefined,
     age: age ? Number(age) : undefined,
@@ -65,12 +84,15 @@ export function readAnswers(form: FormData): Answers {
   }
 }
 
+/** One address and nothing else: a letter goes to it. */
+const EMAIL = /^[^\s@,;:<>()[\]"\\]+@[\p{L}\d.-]+\.\p{L}{2,}$/u
+
 const isContact = (method: VisitorRequest['contactMethod'], contact: string): boolean => {
   switch (method) {
     case 'telegram':
       return contact !== ''
     case 'email':
-      return /^\S+@\S+\.\S+$/.test(contact)
+      return EMAIL.test(contact)
     case 'whatsapp':
     case 'phone':
       return contact.replace(/\D/g, '').length >= 8
@@ -84,15 +106,20 @@ function findAgeMistake(age: number): string | undefined {
 
 /** The same rules in the browser and on the server. */
 export function findMistakes(form: FormData): Mistakes {
-  const { name, contactMethod, contact, preferredTime, age, consent } = readAnswers(form)
+  const { name, contactMethod, contact, confirmationEmail, preferredTime, age, consent } =
+    readAnswers(form)
   const { mistakes } = ui.booking
   const found: Mistakes = {}
 
   if (!name) found.name = mistakes.name
   if (!contactMethod) found.contactMethod = mistakes.contactMethod
   else if (!isContact(contactMethod, contact)) found.contact = mistakes.contact[contactMethod]
+  if (confirmationEmail && !EMAIL.test(confirmationEmail)) {
+    found.confirmationEmail = mistakes.contact.email
+  }
   if (!preferredTime && !readText(form, EVENT_FIELD)) found.preferredTime = mistakes.preferredTime
-  if (typeof age === 'number') found.age = findAgeMistake(age)
+  const ageMistake = typeof age === 'number' && findAgeMistake(age)
+  if (ageMistake) found.age = ageMistake
   if (!consent) found.consent = mistakes.consent
 
   for (const [field, length] of Object.entries(MAX_LENGTH)) {

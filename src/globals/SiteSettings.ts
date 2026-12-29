@@ -15,7 +15,10 @@ export const SiteSettings: GlobalConfig = {
   },
   access: { read: anyone, update: signedIn },
   fields: [
-    line('name', 'Имя', { description: 'В шапке, внизу страниц и в результатах поиска.' }),
+    line('name', 'Имя', {
+      description:
+        'В шапке, внизу страниц, в результатах поиска и в письме тому, кто оставил заявку.',
+    }),
     line('tagline', 'Подпись под именем', { description: 'Внизу каждой страницы.' }),
     photo('shareImage', 'Картинка для ссылок', {
       required: false,

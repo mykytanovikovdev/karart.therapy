@@ -3,6 +3,7 @@ import { getPayload, type Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { POST } from '@/app/(site)/booking/send/route'
+import { confirmRequest } from '@/lib/confirm-request'
 import { notifyAbout } from '@/lib/notifications'
 import type { EventItem } from '@/payload-types'
 import { MAX_REQUESTS_A_DAY } from '@/security/limits'
@@ -10,6 +11,7 @@ import { isHuman } from '@/security/turnstile'
 
 vi.mock('@/security/turnstile', () => ({ isHuman: vi.fn() }))
 vi.mock('@/lib/notifications', () => ({ notifyAbout: vi.fn() }))
+vi.mock('@/lib/confirm-request', () => ({ confirmRequest: vi.fn() }))
 
 const answers = {
   name: 'Мария Выдуманная',
@@ -64,6 +66,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   vi.mocked(isHuman).mockResolvedValue(true)
   vi.mocked(notifyAbout).mockReset().mockResolvedValue()
+  vi.mocked(confirmRequest).mockReset().mockResolvedValue()
   await payload.delete({ collection: 'requests', where: {} })
 })
 
@@ -116,6 +119,16 @@ describe('a request from the form', () => {
     expect(await send()).toMatchObject({ outcome: 'sent' })
   })
 
+  it('sent again is not refused, although the form has closed since', async () => {
+    const id = crypto.randomUUID()
+    const event = await createEvent()
+    await send({ id, event })
+    await payload.delete({ collection: 'events', id: event })
+    expect(await send({ id, event })).toMatchObject({ outcome: 'sent' })
+    vi.spyOn(payload, 'count').mockResolvedValueOnce({ totalDocs: MAX_REQUESTS_A_DAY })
+    expect(await send({ id })).toMatchObject({ outcome: 'sent' })
+  })
+
   it('does not choose its own address', async () => {
     await send({ id: '1' })
     expect((await saved())[0]?.id).toMatch(/^[\da-f-]{36}$/)
@@ -131,6 +144,7 @@ describe('a request from the form', () => {
     expect(await send()).toMatchObject({ status: 403, outcome: 'notChecked' })
     expect(await saved()).toHaveLength(0)
     expect(notifyAbout).not.toHaveBeenCalled()
+    expect(confirmRequest).not.toHaveBeenCalled()
   })
 
   it('is refused when it is not a form', async () => {
@@ -168,6 +182,40 @@ describe('a request from the form', () => {
     for (const secret of [answers.name, answers.contact, answers.message]) {
       expect(JSON.stringify(lines.map(String))).not.toContain(secret)
     }
+  })
+})
+
+describe('the letter to the visitor', () => {
+  const addresses = () => vi.mocked(confirmRequest).mock.calls.map(([, , address]) => address)
+
+  it('goes to the contact or to the address for it, and to nobody who gave none', async () => {
+    const phone = { contactMethod: 'phone', contact: '+995 555 00 00 00' }
+    await send({ contact: 'Maria@Example.com', confirmationEmail: 'other@example.com' })
+    await send({ ...phone, confirmationEmail: 'Anna@Example.com' })
+    await send(phone)
+    expect(addresses()).toEqual(['maria@example.com', 'anna@example.com'])
+  })
+
+  it('is written once, although the button was pressed twice', async () => {
+    const id = crypto.randomUUID()
+    await Promise.all([send({ id }), send({ id })])
+    await send({ id })
+    expect(confirmRequest).toHaveBeenCalledOnce()
+  })
+
+  it('names the event', async () => {
+    await send({ event: await createEvent() })
+    expect(vi.mocked(confirmRequest).mock.calls[0]?.[3]).toMatchObject({ title: 'Группа' })
+  })
+
+  it('may fail without harm to the request, and the logs do not say to whom', async () => {
+    const log = vi.spyOn(console, 'error').mockReturnValue()
+    const error = Object.assign(new Error(answers.contact), { code: 'E_RECIPIENT_SUPPRESSED' })
+    vi.mocked(confirmRequest).mockRejectedValue(error)
+    expect(await send()).toMatchObject({ outcome: 'sent' })
+    await vi.waitFor(() => {
+      expect(log.mock.calls).toEqual([['A visitor got no letter', 'E_RECIPIENT_SUPPRESSED']])
+    })
   })
 })
 

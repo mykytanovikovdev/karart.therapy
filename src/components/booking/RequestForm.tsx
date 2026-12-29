@@ -97,7 +97,7 @@ export function RequestForm({ telegram, eventId, introduction, thanks }: Request
   /** A mistake goes away as soon as it is corrected, but a new one waits for the button. */
   const recheck = (event: ChangeEvent<HTMLFormElement>) => {
     const { name } = event.target as unknown as HTMLInputElement
-    if (!(name in mistakes)) return
+    if (!mistakes[name as keyof Mistakes]) return
     const found = findMistakes(new FormData(event.currentTarget))
     setMistakes({ ...mistakes, [name]: found[name as keyof Mistakes] })
   }
@@ -123,7 +123,7 @@ export function RequestForm({ telegram, eventId, introduction, thanks }: Request
         onSubmit={(event) => void submit(event)}
         onChange={recheck}
         onFocus={() => void prepare().catch(() => undefined)}
-        aria-busy={stage !== undefined}
+        data-busy={stage !== undefined}
       >
         <noscript>
           <p className={styles.problem}>
@@ -149,7 +149,7 @@ export function RequestForm({ telegram, eventId, introduction, thanks }: Request
                 checked={value === contactMethod}
                 onChange={() => {
                   setContactMethod(value as ContactMethod)
-                  setMistakes({ ...mistakes, contact: undefined })
+                  setMistakes({ ...mistakes, contact: undefined, confirmationEmail: undefined })
                 }}
               />
               {label}
@@ -167,6 +167,24 @@ export function RequestForm({ telegram, eventId, introduction, thanks }: Request
             required
           />
         </Field>
+        <div hidden={contactMethod === 'email'}>
+          <Field
+            name="confirmationEmail"
+            label={booking.confirmationEmail}
+            hint={booking.confirmationEmailHint}
+            mistake={mistakes.confirmationEmail}
+            isOptional
+          >
+            <input
+              {...described('confirmationEmail', mistakes.confirmationEmail, true)}
+              {...CONTACT_INPUT.email}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={MAX_LENGTH.confirmationEmail}
+            />
+          </Field>
+        </div>
         {eventId ? (
           <input type="hidden" name={EVENT_FIELD} value={eventId} />
         ) : (
@@ -243,7 +261,10 @@ export function RequestForm({ telegram, eventId, introduction, thanks }: Request
           >
             {stage ? booking.sending : booking.send}
           </button>
-          {stage && <SendingThread stage={stage} isTapNeeded={isTapNeeded} />}
+          {/* Always here: screen readers announce only what changes inside. */}
+          <div role="status">
+            {stage && <SendingThread stage={stage} isTapNeeded={isTapNeeded} />}
+          </div>
           <div ref={checkBox} className={styles.check} />
         </div>
       </form>

@@ -36,13 +36,18 @@ const loadApi = (): Promise<Api> =>
       return
     }
     const script = document.createElement('script')
+    const timer = window.setTimeout(() => {
+      fail()
+    }, TIMEOUT)
     const fail = () => {
+      window.clearTimeout(timer)
       script.remove()
       reject(new Error('Turnstile did not load.'))
     }
     script.src = SCRIPT
     script.onerror = fail
     script.onload = () => {
+      window.clearTimeout(timer)
       if (window.turnstile) resolve(window.turnstile)
       else fail()
     }
@@ -73,6 +78,8 @@ export async function createPersonCheck(
     size: 'flexible',
     appearance: 'interaction-only',
     execution: 'execute',
+    // Its hidden input would make the same answers differ on every attempt, see use-sending.ts.
+    'response-field': false,
     retry: 'never',
     'refresh-expired': 'manual',
     callback: (value: string) => settle?.resolve({ value, receivedAt: Date.now() }),

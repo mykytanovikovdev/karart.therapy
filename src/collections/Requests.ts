@@ -38,6 +38,7 @@ export const Requests: CollectionConfig = {
     defaultColumns: ['name', 'status', 'purpose', 'createdAt'],
     description:
       'Сюда приходят заявки из формы на сайте. Когда ответите человеку, отметьте заявку обработанной и сохраните. ' +
+      'Кто оставил email, получает от сайта письмо, что заявка дошла. ' +
       'Чтобы удалить несколько заявок сразу, отметьте их галочками. ' +
       `Через ${REQUEST_LIFETIME_DAYS} дней после отправки заявка удаляется сама.`,
     hideAPIURL: true,
@@ -91,6 +92,12 @@ export const Requests: CollectionConfig = {
       },
       'ContactAnswer',
     ),
+    sent({
+      name: 'confirmationEmail',
+      type: 'text',
+      label: 'Email для подтверждения',
+      maxLength: MAX_LENGTH.confirmationEmail,
+    }),
     sent({
       name: 'preferredTime',
       type: 'text',

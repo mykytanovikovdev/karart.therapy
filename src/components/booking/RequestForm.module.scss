@@ -29,7 +29,7 @@
     transition: opacity 0.25s;
   }
 
-  &[aria-busy='true'] > :not(:last-child) {
+  &[data-busy='true'] > :not(:last-child) {
     opacity: 0.45;
     pointer-events: none;
   }
