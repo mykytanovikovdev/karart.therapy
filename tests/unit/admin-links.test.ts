@@ -15,6 +15,7 @@ it('a page that shows a list leads to the list, too', () => {
 
 it('the page of one entry leads to the entry first', () => {
   expect(hrefs('/methods/sand')[0]).toBe('/api/edit-method?slug=sand')
+  expect(hrefs('/events/7')).toEqual(['/admin/collections/events/7', '/admin/globals/events-page'])
   expect(hrefs('/booking/7')[0]).toBe('/admin/collections/events/7')
 })
 
@@ -33,6 +34,7 @@ it.each([
   ['/admin/collections/services/4', '/services'],
   ['/admin/collections/events', '/events'],
   ['/admin/collections/events/create', '/events'],
+  ['/admin/collections/events/7', '/api/open-event?id=7'],
   ['/admin/collections/methods', '/methods'],
   ['/admin/collections/methods/3', '/api/open-method?id=3'],
   ['/admin/collections/methods/3/versions', '/api/open-method?id=3'],

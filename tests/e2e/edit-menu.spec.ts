@@ -37,6 +37,24 @@ test('an editor goes from a page of the site to its texts until signing out', as
   await expect(edit(page)).toHaveCount(0)
 })
 
+test('the link from an event leads to its page, or to the list when it has none', async ({
+  request,
+}) => {
+  const options = { maxRedirects: 0 }
+  expect((await request.get('/api/open-event?id=1', options)).status()).toBe(403)
+
+  const headers = await accessHeaders(request, admin.email)
+  const response = await request.get('/api/events?where[title][equals]=Будущая встреча', {
+    headers,
+  })
+  const { docs } = (await response.json()) as { docs: { id: number }[] }
+  const open = async (id: string | number | undefined) =>
+    (await request.get(`/api/open-event?id=${id}`, { ...options, headers })).headers().location
+  expect(await open(docs[0]?.id)).toBe(`/events/${docs[0]?.id}`)
+  expect(await open(999_999)).toBe('/events')
+  expect(await open('//evil.com')).toBe('/events')
+})
+
 test('the page of a direction leads to this direction and back', async ({ request }) => {
   const options = { maxRedirects: 0 }
   expect((await request.get('/api/edit-method?slug=sand', options)).status()).toBe(403)

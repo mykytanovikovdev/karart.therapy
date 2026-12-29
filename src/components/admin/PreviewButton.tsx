@@ -9,7 +9,9 @@ import {
 } from '@payloadcms/ui'
 
 import { ui } from '@/content/ui.ru'
-import { METHOD_SLUG, methodPath } from '@/lib/paths'
+import { hasStory } from '@/lib/event-story'
+import { eventPath, METHOD_SLUG, methodPath } from '@/lib/paths'
+import type { EventItem } from '@/payload-types'
 
 /** Shows the draft on the site. What is not saved yet is saved first: the site reads the database. */
 export function PreviewButton({ path }: { path: string }) {
@@ -33,6 +35,19 @@ export function PreviewButton({ path }: { path: string }) {
     return true
   }
 
+  /** A draft may have no page of its own yet: then the list opens. */
+  const ownPage = (): string | undefined => {
+    if (collectionSlug === 'methods') {
+      const slug = getDataByPath<string | null>('slug') ?? ''
+      return METHOD_SLUG.test(slug) ? methodPath(slug) : undefined
+    }
+    if (collectionSlug === 'events' && id) {
+      const story = getDataByPath<EventItem['story']>('story')
+      return hasStory({ story }) ? eventPath(Number(id)) : undefined
+    }
+    return undefined
+  }
+
   const open = async () => {
     // Safari opens a tab only right after a tap, so it waits for the draft empty.
     const tab = window.open('', '_blank')
@@ -44,10 +59,7 @@ export function PreviewButton({ path }: { path: string }) {
         return
       }
     }
-    // A draft may have no address yet, or a wrong one: then the list of directions opens.
-    const slug = collectionSlug === 'methods' ? getDataByPath<string | null>('slug') : null
-    const page = METHOD_SLUG.test(slug ?? '') ? methodPath(String(slug)) : path
-    tab.location.href = `/api/preview/on?path=${encodeURIComponent(page)}`
+    tab.location.href = `/api/preview/on?path=${encodeURIComponent(ownPage() ?? path)}`
   }
 
   if (collectionSlug && !id && !isModified) return null
