@@ -23,11 +23,12 @@ button → saves the draft → /api/preview/on?path=/about → cookie of draft m
 The whole site is shown with its drafts, not only the page that was opened: the pages share prices,
 directions and contacts.
 
-### The way back
+### Between the site and the admin panel
 
 The button «Править» on a page of the site leads to its texts in the admin panel, and to the list that the page shows.
-[edit-links.ts](../src/lib/edit-links.ts) knows which page is edited where. A direction is known to the site only by its
-address, so [a route](../src/app/api/edit-method/route.ts) finds its number.
+[admin-links.ts](../src/lib/admin-links.ts) knows which page is edited where. A direction is known to the site only by its
+address, so [a route](../src/app/api/edit-method/route.ts) finds its number. The link «На сайт» at the top of the admin panel
+leads the other way, to the page as visitors see it.
 
 Pages are the same ready HTML for everybody and cannot know who is looking. So the admin panel leaves a mark in the
 [storage of the browser](../src/lib/editor-mark.ts), and the site shows the button where the mark is. Visitors

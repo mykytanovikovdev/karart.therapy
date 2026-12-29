@@ -25,6 +25,8 @@ test('an editor goes from a page of the site to its texts until signing out', as
   await edit(page).click()
   await expect(page).toHaveURL(/\/admin\/globals\/about$/)
   await expect(page.getByLabel('Заголовок страницы')).toBeVisible()
+  await page.getByRole('link', { name: 'На сайт', exact: true }).click()
+  await expect(page).toHaveURL('/about')
 
   await page.route('**/cdn-cgi/access/logout', (route) => route.fulfill({ body: 'Signed out' }))
   await page.goto('/admin')
@@ -35,7 +37,7 @@ test('an editor goes from a page of the site to its texts until signing out', as
   await expect(edit(page)).toHaveCount(0)
 })
 
-test('the page of a direction leads to this direction', async ({ request }) => {
+test('the page of a direction leads to this direction and back', async ({ request }) => {
   const options = { maxRedirects: 0 }
   expect((await request.get('/api/edit-method?slug=sand', options)).status()).toBe(403)
 
@@ -48,4 +50,10 @@ test('the page of a direction leads to this direction', async ({ request }) => {
   expect(await open('?slug=sand')).toBe(`/admin/collections/methods/${docs[0]?.id}`)
   expect(await open('?slug=nothing')).toBe('/admin/collections/methods')
   expect(await open('')).toBe('/admin/collections/methods')
+
+  const back = async (id: string | number | undefined) =>
+    (await request.get(`/api/open-method?id=${id}`, { ...options, headers })).headers().location
+  expect(await back(docs[0]?.id)).toBe('/methods/sand')
+  expect(await back(999_999)).toBe('/methods')
+  expect(await back('//evil.com')).toBe('/methods')
 })

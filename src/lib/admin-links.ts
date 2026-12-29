@@ -46,3 +46,18 @@ export function editLinks(pathname: string): EditLink[] {
   }
   return []
 }
+
+const listPages = new Map<string, PageSlug>([
+  ['methods', 'methods-page'],
+  ['services', 'services-page'],
+  ['events', 'events-page'],
+])
+
+/** The page of the site that is edited at this address of the admin panel, or the home page. */
+export function siteLink(pathname: string): string {
+  const [, kind, slug = '', id] =
+    /^\/admin\/(globals|collections)\/([a-z-]+)(?:\/(\d+))?/.exec(pathname) ?? []
+  if (kind === 'collections' && slug === 'methods' && id) return `/api/open-method?id=${id}`
+  const page = kind === 'globals' ? slugs.find((name) => name === slug) : listPages.get(slug)
+  return pagePaths[page ?? 'home']
+}

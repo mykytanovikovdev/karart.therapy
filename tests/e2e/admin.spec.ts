@@ -127,6 +127,9 @@ test.describe('far from Batumi', () => {
     await page.locator('#action-save').click()
     await expect(page).toHaveURL(/\/admin\/collections\/events\/\d+/)
     await expect(page.getByText('Опубликовано').first()).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Уже на сайте' })).toBeDisabled()
+    await page.getByLabel('Цена в лари').fill('75')
+    await expect(page.getByRole('button', { name: 'Опубликовать на сайте' })).toBeEnabled()
 
     const id = new URL(page.url()).pathname.split('/').at(-1)
     const headers = await accessHeaders(page.request, admin.email)
@@ -139,6 +142,28 @@ test.describe('far from Batumi', () => {
       endsAt: '2027-01-10T11:30:00.000Z',
     })
   })
+})
+
+test('an event cannot end before it begins', async ({ page }) => {
+  await signIn(page, admin.email)
+  await page.goto('/admin/collections/events/create')
+  const input = (field: string) =>
+    page.locator(`#field-${field} .react-datepicker__input-container input`)
+  await input('startsAt').fill('16 января 2099, 18:00')
+  await input('startsAt').press('Enter')
+  await page.keyboard.press('Escape')
+
+  await input('endsAt').click()
+  const calendar = page.locator('#field-endsAt')
+  const day = (number: string) =>
+    calendar.locator(`.react-datepicker__day--${number}:not(.react-datepicker__day--outside-month)`)
+  const time = (text: string) =>
+    calendar.locator('.react-datepicker__time-list-item', { hasText: text })
+  await expect(day('015')).toHaveAttribute('aria-disabled', 'true')
+  await expect(day('016')).toHaveAttribute('aria-disabled', 'false')
+  await expect(time('18:00')).toHaveAttribute('aria-disabled', 'true')
+  await time('18:30').click()
+  await expect(input('endsAt')).toHaveValue('16 января 2099, 18:30')
 })
 
 test('an editor works with photos but not with accounts', async ({ page }, testInfo) => {

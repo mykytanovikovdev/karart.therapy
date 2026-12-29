@@ -169,8 +169,9 @@ export const ui = {
     leave: 'Что видят посетители',
     gap: (field: string) => `«${field}» не заполнено`,
   },
-  /** The button that an editor sees on the site. */
+  /** Ways between the site and the admin panel. */
   editing: {
+    site: 'На сайт',
     edit: 'Править',
     menu: {
       texts: 'Тексты страницы',
@@ -182,6 +183,7 @@ export const ui = {
       events: 'Анонсы',
     },
   },
+  published: 'Уже на сайте',
   permanentPage: 'Эту страницу убрать нельзя: без неё сайт не работает. Менять её можно свободно.',
   dashboard: {
     question: 'Что хотите сделать?',
