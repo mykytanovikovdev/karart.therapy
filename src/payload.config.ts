@@ -41,6 +41,7 @@ export default buildConfig({
     // The default avatar sends a hash of the account's email to gravatar.com.
     avatar: 'default',
     components: {
+      actions: ['/components/admin/SiteLink#SiteLink'],
       beforeLogin: ['/components/admin/NoAccount#NoAccount'],
       graphics: { Icon: '/components/admin/HomeIcon#HomeIcon' },
       Nav: '/components/admin/Nav#Nav',

@@ -5,3 +5,5 @@ export const previewButton = (path: string): CustomComponent => ({
   path: '/components/admin/PreviewButton#PreviewButton',
   clientProps: { path },
 })
+
+export const PUBLISH_BUTTON = '/components/admin/PublishedButton#PublishedButton'

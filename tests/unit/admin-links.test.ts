@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { editLinks } from '@/lib/edit-links'
+import { editLinks, siteLink } from '@/lib/admin-links'
 import { pagePaths } from '@/lib/paths'
 
 const hrefs = (pathname: string) => editLinks(pathname).map(({ href }) => href)
@@ -24,3 +24,21 @@ it.each(['/nothing', '/about/me', '/methods/sand/more', '/methods/a&slug=b'])(
     expect(editLinks(path)).toEqual([])
   },
 )
+
+it.each(Object.entries(pagePaths))('the texts of %s lead back to the page', (slug, path) => {
+  expect(siteLink(`/admin/globals/${slug}`)).toBe(path)
+})
+
+it.each([
+  ['/admin/collections/services/4', '/services'],
+  ['/admin/collections/events', '/events'],
+  ['/admin/collections/events/create', '/events'],
+  ['/admin/collections/methods', '/methods'],
+  ['/admin/collections/methods/3', '/api/open-method?id=3'],
+  ['/admin/collections/methods/3/versions', '/api/open-method?id=3'],
+  ['/admin/collections/requests/5b1c', '/'],
+  ['/admin/globals/site-settings', '/'],
+  ['/admin', '/'],
+])('%s leads to %s', (admin, site) => {
+  expect(siteLink(admin)).toBe(site)
+})

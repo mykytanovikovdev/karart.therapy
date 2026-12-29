@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { request as httpRequest, type IncomingMessage } from 'node:http'
 
@@ -535,4 +536,26 @@ test('other addresses can be indexed', async ({ baseURL }) => {
     expect(response.statusCode).toBe(200)
     expect(response.headers['x-robots-tag']).toBeUndefined()
   }
+})
+
+test('what was published during a deploy appears when it ends', async ({ page }) => {
+  const local = ['--local', '--persist-to', '.wrangler/state-e2e']
+  /** Around the Worker, like a publication that only the previous version knows about. */
+  const publish = (title: string) => {
+    const sql = `UPDATE rules SET title = '${title}'`
+    execFileSync('pnpm', ['exec', 'wrangler', 'd1', 'execute', 'D1', ...local, '--command', sql])
+  }
+  const heading = page.getByRole('heading', { level: 1 })
+  await page.goto('/rules')
+  await expect(heading).toHaveText('Правила работы')
+
+  publish('Правила после деплоя')
+  await page.reload()
+  await expect(heading).toHaveText('Правила работы')
+  execFileSync('node', ['scripts/renew-pages.mjs', ...local])
+  await openRenewed(page, '/rules', () => quickly(heading).toHaveText('Правила после деплоя'))
+
+  publish('Правила работы')
+  execFileSync('node', ['scripts/renew-pages.mjs', ...local])
+  await openRenewed(page, '/rules', () => quickly(heading).toHaveText('Правила работы'))
 })

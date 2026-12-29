@@ -31,8 +31,14 @@ keeps the time when its rendering began.
 ### Every night the whole site is rendered anew
 
 [worker.ts](../worker.ts) does it so that events that are over leave the site. It also repairs a publication that was
-lost: during a deployment, by a failure of D1, or by [going back](deployment.md#going-back) to an earlier version, which
+lost: by a failure of D1, or by [going back](deployment.md#going-back) to an earlier version, which
 has a cache of its own.
+
+### A new version begins with outdated pages
+
+Every version has a cache of its own, filled by its build. A publication between the build and the moment when the version
+goes live renews only the previous one. So [the deploy ends](deployment.md) with marking all pages as outdated, and the
+first visitor of each gets it rendered anew.
 
 ### Pages that do not exist are not stored
 
@@ -49,4 +55,4 @@ address that does not exist. [page-cache.test.ts](../tests/unit/page-cache.test.
 After an update of OpenNext check that both corrections are still needed and still work: replace the wrapper
 with the original cache, and the browser tests must fail.
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-29

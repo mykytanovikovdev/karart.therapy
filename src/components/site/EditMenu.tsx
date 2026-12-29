@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
 
 import { ui } from '@/content/ui.ru'
-import { editLinks } from '@/lib/edit-links'
+import { editLinks } from '@/lib/admin-links'
 import { isEditorHere } from '@/lib/editor-mark'
 
 import styles from './EditMenu.module.scss'

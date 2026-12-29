@@ -2,7 +2,7 @@ import type { Field, GlobalConfig } from 'payload'
 
 import { publishedOrSignedIn, signedIn } from '@/collections/access'
 import { line, paragraphs } from '@/fields'
-import { previewButton } from '@/components/admin/preview-button'
+import { previewButton, PUBLISH_BUTTON } from '@/components/admin/document-buttons'
 import { pagePaths, type PageSlug } from '@/lib/paths'
 
 interface Page {
@@ -35,6 +35,7 @@ export const page = ({
     components: {
       elements: {
         beforeDocumentControls: [previewButton(pagePaths[slug])],
+        PublishButton: PUBLISH_BUTTON,
         UnpublishButton: isPermanent ? '/components/admin/PermanentPage#PermanentPage' : undefined,
       },
     },

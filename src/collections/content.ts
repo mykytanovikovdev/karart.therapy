@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { previewButton } from '@/components/admin/preview-button'
+import { previewButton, PUBLISH_BUTTON } from '@/components/admin/document-buttons'
 
 import { publishedOrSignedIn, signedIn } from './access'
 
@@ -20,7 +20,9 @@ export const contentCollection = ({
     group: 'Сайт',
     useAsTitle: 'title',
     hideAPIURL: true,
-    components: { edit: { beforeDocumentControls: [previewButton(path)] } },
+    components: {
+      edit: { beforeDocumentControls: [previewButton(path)], PublishButton: PUBLISH_BUTTON },
+    },
     ...admin,
   },
   access: {

@@ -24,3 +24,5 @@ run('exec', 'wrangler', 'd1', 'time-travel', 'info', 'karart-therapy')
 run('live', 'pnpm', 'migrate')
 run('live', 'pnpm', 'exec', 'opennextjs-cloudflare', 'build')
 run('exec', 'opennextjs-cloudflare', 'deploy')
+// What was published since the build had read the database is not on its pages yet.
+run('exec', 'node', 'scripts/renew-pages.mjs', '--remote')

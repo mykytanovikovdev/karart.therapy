@@ -20,11 +20,10 @@ test('an editor looks at a draft on the site, and visitors do not see it', async
 
   const show = page.getByRole('button', { name: 'Посмотреть на сайте' })
   await expect(show).toBeInViewport({ ratio: 1 })
-  await expect(page.getByRole('button', { name: 'Опубликовать на сайте' })).toBeInViewport({
-    ratio: 1,
-  })
+  await expect(page.locator('#action-save')).toBeInViewport({ ratio: 1 })
   // The button saves the draft by itself.
   await page.getByLabel('Заголовок страницы').fill(draft)
+  await expect(page.getByRole('button', { name: 'Опубликовать на сайте' })).toBeEnabled()
   const [site] = await Promise.all([context.waitForEvent('page'), show.click()])
 
   const heading = site.getByRole('heading', { level: 1 })
