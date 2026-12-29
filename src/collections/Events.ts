@@ -3,11 +3,12 @@ import { date } from 'payload/shared'
 
 import type { EventItem } from '@/payload-types'
 
-import { line, paragraphs, price } from '@/fields'
+import { line, paragraphs, photo, price } from '@/fields'
 
 import { pagePaths } from '@/lib/paths'
 
 import { contentCollection } from './content'
+import { story } from './story'
 
 const isAfterStart: DateFieldValidation = (value, options) => {
   const { startsAt } = options.siblingData as Partial<EventItem>
@@ -51,7 +52,8 @@ export const Events = contentCollection({
   typescript: { interface: 'EventItem' },
   admin: {
     defaultColumns: ['title', 'startsAt', '_status'],
-    description: 'Встречи с датой на странице «Анонсы». Прошедшие исчезают с сайта сами.',
+    description:
+      'Встречи с датой на странице «Анонсы». После встречи анонс сам исчезает из списка на сайте, а страница с рассказом остаётся с пометкой, что встреча прошла.',
   },
   defaultSort: '-startsAt',
   fields: [
@@ -66,6 +68,13 @@ export const Events = contentCollection({
       required: false,
       description: 'Только если встреча не в кабинете.',
     }),
-    paragraphs('text', 'О встрече'),
+    paragraphs('text', 'Коротко о встрече', {
+      description: 'Одно-два предложения: в ленте анонсов и вверху страницы встречи.',
+    }),
+    photo('cover', 'Обложка', {
+      required: false,
+      description: 'В ленте анонсов и вверху страницы. Подойдёт любое фото, обрежется само.',
+    }),
+    story,
   ],
 })

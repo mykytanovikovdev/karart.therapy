@@ -6,12 +6,13 @@ import { MetaTitleComponent as MetaTitleComponent_a8a977ebc872c5d5ea7ee689724c08
 import { MetaDescriptionComponent as MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 } from '@payloadcms/plugin-seo/client'
 import { EndField as EndField_bf311d403bc5ac061363641f1f243132 } from '../../../components/admin/EndField'
-import { FocalPoint as FocalPoint_eb1ce92faee195ab338db0fddee06ef0 } from '../../../components/admin/FocalPoint'
-import { PermanentPage as PermanentPage_8b3cb66cf9a775322dd19aed0967365b } from '../../../components/admin/PermanentPage'
-import { RowTitle as RowTitle_d9fdfdaf48096bb93c865fc23af6c372 } from '../../../components/admin/RowTitle'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { LexicalDiffComponent as LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
+import { InsertAfterChosen as InsertAfterChosen_72384b6d1c5b61ca14a811a58c85f6cb } from '../../../components/admin/InsertAfterChosen'
+import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { TextStateFeatureClient as TextStateFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { AlignFeatureClient as AlignFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { InlineToolbarFeatureClient as InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { LinkFeatureClient as LinkFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
@@ -22,6 +23,9 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { HeadingFeatureClient as HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ParagraphFeatureClient as ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { FocalPoint as FocalPoint_eb1ce92faee195ab338db0fddee06ef0 } from '../../../components/admin/FocalPoint'
+import { PermanentPage as PermanentPage_8b3cb66cf9a775322dd19aed0967365b } from '../../../components/admin/PermanentPage'
+import { RowTitle as RowTitle_d9fdfdaf48096bb93c865fc23af6c372 } from '../../../components/admin/RowTitle'
 import { Nav as Nav_965175d01b56876a09418037afb35340 } from '../../../components/admin/Nav'
 import { HomeIcon as HomeIcon_1703354d08e220534547307f3c7f4add } from '../../../components/admin/HomeIcon'
 import { SiteLink as SiteLink_a231a25015c6e0b284665d827f035a95 } from '../../../components/admin/SiteLink'
@@ -40,12 +44,13 @@ export const importMap = {
   "@payloadcms/plugin-seo/client#MetaDescriptionComponent": MetaDescriptionComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "@payloadcms/plugin-seo/client#PreviewComponent": PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860,
   "/components/admin/EndField#EndField": EndField_bf311d403bc5ac061363641f1f243132,
-  "/components/admin/FocalPoint#FocalPoint": FocalPoint_eb1ce92faee195ab338db0fddee06ef0,
-  "/components/admin/PermanentPage#PermanentPage": PermanentPage_8b3cb66cf9a775322dd19aed0967365b,
-  "/components/admin/RowTitle#RowTitle": RowTitle_d9fdfdaf48096bb93c865fc23af6c372,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
+  "/components/admin/InsertAfterChosen#InsertAfterChosen": InsertAfterChosen_72384b6d1c5b61ca14a811a58c85f6cb,
+  "@payloadcms/richtext-lexical/client#BlocksFeatureClient": BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#TextStateFeatureClient": TextStateFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "@payloadcms/richtext-lexical/client#AlignFeatureClient": AlignFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#InlineToolbarFeatureClient": InlineToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#LinkFeatureClient": LinkFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
@@ -56,6 +61,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#HeadingFeatureClient": HeadingFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ParagraphFeatureClient": ParagraphFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/FocalPoint#FocalPoint": FocalPoint_eb1ce92faee195ab338db0fddee06ef0,
+  "/components/admin/PermanentPage#PermanentPage": PermanentPage_8b3cb66cf9a775322dd19aed0967365b,
+  "/components/admin/RowTitle#RowTitle": RowTitle_d9fdfdaf48096bb93c865fc23af6c372,
   "/components/admin/Nav#Nav": Nav_965175d01b56876a09418037afb35340,
   "/components/admin/HomeIcon#HomeIcon": HomeIcon_1703354d08e220534547307f3c7f4add,
   "/components/admin/SiteLink#SiteLink": SiteLink_a231a25015c6e0b284665d827f035a95,

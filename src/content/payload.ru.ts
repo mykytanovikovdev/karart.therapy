@@ -72,3 +72,18 @@ export const seoWording = {
   preview: 'Как это выглядит в поиске',
   previewDescription: 'Google может показать и другой текст с этой страницы.',
 }
+
+/** The same for the editor of texts. It puts its own strings over those of the config. */
+export const editorWording = {
+  align: {
+    alignCenterLabel: 'По центру',
+    alignLeftLabel: 'Слева',
+    alignRightLabel: 'Справа',
+  },
+  blockquote: { label: 'Крупная фраза' },
+  heading: { label: 'Заголовок {{headingLevel}}' },
+  orderedList: { label: 'Список с номерами' },
+  paragraph: { label: 'Обычный абзац', label2: 'Обычный абзац' },
+  textState: { defaultStyle: 'Обычный текст' },
+  unorderedList: { label: 'Список' },
+}

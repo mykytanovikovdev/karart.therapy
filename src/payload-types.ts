@@ -291,7 +291,7 @@ export interface Meta {
   image?: (number | null) | Media;
 }
 /**
- * Встречи с датой на странице «Анонсы». Прошедшие исчезают с сайта сами.
+ * Встречи с датой на странице «Анонсы». После встречи анонс сам исчезает из списка на сайте, а страница с рассказом остаётся с пометкой, что встреча прошла.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "events".
@@ -311,7 +311,32 @@ export interface EventItem {
    * Только если встреча не в кабинете.
    */
   place?: string | null;
+  /**
+   * Одно-два предложения: в ленте анонсов и вверху страницы встречи.
+   */
   text: string;
+  /**
+   * В ленте анонсов и вверху страницы. Подойдёт любое фото, обрежется само.
+   */
+  cover?: (number | null) | Media;
+  /**
+   * Можно пару строк, можно целый рассказ. Фото, видео и вопросы — в меню «Вставить», заголовки — в меню «Абзац»: «Заголовок 2» начинает новую часть, «Заголовок 3» помельче. Если оставить пустым, у анонса не будет своей страницы и кнопки «Подробнее».
+   */
+  story?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -534,6 +559,8 @@ export interface EventsSelect<T extends boolean = true> {
   price?: T;
   place?: T;
   text?: T;
+  cover?: T;
+  story?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1482,6 +1509,106 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "DividerBlock".
+ */
+export interface DividerBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'divider';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PhotoBlock".
+ */
+export interface PhotoBlock {
+  /**
+   * Если на фото видны гости, сначала спросите их согласие.
+   */
+  photo: number | Media;
+  /**
+   * Вертикальное фото всегда небольшое, чтобы поместиться на экран.
+   */
+  size?: ('large' | 'small') | null;
+  caption?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'photo';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "BesideBlock".
+ */
+export interface BesideBlock {
+  /**
+   * Если на фото видны гости, сначала спросите их согласие.
+   */
+  photo: number | Media;
+  text: string;
+  /**
+   * На телефоне фото всегда над текстом.
+   */
+  side?: ('left' | 'right') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'beside';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "GalleryBlock".
+ */
+export interface GalleryBlock {
+  /**
+   * От двух до шести. Если на фото видны гости, сначала спросите их согласие.
+   */
+  photos: (number | Media)[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'gallery';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VideoBlock".
+ */
+export interface VideoBlock {
+  /**
+   * В YouTube: Поделиться → Копировать.
+   */
+  url: string;
+  cover: number | Media;
+  caption?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'video';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ColumnsBlock".
+ */
+export interface ColumnsBlock {
+  leftTitle?: string | null;
+  left: string;
+  rightTitle?: string | null;
+  /**
+   * На телефоне он встанет под левым.
+   */
+  right: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'columns';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuestionBlock".
+ */
+export interface QuestionBlock {
+  question: string;
+  answer: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'question';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

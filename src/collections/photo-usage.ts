@@ -6,19 +6,36 @@ import {
   type PayloadRequest,
 } from 'payload'
 
+import { insertionFields } from './story'
+
 type Values = Record<string, unknown>
+
+interface TextNode {
+  type: string
+  children?: TextNode[]
+  fields?: Values
+}
 
 const canHoldPhoto = (fields: FlattenedField[]): boolean =>
   fields.some((field) =>
     field.type === 'upload'
       ? field.relationTo === 'media'
-      : 'flattenedFields' in field && canHoldPhoto(field.flattenedFields),
+      : field.type === 'richText' ||
+        ('flattenedFields' in field && canHoldPhoto(field.flattenedFields)),
   )
+
+const photosInText = ({ type, children = [], fields = {} }: TextNode): unknown[] =>
+  type === 'block'
+    ? photosIn(insertionFields.get(String(fields.blockType)) ?? [], fields)
+    : children.flatMap(photosInText)
 
 const photosIn = (fields: FlattenedField[], values: Values): unknown[] =>
   fields.flatMap((field) => {
     const value = [values[field.name] ?? []].flat()
     if (field.type === 'upload') return field.relationTo === 'media' ? value : []
+    if (field.type === 'richText') {
+      return value.flatMap((text) => photosInText((text as { root: TextNode }).root))
+    }
     if (!('flattenedFields' in field)) return []
     return value.flatMap((row) => photosIn(field.flattenedFields, row as Values))
   })
