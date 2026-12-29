@@ -2,9 +2,11 @@ import { RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexic
 import type { CSSProperties } from 'react'
 
 import { Paragraphs } from '@/components/page/Paragraphs'
+import { PhotoLink } from '@/components/photo/PhotoLink'
 import { convertText } from '@/components/site/FormattedText'
 import { Photo } from '@/components/site/Photo'
 import { isLoaded } from '@/lib/content'
+import { viewedPhoto } from '@/lib/photo'
 import { typograph } from '@/lib/typograph'
 import { youtubeVideo } from '@/lib/youtube'
 import type {
@@ -30,7 +32,10 @@ const blocks = {
     const isNarrow = size === 'small' || isUpright(photo)
     return (
       <figure className={`${styles.figure} ${isNarrow ? styles.narrow : ''}`}>
-        <Photo photo={photo} sizes={isNarrow ? '440px' : '(width >= 760px) 840px, 100vw'} />
+        <div className={styles.photo}>
+          <Photo photo={photo} sizes={isNarrow ? '440px' : '(width >= 760px) 840px, 100vw'} />
+          <PhotoLink photos={viewedPhoto(photo, caption)} />
+        </div>
         {caption && <figcaption>{typograph(caption)}</figcaption>}
       </figure>
     )
@@ -38,23 +43,28 @@ const blocks = {
   beside: ({ node: { fields } }: { node: { fields: BesideBlock } }) => (
     <div className={`${styles.beside} ${fields.side === 'right' ? styles.right : ''}`}>
       {isLoaded(fields.photo) && (
-        <Photo photo={fields.photo} sizes="(width >= 760px) 320px, 100vw" />
+        <div className={styles.photo}>
+          <Photo photo={fields.photo} sizes="(width >= 760px) 320px, 100vw" />
+          <PhotoLink photos={viewedPhoto(fields.photo)} />
+        </div>
       )}
-      <div>
+      <div className={styles.words}>
         <Paragraphs text={fields.text} />
       </div>
     </div>
   ),
   gallery: ({ node: { fields } }: { node: { fields: GalleryBlock } }) => {
     const photos = fields.photos.filter(isLoaded)
+    const viewed = photos.flatMap((photo) => viewedPhoto(photo))
     return (
       <div
         className={styles.gallery}
         style={{ '--columns': photos.length % 3 ? 2 : 3 } as CSSProperties}
       >
-        {photos.map((photo) => (
-          <div key={photo.id}>
+        {photos.map((photo, index) => (
+          <div key={index}>
             <Photo photo={photo} sizes="(width >= 760px) 420px, 50vw" isCropped />
+            <PhotoLink photos={viewed} index={index} />
           </div>
         ))}
       </div>

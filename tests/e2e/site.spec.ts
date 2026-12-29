@@ -425,6 +425,34 @@ test.describe('events', () => {
     await expect(page).toHaveURL(path.replace('events', 'booking'))
   })
 
+  test('show a photo whole, and several one after another', async ({ page }) => {
+    await page.goto(`/events/${await idOf(page, 'Будущая встреча')}`)
+    const photos = page.getByRole('link', { name: 'Открыть фото целиком' })
+    await expect(photos).toHaveCount(5)
+    const viewer = page.getByRole('dialog', { name: 'Просмотр фото' })
+
+    await page.locator('figure').filter({ hasText: 'Выдуманный кабинет' }).getByRole('link').click()
+    await expect(viewer.getByText('Выдуманный кабинет')).toBeVisible()
+    await expect(viewer.getByRole('img')).toHaveJSProperty('complete', true)
+    await viewer.getByRole('button', { name: 'Закрыть фото' }).click()
+    await expect(viewer).toHaveCount(0)
+
+    await photos.last().click()
+    await expect(viewer.getByText('2 из 2')).toBeVisible()
+    await page.keyboard.press('ArrowRight')
+    await viewer.getByRole('button', { name: 'Предыдущее фото' }).click()
+    await expect(viewer.getByText('1 из 2')).toBeVisible()
+    await page.keyboard.press('ArrowRight')
+    await expect(viewer.getByText('2 из 2')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(viewer).toHaveCount(0)
+    await expect(photos.last()).toBeFocused()
+
+    // What a browser without scripts opens.
+    const picture = await page.request.get(String(await photos.last().getAttribute('href')))
+    expect(picture.headers()['content-type']).toMatch(/^image\//)
+  })
+
   test('send nothing to YouTube until the video is started', async ({ page }) => {
     const visits: string[] = []
     page.on('request', (request) => {
