@@ -18,7 +18,11 @@ const isAfterStart: DateFieldValidation = (value, options) => {
 }
 
 /** The time is always that of Batumi, wherever the phone of the editor is. */
-const time = (name: string, label: string, options: Partial<DateField> = {}): DateField => ({
+const time = (
+  name: string,
+  label: string,
+  { admin, ...options }: Partial<DateField> = {},
+): DateField => ({
   name,
   type: 'date',
   label,
@@ -35,6 +39,7 @@ const time = (name: string, label: string, options: Partial<DateField> = {}): Da
       timeFormat: 'HH:mm',
       overrides: { timeCaption: 'Время' },
     },
+    ...admin,
   },
   ...options,
 })
@@ -52,7 +57,10 @@ export const Events = contentCollection({
   fields: [
     line('title', 'Название', { description: 'Например: Группа «Бережно к себе».' }),
     time('startsAt', 'Начало'),
-    time('endsAt', 'Конец', { validate: isAfterStart }),
+    time('endsAt', 'Конец', {
+      validate: isAfterStart,
+      admin: { components: { Field: '/components/admin/EndField#EndField' } },
+    }),
     price('price', 'Цена в лари'),
     line('place', 'Где', {
       required: false,
