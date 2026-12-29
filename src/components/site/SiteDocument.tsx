@@ -5,6 +5,7 @@ import { fontVariables } from '@/lib/fonts'
 import { getViewer } from '@/lib/preview'
 import '@/styles/global.scss'
 
+import { EditMenu } from './EditMenu'
 import { Footer } from './Footer'
 import { Header } from './Header'
 import { PreviewBar } from './PreviewBar'
@@ -20,6 +21,7 @@ export async function SiteDocument({ children }: { children: ReactNode }) {
           {children}
         </main>
         <Footer settings={settings} contacts={contacts} />
+        <EditMenu />
         {viewer && <PreviewBar />}
       </body>
     </html>

@@ -1,5 +1,7 @@
 /* What gets the focus does not hide behind the bar. */
 :global(html):has(.bar) {
+  --bottom-bar: 84px;
+
   scroll-padding-bottom: 100px;
 }
 

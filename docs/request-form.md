@@ -54,6 +54,12 @@ and not as a part of a query, and a contact becomes a link only when it is surel
 characters that cannot be seen. They could break a name into several lines or turn a text backwards, and so
 fake a message to the owner.
 
+### Deleting several at once
+
+The list of requests has checkboxes. Payload also offers to select everything on all pages, and then deletes by a
+condition: a request that arrived a moment ago would go too, and nobody has seen it. That button is hidden
+([custom.scss](<../src/app/(payload)/custom.scss>)), and a page holds 50 requests instead of ten.
+
 ## Invariants
 
 1. Nothing is saved without a consent, or from a person who gives an age under 18.

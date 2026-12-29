@@ -169,6 +169,19 @@ export const ui = {
     leave: 'Что видят посетители',
     gap: (field: string) => `«${field}» не заполнено`,
   },
+  /** The button that an editor sees on the site. */
+  editing: {
+    edit: 'Править',
+    menu: {
+      texts: 'Тексты страницы',
+      sharedTexts: 'Общие тексты направлений',
+      method: 'Это направление',
+      methods: 'Направления',
+      services: 'Услуги и цены',
+      event: 'Этот анонс',
+      events: 'Анонсы',
+    },
+  },
   permanentPage: 'Эту страницу убрать нельзя: без неё сайт не работает. Менять её можно свободно.',
   dashboard: {
     question: 'Что хотите сделать?',
