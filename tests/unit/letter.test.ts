@@ -19,6 +19,7 @@ it('says that a request for the first meeting has arrived', () => {
 it('names the event and its time, but not on a locked phone', () => {
   const { subject, text } = writeLetter({ sender: 'Анна Примерова', contacts, event })
   expect(text).toContain(`${event.title}\n16 января, пятница, 18:00–21:00`)
+  expect(text.indexOf(event.title)).toBeGreaterThan(100)
   expect(text).not.toContain('знакомство')
   expect(subject).toBe('Заявка получена')
 })

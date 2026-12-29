@@ -28,7 +28,7 @@ const THREAD = 'height:2px;background:#b3263e;margin:32px 0 20px'
 export function writeLetter({ sender, contacts, event }: Facts) {
   const { subject, title, introduction, booking, links, note } = ui.letter
   const news = event
-    ? [booking.received, `${event.title}\n${formatEventDate(event)}`, booking.next]
+    ? [booking.received, `${booking.event}\n${event.title}\n${formatEventDate(event)}`]
     : introduction
   const messengers = contacts
     ? [
@@ -57,7 +57,7 @@ export function writeLetter({ sender, contacts, event }: Facts) {
 <body style="margin:0;background:#fbf9f4">
 <div style="max-width:520px;margin:0 auto;padding:40px 24px;color:#28332c">
 <h1 style="${TITLE}">${toHtml(title)}</h1>
-${news.map((part) => `<p style="${TEXT}">${toHtml(part).replace('\n', '<br>')}</p>`).join('\n')}
+${news.map((part) => `<p style="${TEXT}">${toHtml(part).replaceAll('\n', '<br>')}</p>`).join('\n')}
 ${hasLinks ? `<p style="${TEXT}">${toHtml(links)}<br>${anchors.join(', ')}</p>` : ''}
 <p style="${TEXT}">${escape(sender)}</p>
 <div style="${THREAD}"></div>

@@ -25,16 +25,6 @@ The order is in [route.ts](<../src/app/(site)/booking/send/route.ts>).
 
 The browser runs the same rules for the fields before it sends anything.
 
-### A place at an event
-
-Every event has a page of its own with the same form, `/booking/<number>`, and a link to it can be sent in a chat. The
-form does not ask about the time, because the event has one. It sends only the number, and the server takes the name and
-the date from the database ([event-booking.ts](../src/lib/event-booking.ts)). They are saved as a text: what a person has
-agreed to stays in the request when the event moves or is deleted.
-
-A place can be booked until the event begins. Pages are renewed at night, so a form that is still open after that is
-refused by the server.
-
 After the request is saved, a bot writes about it in Telegram ([notifications.md](notifications.md)), and the visitor
 gets a letter ([letter.md](letter.md)).
 
@@ -45,6 +35,16 @@ when Cloudflare wants a tap ([turnstile.ts](../src/components/booking/turnstile.
 While the request is on its way, [SendingThread.tsx](../src/components/booking/SendingThread.tsx) sews a seam. The
 stages under it are real, but the pace is not: nobody knows how long the answer will take, so the thread slows down
 and reaches the end only when the request is saved.
+
+### A place at an event
+
+Every event has a page of its own with the same form, `/booking/<number>`, and a link to it can be sent in a chat. The
+form does not ask about the time, because the event has one. It sends only the number, and the server takes the name and
+the date from the database ([event-booking.ts](../src/lib/event-booking.ts)). They are saved as a text: what a person has
+agreed to stays in the request when the event moves or is deleted.
+
+A place can be booked until the event begins. Pages are renewed at night, so a form that is still open after that is
+refused by the server.
 
 ### What strangers may write
 
@@ -59,8 +59,9 @@ fake a message to the owner.
 1. Nothing is saved without a consent, or from a person who gives an age under 18.
 2. If Turnstile does not answer or its secret is missing, nobody passes. The form then offers Telegram.
 3. A token counts only with the action of this form and the host name of this site.
-4. Pressing the button again does not make a second request. The form gives every attempt the same random
-   identifier, which becomes the primary key, so the database itself refuses a copy.
+4. Pressing the button again does not make a second request. The form gives the same answers the same random
+   identifier, which becomes the primary key, so the database itself refuses a copy. Corrected answers get a new one:
+   otherwise the correction would be lost without a word.
 5. Logs get only the kind of an error. Its text can repeat what the visitor wrote.
 6. The form never loses what was typed: it goes away only after the server has saved the request.
 
@@ -72,7 +73,7 @@ fake a message to the owner.
   Workers](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) are approximate and counted
   in every Cloudflare location apart. The limit per day in the database closes both gaps.
 - **The limit per day is not exact.** Requests that arrive at the same moment can pass it by a few. An exact one
-  would need a lock, and a few more rows harm nobody.
+  would need a lock, and a few more rows harm nobody. It counts saved requests, so deleting some opens the form again.
 - **An IPv6 network counts as one visitor** ([client-key.ts](../src/security/client-key.ts)): a subscriber owns a
   whole /64 and could take a new address for every attempt.
 

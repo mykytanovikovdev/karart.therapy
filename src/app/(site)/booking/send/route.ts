@@ -1,5 +1,5 @@
 import config from '@payload-config'
-import { getPayload, type Payload, type RequiredDataFromCollectionSlug } from 'payload'
+import { getPayload, type Payload, type RequiredDataFromCollectionSlug, type Where } from 'payload'
 
 import { ui } from '@/content/ui.ru'
 import { getCloudflare } from '@/lib/cloudflare'
@@ -63,11 +63,15 @@ interface Result {
 
 async function save(id: string, eventId: string, answers: SavedAnswers): Promise<Result> {
   const payload = await getPayload({ config })
-  const { totalDocs } = await payload.count({
-    collection: 'requests',
-    where: { createdAt: { greater_than: new Date(Date.now() - DAY).toISOString() } },
-  })
-  if (totalDocs >= MAX_REQUESTS_A_DAY) return { outcome: 'closed' }
+  const count = async (where: Where) =>
+    (await payload.count({ collection: 'requests', where })).totalDocs
+  const [sentToday, copies] = await Promise.all([
+    count({ createdAt: { greater_than: new Date(Date.now() - DAY).toISOString() } }),
+    count({ id: { equals: id } }),
+  ])
+  // The answer to the first attempt was lost on the way, and the visitor has pressed the button again.
+  if (copies > 0) return { outcome: 'sent' }
+  if (sentToday >= MAX_REQUESTS_A_DAY) return { outcome: 'closed' }
 
   const event = eventId ? await findEvent(payload, eventId) : undefined
   if (eventId && !event) return { outcome: 'eventClosed' }
@@ -79,9 +83,8 @@ async function save(id: string, eventId: string, answers: SavedAnswers): Promise
       data: { ...answers, purpose, id, status: 'new' },
     })
   } catch (error) {
-    // The answer to the first attempt was lost on the way, and the visitor has pressed the button again.
-    const sent = await payload.count({ collection: 'requests', where: { id: { equals: id } } })
-    if (sent.totalDocs > 0) return { outcome: 'sent' }
+    // Both attempts came at the same moment.
+    if ((await count({ id: { equals: id } })) > 0) return { outcome: 'sent' }
     throw error
   }
 
@@ -123,15 +126,22 @@ export async function POST(request: Request): Promise<Response> {
 
   const attempt = readText(form, 'id')
   const id = UUID.test(attempt) ? attempt : crypto.randomUUID()
-  try {
-    const eventId = readText(form, EVENT_FIELD)
-    const { outcome, confirm } = await save(id, eventId, { ...answers, contactMethod })
-    if (outcome === 'sent') ctx.waitUntil(notify(env.D1, id))
-    if (confirm) ctx.waitUntil(confirm(env).catch(reportNoLetter))
-    return reply({ outcome })
-  } catch (error) {
-    // Only the kind of the error: its text may repeat what the visitor wrote.
-    console.error('A request was not saved', error instanceof Error ? error.name : '')
-    return reply({ outcome: 'unavailable' })
+  const eventId = readText(form, EVENT_FIELD)
+  const take = async (): Promise<Response> => {
+    try {
+      const { outcome, confirm } = await save(id, eventId, { ...answers, contactMethod })
+      if (outcome === 'sent') ctx.waitUntil(notify(env.D1, id))
+      if (confirm) ctx.waitUntil(confirm(env).catch(reportNoLetter))
+      return reply({ outcome })
+    } catch (error) {
+      // Only the kind of the error: its text may repeat what the visitor wrote.
+      console.error('A request was not saved', error instanceof Error ? error.name : '')
+      return reply({ outcome: 'unavailable' })
+    }
   }
+
+  // Somebody who leaves the page in the middle still gets everything that follows the saving.
+  const answer = take()
+  ctx.waitUntil(answer)
+  return answer
 }

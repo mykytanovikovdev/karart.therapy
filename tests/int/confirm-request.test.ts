@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
 import { confirmRequest } from '@/lib/confirm-request'
 import type { VisitorRequest } from '@/payload-types'
-import { MAX_LETTERS_A_DAY } from '@/security/limits'
+import { MAX_LETTERS_A_DAY, MAX_LETTERS_A_DAY_TO_ONE } from '@/security/limits'
 
 const address = 'maria@example.com'
 const send = vi.fn()
@@ -60,15 +60,59 @@ it('writes from the address of the site to one person', async () => {
 it('does not flood an address, whichever field it was typed in', async () => {
   await createRequest({ createdAt: new Date(Date.now() - 25 * 3_600_000).toISOString() })
   await createRequest({ contact: 'other@example.com' })
-  for (let count = 1; count <= MAX_LETTERS_A_DAY; count += 1) {
+  for (let count = 1; count <= MAX_LETTERS_A_DAY_TO_ONE; count += 1) {
     await createRequest(
       count % 2 ? {} : { contactMethod: 'phone', contact: '+995', confirmationEmail: address },
     )
     await confirmRequest(payload, env, address)
   }
-  expect(send).toHaveBeenCalledTimes(MAX_LETTERS_A_DAY)
+  expect(send).toHaveBeenCalledTimes(MAX_LETTERS_A_DAY_TO_ONE)
 
   await createRequest({})
   await confirmRequest(payload, env, address)
-  expect(send).toHaveBeenCalledTimes(MAX_LETTERS_A_DAY)
+  expect(send).toHaveBeenCalledTimes(MAX_LETTERS_A_DAY_TO_ONE)
+})
+
+it('does not flood many addresses, and a request without one does not count', async () => {
+  await createRequest({ contactMethod: 'phone', contact: '+995' })
+  await Promise.all(
+    Array.from({ length: MAX_LETTERS_A_DAY }, (_, index) =>
+      createRequest({ contact: `maria+${index}@example.com` }),
+    ),
+  )
+  await confirmRequest(payload, env, 'maria+0@example.com')
+  expect(send).toHaveBeenCalledOnce()
+
+  await createRequest({ contactMethod: 'phone', contact: '+995', confirmationEmail: address })
+  await confirmRequest(payload, env, address)
+  expect(send).toHaveBeenCalledOnce()
+})
+
+it('gives no links from a page that is not published', async () => {
+  const contacts = { telegram: 'https://t.me/example', instagram: 'https://instagram.com/example' }
+  const save = (_status: 'draft' | 'published') =>
+    payload.updateGlobal({
+      slug: 'contacts',
+      data: {
+        ...contacts,
+        _status,
+        title: 'Контакты',
+        lead: 'Выдуманные.',
+        office: {
+          title: 'Кабинет',
+          city: 'Примерск',
+          street: 'ул. Выдуманная, 1',
+          map: 'https://example.com',
+        },
+        hours: { opens: '10:00', closes: '19:00' },
+        online: { title: 'Онлайн', text: 'Выдуманный текст.' },
+      },
+    })
+  await save('published')
+  await createRequest({})
+  await confirmRequest(payload, env, address)
+  await save('draft')
+  await confirmRequest(payload, env, address)
+  const letters = send.mock.calls.map(([letter]) => JSON.stringify(letter))
+  expect(letters.map((letter) => letter.includes(contacts.telegram))).toEqual([true, false])
 })

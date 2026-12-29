@@ -38,6 +38,7 @@ export const Requests: CollectionConfig = {
     defaultColumns: ['name', 'status', 'purpose', 'createdAt'],
     description:
       'Сюда приходят заявки из формы на сайте. Когда ответите человеку, отметьте заявку обработанной и сохраните. ' +
+      'Кто оставил email, получает от сайта письмо, что заявка дошла. ' +
       `Через ${REQUEST_LIFETIME_DAYS} дней после отправки заявка удаляется сама.`,
     hideAPIURL: true,
   },

@@ -9,7 +9,7 @@ write soon. When the request is about an event, the letter names it and its time
 
 ```
 request saved → page says thank you
-             ↘ is it the 4th request with this address today? ─ no → letter
+             ↘ limits of letters → letter
 ```
 
 The letter goes to the contact when a person has chosen email, otherwise to the optional field «Email для
@@ -25,10 +25,11 @@ forwarded by [Email Routing](https://developers.cloudflare.com/email-routing/).
 
 1. **Nothing in the letter was typed by the visitor**, not even the name. Anybody can enter the address of another person,
    and the site must not carry messages between strangers.
-2. **One address gets up to three letters a day** (`MAX_LETTERS_A_DAY`), counted by the saved requests. Capital letters
-   make no difference. All letters together are limited by the number of requests a day.
+2. **There are two limits for 24 hours** in [limits.ts](../src/security/limits.ts): for one address and for the whole site.
+   The second is for one mailbox with many spellings (`name+1@…`) and for many strangers. Above a limit the request is
+   saved without a letter. Both count saved requests, so deleting some makes room.
 3. The request is saved first. A letter that failed changes nothing, neither for the visitor nor for the therapist.
-4. The subject does not say what the request is about: it is shown on a locked phone.
+4. The subject and the first sentences do not name the event: they are shown on a locked phone.
 5. Logs get only the code of an error, never the address.
 
 ## Decisions and alternatives

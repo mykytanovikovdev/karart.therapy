@@ -119,6 +119,16 @@ describe('a request from the form', () => {
     expect(await send()).toMatchObject({ outcome: 'sent' })
   })
 
+  it('sent again is not refused, although the form has closed since', async () => {
+    const id = crypto.randomUUID()
+    const event = await createEvent()
+    await send({ id, event })
+    await payload.delete({ collection: 'events', id: event })
+    expect(await send({ id, event })).toMatchObject({ outcome: 'sent' })
+    vi.spyOn(payload, 'count').mockResolvedValueOnce({ totalDocs: MAX_REQUESTS_A_DAY })
+    expect(await send({ id })).toMatchObject({ outcome: 'sent' })
+  })
+
   it('does not choose its own address', async () => {
     await send({ id: '1' })
     expect((await saved())[0]?.id).toMatch(/^[\da-f-]{36}$/)
@@ -181,7 +191,7 @@ describe('the letter to the visitor', () => {
   it('goes to the contact or to the address for it, and to nobody who gave none', async () => {
     const phone = { contactMethod: 'phone', contact: '+995 555 00 00 00' }
     await send({ contact: 'Maria@Example.com', confirmationEmail: 'other@example.com' })
-    await send({ ...phone, confirmationEmail: 'anna@example.com' })
+    await send({ ...phone, confirmationEmail: 'Anna@Example.com' })
     await send(phone)
     expect(addresses()).toEqual(['maria@example.com', 'anna@example.com'])
   })

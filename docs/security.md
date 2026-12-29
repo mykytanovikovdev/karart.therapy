@@ -76,7 +76,9 @@ A request holds a name, a contact and sometimes a few words about the reason, wh
   of the address, so [Workers Logs](https://developers.cloudflare.com/workers/observability/logs/workers-logs/)
   keep it for several days.
 - **Telegram learns only the name and the way to answer.** [notifications.md](notifications.md) describes the bot and
-  its token.
+  its token. Messages stay in the chat after the request is deleted.
+- **The address of a visitor who gets a letter goes to Cloudflare Email Service.** The letter itself repeats no answers:
+  [letter.md](letter.md). What somebody answers to it is forwarded to a mailbox and is not deleted by the site.
 - **The address of a request is random.** A number would go to the next visitor after a deletion.
 - **The button that answers a visitor is a link made of text typed by a stranger.**
   [contact-link.ts](../src/lib/contact-link.ts) builds it only from what is surely a name, a number or an
@@ -157,4 +159,4 @@ Static files (scripts, styles) are served before the Worker and are covered by A
 - When visitors need to send something else, allow the exact method and path in `isPublic` of the guard.
 - After any change here, break the rule by hand and make sure a test fails.
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-29

@@ -1,21 +1,22 @@
-import type { Payload } from 'payload'
+import type { Payload, Where } from 'payload'
 
-import { MAX_LETTERS_A_DAY } from '@/security/limits'
+import { MAX_LETTERS_A_DAY, MAX_LETTERS_A_DAY_TO_ONE } from '@/security/limits'
 
 import { writeLetter, type BookedEvent } from './letter'
 
 const DAY = 24 * 60 * 60 * 1000
 
-/** Counts the request itself, too: it is already saved. */
+/** The request itself is already saved and counts, too. */
 async function hasEnoughLetters(payload: Payload, address: string): Promise<boolean> {
-  const { totalDocs } = await payload.count({
-    collection: 'requests',
-    where: {
-      createdAt: { greater_than: new Date(Date.now() - DAY).toISOString() },
-      or: [{ contact: { equals: address } }, { confirmationEmail: { equals: address } }],
-    },
-  })
-  return totalDocs > MAX_LETTERS_A_DAY
+  const createdAt = { greater_than: new Date(Date.now() - DAY).toISOString() }
+  const count = async (or: Where[]) =>
+    (await payload.count({ collection: 'requests', where: { createdAt, or } })).totalDocs
+
+  const [toOne, toAll] = await Promise.all([
+    count([{ contact: { equals: address } }, { confirmationEmail: { equals: address } }]),
+    count([{ contactMethod: { equals: 'email' } }, { confirmationEmail: { exists: true } }]),
+  ])
+  return toOne > MAX_LETTERS_A_DAY_TO_ONE || toAll > MAX_LETTERS_A_DAY
 }
 
 /** Tells the visitor that the request has arrived, see docs/letter.md. */
