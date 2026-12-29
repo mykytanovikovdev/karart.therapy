@@ -3,15 +3,15 @@ import { notFound } from 'next/navigation'
 import { BookingColumns } from '@/components/booking/BookingColumns'
 import { ui } from '@/content/ui.ru'
 import { getBookableEvent, getPage, getSite } from '@/lib/content'
-import { formatEventDate } from '@/lib/event-booking'
-import { eventMetadata } from '@/lib/metadata'
+import { eventPlace, formatEventDate } from '@/lib/event-booking'
+import { bookingMetadata } from '@/lib/metadata'
 import { typograph } from '@/lib/typograph'
 
 /** Rendered and stored on the first visit: events appear and end between builds. */
 export const generateStaticParams = () => []
 
 export const generateMetadata = async ({ params }: PageProps<'/booking/[event]'>) =>
-  eventMetadata((await params).event)
+  bookingMetadata((await params).event)
 
 export default async function EventBookingPage({ params }: PageProps<'/booking/[event]'>) {
   const { event: id } = await params
@@ -22,7 +22,7 @@ export default async function EventBookingPage({ params }: PageProps<'/booking/[
   ])
   if (!page || !event) notFound()
 
-  const place = event.place || (contacts && `${contacts.office.city}, ${contacts.office.street}`)
+  const place = eventPlace(event, contacts)
 
   return (
     <BookingColumns

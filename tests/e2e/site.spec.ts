@@ -376,6 +376,110 @@ test.describe('events', () => {
     await expect(page.getByText('Прошедшая встреча')).toHaveCount(0)
   })
 
+  const idOf = async (page: Page, title: string) => {
+    const headers = await accessHeaders(page.request, admin.email)
+    const query = new URLSearchParams({ 'where[title][equals]': title, depth: '0' })
+    const found = await page.request.get(`/api/events?${query}`, { headers })
+    const { docs } = (await found.json()) as { docs: EventItem[] }
+    return docs[0]?.id
+  }
+
+  test('open by a tap anywhere on the announcement and tell the whole story', async ({ page }) => {
+    await page.goto('/events')
+    const event = page.locator('main li').filter({ hasText: 'Будущая встреча' })
+    await expect(event.getByRole('link', { name: 'Подробнее' })).toBeVisible()
+    await event.click()
+    await expect(page).toHaveURL(/\/events\/\d+$/)
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Будущая встреча')
+
+    const path = new URL(page.url()).pathname
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      new RegExp(`${path}$`),
+    )
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0)
+    const [breadcrumbs] = await structuredData(page)
+    expect(breadcrumbs).toMatchObject({
+      itemListElement: [{}, { name: 'Группы и встречи' }, { name: 'Будущая встреча' }],
+    })
+
+    const story = page.getByRole('article')
+    await expect(story.getByRole('heading')).toHaveText('Что будет')
+    for (const text of [
+      'Выдуманный кабинет',
+      'Краски уже на столе',
+      'Утром рисуем',
+      'До встречи',
+    ]) {
+      await expect(story.getByText(text)).toBeVisible()
+    }
+    await story.getByText('Можно опоздать?').click()
+    await expect(story.getByText('Можно.', { exact: true })).toBeVisible()
+    await expectPhotos(page)
+    for (const width of [320, 390, 768, 1040, 1440]) {
+      await page.setViewportSize({ width, height: 800 })
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+    }
+
+    await page.getByRole('link', { name: 'Записаться на встречу' }).click()
+    await expect(page).toHaveURL(path.replace('events', 'booking'))
+  })
+
+  test('send nothing to YouTube until the video is started', async ({ page }) => {
+    const visits: string[] = []
+    page.on('request', (request) => {
+      const { hostname, href } = new URL(request.url())
+      if (/youtube|google|ytimg/.test(hostname)) visits.push(href)
+    })
+    await page.route('https://www.youtube-nocookie.com/**', (route) =>
+      route.fulfill({ contentType: 'text/html', body: 'The player' }),
+    )
+    await page.goto(`/events/${await idOf(page, 'Будущая встреча')}`)
+    await expectPhotos(page)
+    expect(visits).toEqual([])
+
+    await page.getByRole('link', { name: 'Смотреть видео' }).click()
+    const player = page.frameLocator('iframe[title="Видео на YouTube"]')
+    await expect(player.getByText('The player')).toBeVisible()
+    expect(visits).toEqual([expect.stringContaining('/embed/abcdefghijk?')])
+  })
+
+  test('that are over keep their page, but not for a search', async ({ page }) => {
+    await page.goto(`/events/${await idOf(page, 'Прошедшая встреча')}`)
+    await expect(page.getByText('Эта встреча уже прошла.')).toBeVisible()
+    await expect(page.getByRole('main').getByRole('link', { name: /Записаться/ })).toHaveCount(0)
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+    await page.getByRole('link', { name: 'Смотреть анонсы' }).click()
+    await expect(page).toHaveURL('/events')
+  })
+
+  test('have no page without a story, before publication and at a wrong address', async ({
+    page,
+  }) => {
+    await page.goto('/events')
+    const id = await idOf(page, 'Будущая встреча')
+    for (const wrong of ['0', `0${id}`, `${id}-a`, 'nothing', '999999']) {
+      const response = await page.request.get(`/events/${wrong}`)
+      expect(response.status(), wrong).toBe(404)
+    }
+
+    const status = async () => (await page.request.get(`/events/${id}`)).status()
+    const { story } = (await (
+      await page.request.get(`/api/events/${id}?depth=0`, {
+        headers: await accessHeaders(page.request, admin.email),
+      })
+    ).json()) as EventItem
+    for (const [hidden, shown] of [
+      [{ story: null }, { story }],
+      [{ _status: 'draft' }, { _status: 'published' }],
+    ] as const) {
+      await change(page, 'patch', `/${id}`, hidden)
+      await expect.poll(status).toBe(404)
+      await change(page, 'patch', `/${id}`, shown)
+      await expect.poll(status).toBe(200)
+    }
+  })
+
   test('leave the site the night after they are over', async ({ page }) => {
     await page.goto('/events')
     const time = { startsAt_tz: 'Asia/Tbilisi', endsAt_tz: 'Asia/Tbilisi' } as const

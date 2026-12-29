@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { Invitation } from '@/components/page/Invitation'
@@ -7,12 +8,14 @@ import { TextLink } from '@/components/page/TextLink'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { ButtonLink } from '@/components/site/ButtonLink'
 import { PageIntro } from '@/components/site/PageIntro'
+import { TornPhoto } from '@/components/site/TornPhoto'
 import { ui } from '@/content/ui.ru'
-import { getPage, getSite, getUpcomingEvents } from '@/lib/content'
-import { isBookable } from '@/lib/event-booking'
+import { getPage, getSite, getUpcomingEvents, isLoaded } from '@/lib/content'
+import { eventPlace, isBookable } from '@/lib/event-booking'
 import { formatEventDay, formatEventTime } from '@/lib/event-date'
+import { hasStory } from '@/lib/event-story'
 import { pageMetadata } from '@/lib/metadata'
-import { eventBookingPath } from '@/lib/paths'
+import { eventBookingPath, eventPath } from '@/lib/paths'
 import { typograph } from '@/lib/typograph'
 
 import styles from './page.module.scss'
@@ -28,7 +31,6 @@ export default async function EventsPage() {
   if (!page) notFound()
 
   const { title, lead, empty, follow } = page
-  const office = contacts && `${contacts.office.city}, ${contacts.office.street}`
 
   return (
     <>
@@ -37,24 +39,50 @@ export default async function EventsPage() {
       {events.length > 0 ? (
         <ol role="list" className={styles.events}>
           {events.map((event) => {
-            const place = event.place || office
+            const place = eventPlace(event, contacts)
+            const story = hasStory(event) && eventPath(event.id)
             return (
-              <li key={event.id}>
+              <li key={event.id} className={story ? styles.linked : undefined}>
                 <Knot />
                 <article>
                   <p className={styles.day}>
                     <time dateTime={event.startsAt}>{typograph(formatEventDay(event))}</time>
                   </p>
+                  {isLoaded(event.cover) && (
+                    <TornPhoto
+                      photo={event.cover}
+                      tear="wide-1"
+                      sizes="(width >= 1040px) 300px, 78vw"
+                      className={styles.cover}
+                    />
+                  )}
                   <div className={styles.about}>
-                    <h2>{typograph(event.title)}</h2>
+                    <h2>
+                      {story ? (
+                        <Link href={story} className={styles.whole}>
+                          {typograph(event.title)}
+                        </Link>
+                      ) : (
+                        typograph(event.title)
+                      )}
+                    </h2>
                     <p className={styles.facts}>
                       {typograph(`${formatEventTime(event)}, ${ui.events.price(event.price)}`)}
                       {place && <span>{typograph(place)}</span>}
                     </p>
                     <Paragraphs text={event.text} />
-                    {isBookable(event) && (
-                      <ButtonLink href={eventBookingPath(event.id)}>{ui.booking.short}</ButtonLink>
-                    )}
+                    <div className={styles.buttons}>
+                      {isBookable(event) && (
+                        <ButtonLink href={eventBookingPath(event.id)}>
+                          {ui.booking.short}
+                        </ButtonLink>
+                      )}
+                      {story && (
+                        <TextLink href={story} label={ui.events.moreAbout(event.title)}>
+                          {ui.events.more}
+                        </TextLink>
+                      )}
+                    </div>
                   </div>
                 </article>
               </li>

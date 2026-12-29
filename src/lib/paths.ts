@@ -18,6 +18,9 @@ export const METHOD_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
 export const methodPath = (slug: string): string => `${pagePaths['methods-page']}/${slug}`
 
+/** The page with the story of an event. */
+export const eventPath = (id: number): string => `${pagePaths['events-page']}/${id}`
+
 /** The page where a person books a place at an event. */
 export const eventBookingPath = (id: number): string => `${pagePaths.booking}/${id}`
 

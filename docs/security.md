@@ -13,16 +13,16 @@ Every request that is not a static file goes through [worker.ts](../worker.ts):
 visitor → Cloudflare DDoS protection → Access → guard → Next.js and Payload → access rules → D1 / R2
 ```
 
-| Layer             | Where                                                                     | What it does                                                       |
-| ----------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Cloudflare Access | Cloudflare dashboard                                                      | Signs people in with Google and lets in only the listed addresses  |
-| Request guard     | [src/security/guard.ts](../src/security/guard.ts)                         | Rejects by identity, origin, method and size before reading a body |
-| Identity          | [src/security/cloudflare-access.ts](../src/security/cloudflare-access.ts) | Verifies the token that Access adds to a request                   |
-| Account           | [src/security/access-strategy.ts](../src/security/access-strategy.ts)     | Finds the Payload account with the verified email                  |
-| Access rules      | [src/collections/](../src/collections/)                                   | Payload decides what an account may read and change                |
-| Browser headers   | [src/security/headers.ts](../src/security/headers.ts)                     | Content Security Policy, HSTS, no embedding in other sites         |
-| Limits            | [src/security/limits.ts](../src/security/limits.ts)                       | A visitor may send 32 KB, an editor one file of up to 20 MB        |
-| CPU limit         | [wrangler.jsonc](../wrangler.jsonc), `limits`                             | Stops a single request that takes too long                         |
+| Layer             | Where                                                                     | What it does                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Cloudflare Access | Cloudflare dashboard                                                      | Signs people in with Google and lets in only the listed addresses                                                              |
+| Request guard     | [src/security/guard.ts](../src/security/guard.ts)                         | Rejects by identity, origin, method and size before reading a body                                                             |
+| Identity          | [src/security/cloudflare-access.ts](../src/security/cloudflare-access.ts) | Verifies the token that Access adds to a request                                                                               |
+| Account           | [src/security/access-strategy.ts](../src/security/access-strategy.ts)     | Finds the Payload account with the verified email                                                                              |
+| Access rules      | [src/collections/](../src/collections/)                                   | Payload decides what an account may read and change                                                                            |
+| Browser headers   | [src/security/headers.ts](../src/security/headers.ts)                     | Content Security Policy, HSTS, no embedding in other sites. Frames: only Turnstile and the [player of a video](event-pages.md) |
+| Limits            | [src/security/limits.ts](../src/security/limits.ts)                       | A visitor may send 32 KB, an editor one file of up to 20 MB                                                                    |
+| CPU limit         | [wrangler.jsonc](../wrangler.jsonc), `limits`                             | Stops a single request that takes too long                                                                                     |
 
 ## Signing in
 

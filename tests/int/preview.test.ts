@@ -2,9 +2,10 @@ import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getMethods, getPage, getServices, getUpcomingEvents } from '@/lib/content'
+import { getEvent, getMethods, getPage, getServices, getUpcomingEvents } from '@/lib/content'
 import { pagePaths, type PageSlug } from '@/lib/paths'
 
+import { insertion, paragraph, story } from '../../scripts/seed/story'
 import { createIssuer } from '../access-token'
 
 const email = 'preview@example.com'
@@ -71,6 +72,23 @@ describe('a draft', () => {
   })
 })
 
+describe('the page of an event', () => {
+  let id: string
+  beforeAll(async () => {
+    const data = { title, story: story(paragraph('Тайна')) }
+    id = String((await payload.create({ collection: 'events', data, draft: true })).id)
+  })
+
+  it('is hidden until published, also from the cookie of the preview without an account', async () => {
+    for (const isPreview of [false, true]) {
+      Object.assign(visit, { isPreview, headers: new Headers() })
+      expect(await getEvent(id)).toBeUndefined()
+    }
+    Object.assign(visit, { isPreview: true, headers: signedIn })
+    expect((await getEvent(id))?.title).toBe(title)
+  })
+})
+
 describe('gaps of a draft', () => {
   beforeEach(() => Object.assign(visit, { isPreview: true, headers: signedIn }))
 
@@ -100,6 +118,24 @@ describe('gaps of a draft', () => {
     await payload.updateGlobal({ slug: 'prices', data, draft: true })
     const answer = (await getPage('prices'))?.faq.items[0]?.answer
     expect(JSON.stringify(answer)).toContain('«Ответ» не заполнено')
+  })
+
+  it('are named in the insertions of a story', async () => {
+    const data = {
+      title,
+      story: story(
+        insertion('question', { question: 'Когда?' }),
+        insertion('video'),
+        insertion('gallery'),
+      ),
+    }
+    const { id } = await payload.create({ collection: 'events', data, draft: true })
+    const children = (await getEvent(String(id)))?.story?.root.children
+    expect(children).toMatchObject([
+      { fields: { question: 'Когда?', answer: '«Ответ» не заполнено' } },
+      { fields: { url: '«Ссылка на видео» не заполнено', cover: null } },
+      { fields: { photos: [] } },
+    ])
   })
 
   it('do not hide a new entry', async () => {

@@ -62,6 +62,7 @@ src/
   components/page/     building blocks of the inner pages
   components/method/   pages of the directions: the drawing and the paper of each
   components/booking/  the request form, see docs/request-form.md
+  components/event/    the story of an event and its video, see docs/event-pages.md
   components/home/     sections of the home page and the thread, see docs/motion.md
   assets/paper/        backgrounds and torn sheets, see docs/images.md
   styles/              design tokens, base styles and mixins
@@ -81,7 +82,7 @@ tests/                 see tests/README.md
 
 Pages are rendered during a build, stored in R2 and served as static HTML. Publishing anything in the admin
 panel renews the whole site at once ([revalidate.ts](src/lib/revalidate.ts)): the pages share the header, the
-footer, prices and photos, and there are few of them. Events that are over leave the site at night, by the schedule in
+footer, prices and photos, and there are few of them. Events that are over leave the list at night, by the schedule in
 [worker.ts](worker.ts). How rendered pages are kept: [docs/page-cache.md](docs/page-cache.md). A page that is not published answers 404. Pages read content only
 through [content.ts](src/lib/content.ts), where the access rules leave drafts out. An editor can look at them on the
 site: [docs/preview.md](docs/preview.md).

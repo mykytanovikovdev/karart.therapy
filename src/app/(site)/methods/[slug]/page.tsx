@@ -45,7 +45,11 @@ export default async function MethodPage({ params }: PageProps<'/methods/[slug]'
 
   return (
     <>
-      <Breadcrumbs slug="methods-page" title={page.title} method={method} />
+      <Breadcrumbs
+        slug="methods-page"
+        title={page.title}
+        entry={{ title, href: methodPath(slug) }}
+      />
       <Opening
         title={title}
         lead={lead}

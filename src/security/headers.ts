@@ -6,6 +6,9 @@ interface Header {
 /** Checks that a request comes from a person, see docs/request-form.md. */
 const TURNSTILE = 'https://challenges.cloudflare.com'
 
+/** The player of a video, see docs/event-pages.md. */
+const YOUTUBE = 'https://www.youtube-nocookie.com'
+
 /** Why 'unsafe-inline' stays: docs/security.md. */
 function contentSecurityPolicy(isDevelopment: boolean): string {
   // The development server reloads code with eval() and a WebSocket.
@@ -15,7 +18,7 @@ function contentSecurityPolicy(isDevelopment: boolean): string {
   return [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline' ${TURNSTILE}${devScript}`,
-    `frame-src 'self' ${TURNSTILE}`,
+    `frame-src 'self' ${TURNSTILE} ${YOUTUBE}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",
     "font-src 'self' data:",

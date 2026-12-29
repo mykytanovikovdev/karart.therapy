@@ -1,0 +1,49 @@
+@use 'mixins' as *;
+
+.facts {
+  display: grid;
+  gap: 4px;
+
+  time {
+    font-size: clamp(26px, 2.6vw, 34px);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+}
+
+.over {
+  color: var(--muted);
+}
+
+.cover {
+  position: relative;
+
+  > img {
+    position: absolute;
+    inset: auto auto -7% -6%;
+    width: 48%;
+    height: auto;
+    transform: rotate(6deg);
+  }
+}
+
+/* The invitation continues the column of the article. */
+.end {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+  width: min(680px, 100% - 40px);
+  padding-block: 40px 72px;
+  margin-inline: auto;
+  border-top: 1px solid var(--line);
+
+  h2 {
+    font-size: clamp(28px, 2.6vw, 36px);
+    line-height: 1.2;
+  }
+
+  @include desktop {
+    padding-block: 56px 104px;
+  }
+}

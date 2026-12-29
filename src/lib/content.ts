@@ -4,7 +4,7 @@ import { cache } from 'react'
 
 import type { Config, ContactsPage, EventItem, Service, SiteSettings } from '@/payload-types'
 
-import { bookableEvent } from './event-booking'
+import { bookableEvent, eventWithId } from './event-booking'
 import type { PageSlug } from './paths'
 import { fillGaps, getViewer } from './preview'
 
@@ -90,8 +90,14 @@ export const getUpcomingEvents = () =>
       ],
     },
     sort: 'startsAt',
-    depth: 0,
+    depth: 1,
   })
+
+/** With its story. By the last part of an address, and also when it is over. */
+export const getEvent = cache(async (id: string): Promise<EventItem | undefined> => {
+  const where = eventWithId(id)
+  return where && (await findAll('events', { where, sort: 'startsAt', depth: 1 }))[0]
+})
 
 /** By the last part of an address. */
 export const getBookableEvent = cache(async (id: string): Promise<EventItem | undefined> => {

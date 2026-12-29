@@ -135,6 +135,19 @@ export const ui = {
     others: 'Другие направления',
   },
   events: {
+    all: 'Все анонсы',
+    more: 'Подробнее',
+    moreAbout: (title: string) => `Подробнее: ${title}`,
+    over: 'Эта встреча уже прошла.',
+    invitation: (day: string) => `Приходи ${day}`,
+    book: 'Записаться на встречу',
+    next: {
+      title: 'Новые встречи',
+      text: 'Они появляются в анонсах.',
+      link: 'Смотреть анонсы',
+    },
+    watch: 'Смотреть видео на YouTube',
+    player: 'Видео на YouTube',
     price: (amount: number) => `${amount} лари`,
   },
   contacts: {
