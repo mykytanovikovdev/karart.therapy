@@ -38,8 +38,11 @@ export const Requests: CollectionConfig = {
     defaultColumns: ['name', 'status', 'purpose', 'createdAt'],
     description:
       'Сюда приходят заявки из формы на сайте. Когда ответите человеку, отметьте заявку обработанной и сохраните. ' +
+      'Чтобы удалить несколько заявок сразу, отметьте их галочками. ' +
       `Через ${REQUEST_LIFETIME_DAYS} дней после отправки заявка удаляется сама.`,
     hideAPIURL: true,
+    // Only what is on the screen can be selected, see docs/request-form.md.
+    pagination: { defaultLimit: 50, limits: [50] },
   },
   // Only the server creates requests, through the Local API.
   access: { create: nobody, read: signedIn, update: signedIn, delete: signedIn },

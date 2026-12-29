@@ -15,8 +15,23 @@
 /* A dozen entries need neither. Drawers keep the checkboxes: there they choose several photos. */
 .list-controls__toggle-columns,
 .list-controls__toggle-where,
-.template-default .collection-list :is(#heading-_select, .cell-_select) {
+.template-default
+  .collection-list:not(.collection-list--requests)
+  :is(#heading-_select, .cell-_select) {
   display: none;
+}
+
+/* It would also delete a request that arrived a moment ago, and nobody has seen it yet. */
+.collection-list--requests #select-all-across-pages,
+.list-selection > span:not(:first-child) {
+  display: none;
+}
+
+/* The square is 18px wide on a phone, too small for a finger. */
+.collection-list--requests .checkbox-input__input input[type='checkbox'] {
+  width: calc(100% + 26px);
+  height: calc(100% + 26px);
+  margin: -13px;
 }
 
 /* Payload scrolls this row sideways on a phone, and the button that publishes would be out of sight. */

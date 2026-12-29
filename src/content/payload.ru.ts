@@ -6,6 +6,9 @@ export const wording = {
   },
   general: {
     aboutToDelete: 'Удалить «<1>{{title}}</1>» ({{label}})? Вернуть будет нельзя.',
+    aboutToDeleteCount_many: '{{label}}: {{count}}. Удалить? Вернуть будет нельзя.',
+    aboutToDeleteCount_one: '{{label}}: {{count}}. Удалить? Вернуть будет нельзя.',
+    aboutToDeleteCount_other: '{{label}}: {{count}}. Удалить? Вернуть будет нельзя.',
     backToDashboard: 'Вернуться в начало',
     clear: 'Очистить',
     createNew: 'Добавить',
@@ -14,6 +17,7 @@ export const wording = {
     currentlyEditing:
       'сейчас правит эту запись. Если вы возьмёте её на себя, несохранённые изменения этого человека могут пропасть.',
     dashboard: 'Начало',
+    deletedCountSuccessfully: 'Удалено. {{label}}: {{count}}.',
     deletedSuccessfully: 'Удалено.',
     duplicate: 'Сделать копию',
     false: 'Нет',
@@ -21,6 +25,7 @@ export const wording = {
     noResultsFound: 'Здесь пока пусто',
     none: 'Ничего',
     searchBy: 'Искать по полю «{{label}}»',
+    selectedCount: 'Выбрано: {{count}} {{label}}',
     successfullyCreated: 'Сохранено: {{label}}.',
     successfullyDuplicated: 'Копия готова: {{label}}.',
     titleDeleted: 'Удалено: {{label}} «{{title}}».',
