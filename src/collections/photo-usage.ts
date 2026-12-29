@@ -23,6 +23,10 @@ const photosIn = (fields: FlattenedField[], values: Values): unknown[] =>
     return value.flatMap((row) => photosIn(field.flattenedFields, row as Values))
   })
 
+/** Until the first publication the table keeps the very first draft, and nobody sees it any more. */
+const isShown = (document: object, isDraft: boolean): boolean =>
+  isDraft || !('_status' in document) || document._status === 'published'
+
 /** Names of the places where the photo stands, on the site or in a draft. */
 async function findPlaces(photo: number | string, req: PayloadRequest): Promise<string[]> {
   const { payload, i18n } = req
@@ -35,6 +39,7 @@ async function findPlaces(photo: number | string, req: PayloadRequest): Promise<
         const collection = slug
         const { docs } = await payload.find({ ...read, collection, draft, pagination: false })
         return docs
+          .filter((doc) => isShown(doc, draft))
           .filter((doc) => photosIn(flattenedFields, doc as unknown as Values).includes(photo))
           .map((doc) => {
             const section = getTranslation(labels.plural, i18n)
@@ -47,7 +52,9 @@ async function findPlaces(photo: number | string, req: PayloadRequest): Promise<
     .flatMap(({ slug, flattenedFields, label }) =>
       [false, true].map(async (draft) => {
         const page = await payload.findGlobal({ ...read, slug: slug, draft })
-        const isHere = photosIn(flattenedFields, page as unknown as Values).includes(photo)
+        const isHere =
+          isShown(page, draft) &&
+          photosIn(flattenedFields, page as unknown as Values).includes(photo)
         return isHere ? [getTranslation(label, i18n)] : []
       }),
     )
