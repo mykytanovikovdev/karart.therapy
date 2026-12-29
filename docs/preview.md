@@ -23,6 +23,16 @@ button → saves the draft → /api/preview/on?path=/about → cookie of draft m
 The whole site is shown with its drafts, not only the page that was opened: the pages share prices,
 directions and contacts.
 
+### The way back
+
+The button «Править» on a page of the site leads to its texts in the admin panel, and to the list that the page shows.
+[edit-links.ts](../src/lib/edit-links.ts) knows which page is edited where. A direction is known to the site only by its
+address, so [a route](../src/app/api/edit-method/route.ts) finds its number.
+
+Pages are the same ready HTML for everybody and cannot know who is looking. So the admin panel leaves a mark in the
+[storage of the browser](../src/lib/editor-mark.ts), and the site shows the button where the mark is. Visitors
+send no request for that. Signing out removes the mark.
+
 ## Invariants
 
 1. **The cookie alone opens nothing.** It is the same for everybody and lives until the browser is closed, so every page
@@ -30,6 +40,7 @@ directions and contacts.
 2. **Visitors get static pages.** Without the cookie nothing reads the headers of a request, otherwise Next.js would
    render every page anew.
 3. **The route leads only to pages of this site.** Anybody can send an editor a link to it.
+4. **The mark of an editor gives no rights.** Anybody can set it, and gets only links to the sign-in.
 
 ## Gaps
 
@@ -47,11 +58,12 @@ fields: a new required field needs nothing else.
 ## How it is tested
 
 [preview.test.ts](../tests/int/preview.test.ts) covers who sees a draft and gaps on every page,
-[preview.spec.ts](../tests/e2e/preview.spec.ts) the button, signing out with the cookie left, and foreign addresses.
+[preview.spec.ts](../tests/e2e/preview.spec.ts) the button, signing out with the cookie left, and foreign addresses,
+[edit-menu.spec.ts](../tests/e2e/edit-menu.spec.ts) the way back.
 
 ## How to change it safely
 
 Read content for pages only through `content.ts`. After a change in `getViewer` return a person without checking
 the account: the tests must fail.
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-29

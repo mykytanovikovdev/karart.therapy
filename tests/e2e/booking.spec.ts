@@ -50,6 +50,39 @@ async function fillIn(page: Page, name: string) {
 
 const sendButton = (page: Page) => page.getByRole('button', { name: 'Отправить заявку' })
 
+test('several requests are deleted at once, and the others stay', async ({
+  page,
+  request,
+  baseURL,
+}, testInfo) => {
+  const nameOf = (number: number) => `Лишняя ${number} ${testInfo.project.name}`
+  for (const number of [1, 2, 3]) {
+    const response = await request.post(SEND_REQUEST_PATH, {
+      form: { ...answers, name: nameOf(number), id: crypto.randomUUID() },
+      headers: { origin: String(baseURL), 'cf-connecting-ip': addressOf(testInfo) },
+    })
+    expect(response.ok()).toBe(true)
+  }
+
+  await page.setExtraHTTPHeaders(await accessHeaders(request, admin.email))
+  await page.goto('/admin/collections/requests')
+  const row = (number: number) => page.getByRole('row').filter({ hasText: nameOf(number) })
+  await row(1).getByRole('checkbox').click()
+  await row(2).getByRole('checkbox').click()
+  await expect(page.getByText('Выбрано: 2')).toBeVisible()
+  // It would take along a request that nobody has seen yet.
+  await expect(page.getByRole('button', { name: /Выбрать все/ })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Удалить' }).click()
+  await expect(page.getByText('Заявки: 2. Удалить? Вернуть будет нельзя.')).toBeVisible()
+  await page.getByRole('button', { name: 'Подтвердить' }).click()
+  await expect(page.getByText('Удалено. Заявки: 2.')).toBeVisible()
+  await expect(row(1)).toHaveCount(0)
+  await expect(row(2)).toHaveCount(0)
+  await expect(row(3)).toBeVisible()
+  expect(await takeRequests(request, baseURL, nameOf(3))).toHaveLength(1)
+})
+
 test.describe('the form', () => {
   test.beforeEach(async ({ page }, testInfo) => {
     await page.setExtraHTTPHeaders({ 'cf-connecting-ip': addressOf(testInfo) })

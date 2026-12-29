@@ -3,6 +3,7 @@ import { getNavGroups } from '@payloadcms/ui/shared'
 import type { NavPreferences, ServerProps } from 'payload'
 import { PREFERENCE_KEYS } from 'payload/shared'
 
+import { EditorMark } from './EditorMark'
 import { LogoutLink } from './LogoutLink'
 import { inSiteOrder } from './nav-order'
 
@@ -34,6 +35,7 @@ export async function Nav({ i18n, payload, permissions, user, visibleEntities }:
         />
         <div className="nav__controls">
           <LogoutLink />
+          <EditorMark />
         </div>
       </nav>
       <div className="nav__header">
