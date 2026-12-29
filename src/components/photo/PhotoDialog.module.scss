@@ -12,8 +12,18 @@ html:has(.dialog) {
   max-height: none;
   padding: 0;
   border: 0;
-  background: var(--ink);
+  background: color-mix(in srgb, var(--ink) 74%, transparent);
   color: #fff;
+  backdrop-filter: blur(18px);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background: var(--ink);
+  }
+
+  /* The page behind is blurred by the dialog itself. */
+  &::backdrop {
+    background: none;
+  }
 
   &[open] {
     display: grid;
@@ -37,7 +47,7 @@ html:has(.dialog) {
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: var(--ink);
+    background: none;
     color: inherit;
     cursor: pointer;
 
@@ -89,10 +99,10 @@ html:has(.dialog) {
   li {
     display: grid;
     flex: none;
-    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
     width: 100%;
     height: 100%;
+    container-type: size;
     scroll-snap-align: center;
     scroll-snap-stop: always;
 
@@ -102,10 +112,10 @@ html:has(.dialog) {
   }
 
   img {
-    width: auto;
-    max-width: 100%;
+    /* Its place is known before it loads. */
+    width: min(100cqw, 100cqh * var(--ratio));
     height: auto;
-    max-height: 100%;
+    background-size: cover;
   }
 }
 
@@ -129,4 +139,7 @@ html:has(.dialog) {
   position: absolute;
   top: 8px;
   right: 8px;
+
+  /* It may lie on a light photo. */
+  background: color-mix(in srgb, var(--ink) 74%, transparent);
 }

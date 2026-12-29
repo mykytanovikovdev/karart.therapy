@@ -28,7 +28,7 @@ its own cover. The player loads from `youtube-nocookie.com` after a tap on it, a
 ### Photos
 
 Photos of a gallery and the cover are cropped, so [a tap](../src/components/photo/PhotoLink.tsx) shows them whole in
-[a dialog](../src/components/photo/PhotoDialog.tsx). The large picture loads only then. The photos of one gallery lie
+[a dialog](../src/components/photo/PhotoDialog.tsx). The large picture loads only then, and until it arrives its place is taken by a small one. The photos of one gallery lie
 in a row that is scrolled sideways, so a finger leafs through them without a script. Two fingers enlarge a photo by the
 means of the browser. While it is enlarged, the row does not scroll: otherwise a finger would leaf instead of moving the photo.
 

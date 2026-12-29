@@ -6,15 +6,19 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
 } from 'react'
 
 import { ui } from '@/content/ui.ru'
-import type { ViewedPhoto } from '@/lib/photo'
+import { photoUrl, type ViewedPhoto } from '@/lib/photo'
 import { typograph } from '@/lib/typograph'
 
 import styles from './PhotoDialog.module.scss'
+
+/** The page most likely has this size already: it is seen until the large one arrives. */
+const SMALL = 640
 
 interface PhotoDialogProps {
   photos: ViewedPhoto[]
@@ -87,7 +91,19 @@ export function PhotoDialog({ photos, first, onClose }: PhotoDialogProps) {
       >
         {photos.map(({ filename, alt, width, height }, index) => (
           <li key={index}>
-            <Image src={filename} alt={alt} width={width} height={height} sizes="100vw" />
+            <Image
+              src={filename}
+              alt={alt}
+              width={width}
+              height={height}
+              sizes="100vw"
+              style={
+                {
+                  '--ratio': width / height,
+                  backgroundImage: `url("${photoUrl(filename, SMALL)}")`,
+                } as CSSProperties
+              }
+            />
           </li>
         ))}
       </ul>
