@@ -44,6 +44,7 @@ async function fillIn(page: Page, name: string) {
   await page.getByLabel('Как тебя зовут').fill(name)
   await page.getByText('WhatsApp', { exact: true }).click()
   await page.getByLabel('Твой номер в WhatsApp').fill('+995 555 00 00 00')
+  await page.getByLabel('Email для подтверждения').fill('maria@example.com')
   await page.getByLabel('Когда тебе удобно встречаться').fill('В субботу утром')
   await page.getByRole('checkbox').check()
 }
@@ -88,6 +89,7 @@ test.describe('the form', () => {
       expect.objectContaining({
         contactMethod: 'whatsapp',
         contact: '+995 555 00 00 00',
+        confirmationEmail: 'maria@example.com',
         status: 'new',
       }),
     ])
@@ -170,6 +172,17 @@ test.describe('the form', () => {
     await name.fill('Мария')
     await expect(name).toHaveAccessibleDescription('')
     await expect(page.locator('[aria-invalid="true"]')).toHaveCount(3)
+  })
+
+  test('asks for an email once', async ({ page }) => {
+    await page.goto('/booking')
+    const forLetter = page.getByLabel('Email для подтверждения')
+    await forLetter.fill('maria@')
+    await sendButton(page).click()
+    await expect(forLetter).toHaveAccessibleDescription(/^Напиши адрес почты полностью/)
+    await page.getByText('Email', { exact: true }).click()
+    await expect(page.getByLabel('Твой email')).toBeVisible()
+    await expect(forLetter).toHaveCount(0)
   })
 
   test('keeps the text and offers another way when it cannot send', async ({ page }) => {

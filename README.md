@@ -140,7 +140,8 @@ A merge to `main` deploys the site. How it works, how to go back and how to reac
 Editors sign in with Google through Cloudflare Access, and every request is checked before it reaches
 the application. See [docs/security.md](docs/security.md). How requests of visitors are taken:
 [docs/request-form.md](docs/request-form.md), and how the therapist learns about them:
-[docs/notifications.md](docs/notifications.md).
+[docs/notifications.md](docs/notifications.md). The letter that a visitor gets:
+[docs/letter.md](docs/letter.md).
 
 ## Search engines
 

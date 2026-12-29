@@ -149,7 +149,7 @@ export function RequestForm({ telegram, eventId, introduction, thanks }: Request
                 checked={value === contactMethod}
                 onChange={() => {
                   setContactMethod(value as ContactMethod)
-                  setMistakes({ ...mistakes, contact: undefined })
+                  setMistakes({ ...mistakes, contact: undefined, confirmationEmail: undefined })
                 }}
               />
               {label}
@@ -167,6 +167,24 @@ export function RequestForm({ telegram, eventId, introduction, thanks }: Request
             required
           />
         </Field>
+        {contactMethod !== 'email' && (
+          <Field
+            name="confirmationEmail"
+            label={booking.confirmationEmail}
+            hint={booking.confirmationEmailHint}
+            mistake={mistakes.confirmationEmail}
+            isOptional
+          >
+            <input
+              {...described('confirmationEmail', mistakes.confirmationEmail, true)}
+              {...CONTACT_INPUT.email}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              maxLength={MAX_LENGTH.confirmationEmail}
+            />
+          </Field>
+        )}
         {eventId ? (
           <input type="hidden" name={EVENT_FIELD} value={eventId} />
         ) : (

@@ -35,6 +35,8 @@ export const ui = {
       phone: 'Твой номер телефона',
       email: 'Твой email',
     },
+    confirmationEmail: 'Email для подтверждения',
+    confirmationEmailHint: 'Пришлю письмо, что заявка дошла.',
     preferredTime: 'Когда тебе удобно встречаться',
     preferredTimeHint: 'Например: по будням после 18:00 или в субботу утром.',
     message: 'Кратко о запросе',
@@ -206,6 +208,21 @@ export const ui = {
     details: (name: string, method: string) => `Имя: ${name}\nГде удобнее общаться: ${method}`,
     open: 'Открыть заявку',
     openAll: 'Открыть заявки',
+  },
+  /** What a visitor gets by email after sending the form. */
+  letter: {
+    // Seen on a locked phone, so it does not say what the request is about.
+    subject: 'Заявка получена',
+    title: 'Заявка получена',
+    introduction: [
+      'Спасибо! Твоя заявка на знакомство дошла. Я скоро свяжусь с тобой, и мы выберем время встречи.',
+    ],
+    booking: {
+      received: 'Спасибо! Твоя заявка на запись дошла:',
+      next: 'Я скоро свяжусь с тобой, чтобы подтвердить запись.',
+    },
+    links: 'Если захочешь написать раньше, меня можно найти здесь:',
+    note: 'Это письмо отправил сайт, отвечать на него не нужно. Если заявку отправлял кто-то другой, просто удали письмо. Если помощь нужна срочно, звони 112.',
   },
   focalPoint: {
     label: 'Главное на фото',

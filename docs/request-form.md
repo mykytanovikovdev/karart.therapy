@@ -35,7 +35,8 @@ agreed to stays in the request when the event moves or is deleted.
 A place can be booked until the event begins. Pages are renewed at night, so a form that is still open after that is
 refused by the server.
 
-After the request is saved, a bot writes about it in Telegram: [notifications.md](notifications.md).
+After the request is saved, a bot writes about it in Telegram ([notifications.md](notifications.md)), and the visitor
+gets a letter ([letter.md](letter.md)).
 
 Turnstile needs several seconds on a phone, so it loads and does its check when a person first touches the form, not
 after the button. The token waits for up to four minutes, and an older one is replaced. The widget is visible only
@@ -47,7 +48,7 @@ and reaches the end only when the request is saved.
 
 ### What strangers may write
 
-Answers are stored as they were typed and shown only as text: React escapes them, the database gets them as values
+Answers are stored as they were typed (only email addresses become lowercase) and shown only as text: React escapes them, the database gets them as values
 and not as a part of a query, and a contact becomes a link only when it is surely a name, a number or an address
 ([contact-link.ts](../src/lib/contact-link.ts)). Nothing is cut out of HTML: people may write `<3`. What is removed are
 characters that cannot be seen. They could break a name into several lines or turn a text backwards, and so
@@ -104,4 +105,4 @@ fake a message to the owner.
   `SERVER_URL`. Without either every request is refused.
 - `pnpm dev` uses the [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) of Cloudflare.
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-29

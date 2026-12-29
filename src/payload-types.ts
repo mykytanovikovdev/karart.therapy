@@ -166,6 +166,7 @@ export interface VisitorRequest {
   purpose: string;
   contactMethod: 'telegram' | 'whatsapp' | 'phone' | 'email';
   contact: string;
+  confirmationEmail?: string | null;
   preferredTime?: string | null;
   message?: string | null;
   age?: number | null;
@@ -460,6 +461,7 @@ export interface RequestsSelect<T extends boolean = true> {
   purpose?: T;
   contactMethod?: T;
   contact?: T;
+  confirmationEmail?: T;
   preferredTime?: T;
   message?: T;
   age?: T;

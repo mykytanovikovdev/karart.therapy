@@ -89,6 +89,12 @@ export const Requests: CollectionConfig = {
       'ContactAnswer',
     ),
     sent({
+      name: 'confirmationEmail',
+      type: 'text',
+      label: 'Email для подтверждения',
+      maxLength: MAX_LENGTH.confirmationEmail,
+    }),
+    sent({
       name: 'preferredTime',
       type: 'text',
       label: 'Когда удобно встречаться',
