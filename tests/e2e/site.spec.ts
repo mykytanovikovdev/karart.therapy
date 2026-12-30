@@ -301,6 +301,21 @@ test.describe('an inner page', () => {
     await expect(page.getByRole('heading', { name: /^С\sчем работаю/ })).toBeInViewport()
   })
 
+  test('prices: hang on the thread, and every sheet has one way on', async ({ page }) => {
+    await page.goto('/prices')
+    const sheet = (name: string) =>
+      page.locator('section').filter({ has: page.getByRole('heading', { name, level: 2 }) })
+
+    const therapy = sheet('Терапия')
+    await expect(therapy.getByRole('heading', { level: 3 })).toHaveCount(2)
+    await expect(therapy.getByText(/^€\d+$/)).toHaveCount(2)
+    await expect(therapy.getByRole('link')).toHaveAttribute('href', '/booking')
+
+    const meetings = sheet('Группы и вечеринки')
+    await expect(meetings.getByText(/лари$/)).toBeVisible()
+    await expect(meetings.getByRole('link')).toHaveAttribute('href', '/events')
+  })
+
   test('prices: a question opens, and an erased text leaves no empty section', async ({
     page,
     baseURL,

@@ -63,6 +63,7 @@ src/
   components/method/   pages of the directions: the drawing and the paper of each
   components/booking/  the request form, see docs/request-form.md
   components/event/    the story of an event and its video, see docs/event-pages.md
+  components/prices/   sheets with prices on the thread
   components/photo/    a photo shown whole, see docs/event-pages.md
   components/home/     sections of the home page and the thread, see docs/motion.md
   assets/paper/        backgrounds and torn sheets, see docs/images.md

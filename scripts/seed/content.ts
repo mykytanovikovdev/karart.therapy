@@ -47,7 +47,6 @@ const services: RequiredDataFromCollectionSlug<'services'>[] = [
     format: 'online',
     priceFrom: 15,
     currency: 'EUR',
-    summary: 'Работа один на один.',
     description: lines('Разговор и творческая работа.', 'Материал выбираешь по ощущению.'),
   },
   {
