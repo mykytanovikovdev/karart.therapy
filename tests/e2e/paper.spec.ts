@@ -1,6 +1,5 @@
-import { expect, test } from '@playwright/test'
-
 import { renewSite } from './renew-site'
+import { expect, test } from './visitor'
 
 // The recorder looks through the whole page, and the browser loads what it would have skipped.
 test.use({ trace: 'off' })

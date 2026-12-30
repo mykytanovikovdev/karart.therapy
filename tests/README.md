@@ -47,6 +47,7 @@ all migrations to it, so tests never touch development data and also check the m
   the render ([page-cache.md](../docs/page-cache.md)). Use `openRenewed` from [site.spec.ts](e2e/site.spec.ts).
 - **Signing in.** Browser tests do not go through Google. [outside-services.ts](e2e/outside-services.ts) plays
   Cloudflare Access: it signs tokens for `accessHeaders()` and publishes the keys for the Worker.
-- **The rate limit of the form.** Three attempts a minute from one address: a test sends its own `cf-connecting-ip`.
+- **Limits count by address.** [visitor.ts](e2e/visitor.ts) gives every browser test an address of its own: import `test` from
+  there and not from Playwright.
 
 Last reviewed: 2026-12-30

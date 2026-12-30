@@ -1,8 +1,9 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
 import { admin, jpeg, png } from '../fixtures'
 
 import { accessHeaders } from './access'
+import { expect, test } from './visitor'
 
 const avif = { accept: 'image/avif,image/webp,*/*' }
 

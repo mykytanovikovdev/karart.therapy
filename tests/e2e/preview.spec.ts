@@ -1,8 +1,9 @@
-import { expect, test, type BrowserContext } from '@playwright/test'
+import type { BrowserContext } from '@playwright/test'
 
 import { admin } from '../fixtures'
 
 import { accessHeaders } from './access'
+import { expect, test } from './visitor'
 
 const signIn = async (context: BrowserContext) => {
   await context.setExtraHTTPHeaders(await accessHeaders(context.request, admin.email))

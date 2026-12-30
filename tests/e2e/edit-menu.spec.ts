@@ -1,8 +1,9 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import { admin } from '../fixtures'
 
 import { accessHeaders } from './access'
+import { expect, test } from './visitor'
 
 const edit = (page: Page) => page.getByText('Править', { exact: true })
 
