@@ -37,6 +37,53 @@ const CONTACT_INPUT = {
   email: { type: 'email', autoComplete: 'email' },
 }
 
+/** An event has a time of its own, and what brings a person there is not asked. */
+const MeetingQuestions = ({ mistakes }: { mistakes: Mistakes }) => (
+  <>
+    <Field
+      name="preferredTime"
+      label={ui.booking.preferredTime}
+      hint={ui.booking.preferredTimeHint}
+      mistake={mistakes.preferredTime}
+    >
+      <input
+        {...described('preferredTime', mistakes.preferredTime, true)}
+        maxLength={MAX_LENGTH.preferredTime}
+        required
+      />
+    </Field>
+    <div className={styles.extra}>
+      <Field
+        name="message"
+        label={ui.booking.message}
+        hint={ui.booking.messageHint}
+        mistake={mistakes.message}
+        isOptional
+      >
+        <textarea
+          {...described('message', mistakes.message, true)}
+          maxLength={MAX_LENGTH.message}
+        />
+      </Field>
+      <div className={styles.pair}>
+        <Field name="age" label={ui.booking.age} mistake={mistakes.age} isOptional>
+          <input {...described('age', mistakes.age)} inputMode="numeric" maxLength={3} />
+        </Field>
+        <Field name="gender" label={ui.booking.gender} isOptional>
+          <select {...described('gender')}>
+            <option value="">{ui.booking.noGender}</option>
+            {Object.entries(ui.booking.genders).map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+    </div>
+  </>
+)
+
 interface RequestFormProps {
   telegram?: string
   eventId?: number
@@ -188,55 +235,17 @@ export function RequestForm({ telegram, eventId, introduction, thanks }: Request
         {eventId ? (
           <input type="hidden" name={EVENT_FIELD} value={eventId} />
         ) : (
-          <Field
-            name="preferredTime"
-            label={booking.preferredTime}
-            hint={booking.preferredTimeHint}
-            mistake={mistakes.preferredTime}
-          >
-            <input
-              {...described('preferredTime', mistakes.preferredTime, true)}
-              maxLength={MAX_LENGTH.preferredTime}
-              required
-            />
-          </Field>
+          <MeetingQuestions mistakes={mistakes} />
         )}
-        <div className={styles.extra}>
-          <Field
-            name="message"
-            label={booking.message}
-            hint={booking.messageHint}
-            mistake={mistakes.message}
-            isOptional
-          >
-            <textarea
-              {...described('message', mistakes.message, true)}
-              maxLength={MAX_LENGTH.message}
-            />
-          </Field>
-          <div className={styles.pair}>
-            <Field name="age" label={booking.age} mistake={mistakes.age} isOptional>
-              <input {...described('age', mistakes.age)} inputMode="numeric" maxLength={3} />
-            </Field>
-            <Field name="gender" label={booking.gender} isOptional>
-              <select {...described('gender')}>
-                <option value="">{booking.noGender}</option>
-                {Object.entries(booking.genders).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </div>
-        </div>
         <div className={styles.trap} aria-hidden>
           <input name={TRAP_FIELD} tabIndex={-1} autoComplete="off" />
         </div>
         <div className={styles.consent}>
           <input {...described('consent', mistakes.consent)} type="checkbox" required />
           <div>
-            <label htmlFor="consent">{typograph(booking.consent)}</label>{' '}
+            <label htmlFor="consent">
+              {typograph(eventId ? booking.eventConsent : booking.consent)}
+            </label>{' '}
             <a href={pagePaths.privacy} target="_blank">
               {ui.pages.privacy}
             </a>

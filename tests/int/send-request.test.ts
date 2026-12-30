@@ -245,14 +245,17 @@ describe('the letter to the visitor', () => {
 })
 
 describe('a request for an event', () => {
-  it('keeps the name and the date from the database, whatever becomes of the event', async () => {
+  it('keeps the name and the date from the database and nothing that the form does not ask', async () => {
     const event = await createEvent()
-    expect(await send({ event, preferredTime: '' })).toMatchObject({ outcome: 'sent' })
+    expect(await send({ event, age: '30', gender: 'male' })).toMatchObject({ outcome: 'sent' })
     await payload.delete({ collection: 'events', id: event })
     expect(await saved()).toEqual([
       expect.objectContaining({
         purpose: 'Группа, 16 января, пятница, 18:00–21:00',
         preferredTime: null,
+        message: null,
+        age: null,
+        gender: null,
       }),
     ])
   })

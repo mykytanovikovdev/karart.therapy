@@ -42,6 +42,17 @@ describe('the request form', () => {
     expect(wrongFields({ preferredTime: '', event: '1' })).toEqual([])
   })
 
+  it('reads nothing about health or the person when an event is booked', () => {
+    const answers = readAnswers(fill({ event: '1', message: 'Private', age: '30', gender: 'male' }))
+    expect(answers).toEqual({
+      name: 'Мария',
+      contactMethod: 'telegram',
+      contact: '@example_name',
+      confirmationEmail: undefined,
+      consent: true,
+    })
+  })
+
   it('names only what is wrong, so the first name is the field to go to', () => {
     expect(Object.keys(findMistakes(fill({ age: '30', consent: '' })))).toEqual(['consent'])
   })

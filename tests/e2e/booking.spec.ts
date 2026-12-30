@@ -121,7 +121,7 @@ test.describe('the form', () => {
     await expect.poll(() => sentMessages(request)).toContainEqual(message)
   })
 
-  test('takes a request for an event without asking about the time', async ({
+  test('takes a request for an event without asking about the time or the person', async ({
     page,
     request,
     baseURL,
@@ -140,7 +140,10 @@ test.describe('the form', () => {
     await page.getByLabel('Как тебя зовут').fill(name)
     await page.getByLabel('Твой ник или номер в Telegram').fill('@example_name')
     await page.getByRole('checkbox').check()
-    await expect(page.getByLabel('Когда тебе удобно встречаться')).toHaveCount(0)
+    for (const label of ['Когда тебе удобно', 'Кратко о запросе', 'Возраст', 'Пол']) {
+      await expect(page.getByLabel(label)).toHaveCount(0)
+    }
+    await expect(page.locator('form')).not.toContainText('о\u00a0запросе')
     await sendButton(page).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Спасибо, заявка у\u00a0меня')
     expect(await takeRequests(request, baseURL, name)).toEqual([

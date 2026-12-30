@@ -14,7 +14,7 @@ export const MAX_LENGTH = {
 /** People do not see this field, so only a program fills it in. */
 export const TRAP_FIELD = 'subject'
 export const TOKEN_FIELD = 'token'
-/** Holds the number of an event. Its date answers the question about the time. */
+/** Holds the number of an event. With it only the contact and the consent are read. */
 export const EVENT_FIELD = 'event'
 
 const CONTACT_METHODS = ['telegram', 'whatsapp', 'phone', 'email'] as const
@@ -67,8 +67,17 @@ export const readText = (form: FormData, name: string): string =>
 /** The same address in other letters must not pass the limit of letters. */
 const readEmail = (form: FormData, name: string) => readText(form, name).toLowerCase()
 
-export function readAnswers(form: FormData): Answers {
+function readMeetingAnswers(form: FormData) {
   const age = readText(form, 'age')
+  return {
+    preferredTime: readText(form, 'preferredTime') || undefined,
+    message: readParagraphs(form, 'message') || undefined,
+    age: age ? Number(age) : undefined,
+    gender: GENDERS.find((gender) => gender === form.get('gender')),
+  }
+}
+
+export function readAnswers(form: FormData): Answers {
   const contactMethod = CONTACT_METHODS.find((method) => method === form.get('contactMethod'))
   const isEmail = contactMethod === 'email'
   return {
@@ -76,11 +85,8 @@ export function readAnswers(form: FormData): Answers {
     contactMethod,
     contact: isEmail ? readEmail(form, 'contact') : readText(form, 'contact'),
     confirmationEmail: isEmail ? undefined : readEmail(form, 'confirmationEmail') || undefined,
-    preferredTime: readText(form, 'preferredTime') || undefined,
-    message: readParagraphs(form, 'message') || undefined,
-    age: age ? Number(age) : undefined,
-    gender: GENDERS.find((gender) => gender === form.get('gender')),
     consent: form.get('consent') === 'on',
+    ...(!readText(form, EVENT_FIELD) && readMeetingAnswers(form)),
   }
 }
 
