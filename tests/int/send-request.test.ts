@@ -6,7 +6,7 @@ import { POST } from '@/app/(site)/booking/send/route'
 import { confirmRequest } from '@/lib/confirm-request'
 import { notifyAbout } from '@/lib/notifications'
 import type { EventItem } from '@/payload-types'
-import { MAX_REQUESTS_A_DAY } from '@/security/limits'
+import { MAX_REQUESTS_A_DAY, MAX_REQUESTS_A_DAY_FROM_ONE } from '@/security/limits'
 import { isHuman } from '@/security/turnstile'
 
 vi.mock('@/security/turnstile', () => ({ isHuman: vi.fn() }))
@@ -156,6 +156,31 @@ describe('a request from the form', () => {
     const address = '198.51.100.1'
     for (let attempt = 0; attempt < 3; attempt += 1) await send({ contact: '' }, address)
     expect(await send({}, address)).toMatchObject({ status: 429, outcome: 'tooOften' })
+    expect(await send()).toMatchObject({ outcome: 'sent' })
+  })
+
+  it('is refused when one address has sent too many in a day, and others are not', async () => {
+    const network = '2001:db8:7:7'
+    await send({}, `${network}::1`)
+    const [{ sender } = {}] = await saved()
+    expect(sender).not.toContain(network)
+    const data = {
+      ...answers,
+      contactMethod: 'email',
+      status: 'new',
+      purpose: '-',
+      consent: true,
+    } as const
+    const add = (hoursAgo: number) =>
+      payload.create({
+        collection: 'requests',
+        data: { ...data, sender, createdAt: hoursFromNow(-hoursAgo) },
+      })
+    await add(24.1)
+    for (let count = 2; count < MAX_REQUESTS_A_DAY_FROM_ONE; count += 1) await add(23)
+
+    expect(await send({}, `${network}::2`)).toMatchObject({ outcome: 'sent' })
+    expect(await send({}, `${network}::3`)).toMatchObject({ status: 503, outcome: 'closed' })
     expect(await send()).toMatchObject({ outcome: 'sent' })
   })
 
