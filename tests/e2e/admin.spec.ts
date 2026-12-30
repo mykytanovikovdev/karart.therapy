@@ -7,7 +7,8 @@ import { admin, jpeg } from '../fixtures'
 import { photoFromPhone } from '../photo-from-phone'
 
 import { accessHeaders } from './access'
-import { EVERY_NIGHT, runSchedule } from './schedule'
+import { copiedFiles } from './backup'
+import { COPY_EVERY_NIGHT, EVERY_NIGHT, runSchedule } from './schedule'
 import { sentMessages } from './telegram'
 
 async function signIn(page: Page, email: string) {
@@ -312,6 +313,13 @@ test('every schedule has its tasks, and one tells about a request once', async (
   for (const cron of crons) await runSchedule(request, cron)
   const texts = (await sentMessages(request)).map(({ text }) => text)
   expect(texts.filter((text) => text.includes('Мария Выдуманная'))).toHaveLength(1)
+})
+
+test('the site is copied to another storage at night', async ({ request }) => {
+  await runSchedule(request, COPY_EVERY_NIGHT)
+  const [database, ...rest] = await copiedFiles(request)
+  expect(database).toMatch(/^database\/\d{4}-\d\d-\d\d\.json$/)
+  expect(rest.some((name) => name.startsWith('files/'))).toBe(true)
 })
 
 test('the start page leads to everyday tasks and says where things are', async ({ page }) => {

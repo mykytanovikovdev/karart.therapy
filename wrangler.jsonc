@@ -26,6 +26,8 @@
       "TURNSTILE_SECRET_KEY",
       "TELEGRAM_BOT_TOKEN",
       "TELEGRAM_CHAT_ID",
+      "BACKUP_KEY_ID",
+      "BACKUP_KEY",
     ],
   },
   "assets": {
@@ -35,8 +37,8 @@
   // A normal request takes a few milliseconds. The limit stops one that got stuck or was made to
   // be expensive; the platform default is 30 seconds.
   "limits": { "cpu_ms": 5000 },
-  // Every night and every 15 minutes. What happens then is in worker.ts, by the same strings
-  "triggers": { "crons": ["0 1 * * *", "*/15 * * * *"] },
+  // Twice a night and every 15 minutes. What happens then is in worker.ts, by the same strings
+  "triggers": { "crons": ["0 1 * * *", "30 1 * * *", "*/15 * * * *"] },
   "observability": {
     "enabled": true,
     "logs": { "enabled": true },

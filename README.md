@@ -4,7 +4,7 @@ Website and content management for an art therapy practice. One Next.js applicat
 public site and the Payload admin panel, and runs on Cloudflare Workers.
 
 **Status:** the admin panel holds the content of every page. All the pages of the site are ready, and visitors can
-send a request. Notifications about requests come next.
+send a request. It is not open to visitors yet.
 
 ## Stack
 
@@ -52,6 +52,7 @@ needed.
 | `pnpm user:create`    | Creates an administrator: `pnpm user:create name@example.com`                             |
 | `pnpm seed`           | Fills an empty local database with invented content                                       |
 | `pnpm live <command>` | Runs a command against the live database and files                                        |
+| `pnpm backup:restore` | Fills a new database and bucket from the copy, see [docs/backup.md](docs/backup.md)       |
 
 ## How it works
 
@@ -136,7 +137,8 @@ corrected in [payload.ru.ts](src/content/payload.ru.ts). Controls that only a de
 ## Deployment
 
 A merge to `main` deploys the site. How it works, how to go back and how to reach live data:
-[docs/deployment.md](docs/deployment.md).
+[docs/deployment.md](docs/deployment.md). Every night the site is copied to another company, and how to bring it back:
+[docs/backup.md](docs/backup.md).
 
 ## Security
 
@@ -152,4 +154,4 @@ the application. See [docs/security.md](docs/security.md). How requests of visit
 Every response on `*.workers.dev` carries `X-Robots-Tag: noindex`, so the technical address never
 competes with the real domain. The rule depends on the host name and needs no change at launch.
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-30

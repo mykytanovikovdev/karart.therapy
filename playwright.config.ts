@@ -1,8 +1,10 @@
 import { defineConfig, devices } from '@playwright/test'
 
 import { access } from './tests/e2e/access'
+import { backup } from './tests/e2e/backup'
 import { telegram } from './tests/e2e/telegram'
 import { turnstile } from './tests/e2e/turnstile'
+import { key } from './tests/backup-storage'
 import { admin } from './tests/fixtures'
 
 const port = 3100
@@ -37,6 +39,8 @@ export default defineConfig({
           ` --var TURNSTILE_SECRET_KEY:${turnstile.secret} --var TURNSTILE_VERIFY_URL:${turnstile.verifyUrl}` +
           ` --var TELEGRAM_BOT_TOKEN:${telegram.token} --var TELEGRAM_CHAT_ID:${telegram.chatId}` +
           ` --var TELEGRAM_API_URL:${telegram.apiUrl}` +
+          ` --var BACKUP_KEY_ID:${key.id} --var BACKUP_KEY:${key.secret}` +
+          ` --var BACKUP_AUTHORIZE_URL:${backup.authorizeUrl}` +
           ` --var ZERO_TRUST_TEAM_DOMAIN:${access.issuer} --var ZERO_TRUST_AUD:${access.audience}` +
           ' --show-interactive-dev-session=false --log-level warn',
       ].join(' && '),

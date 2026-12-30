@@ -22,6 +22,8 @@ The first starts in [route.ts](<../src/app/(site)/booking/send/route.ts>), the o
 [worker.ts](../worker.ts). What to send is in [notifications.ts](../src/lib/notifications.ts), how in
 [telegram.ts](../src/lib/telegram.ts).
 
+The same chat gets messages about the [nightly copy](backup.md) of the site.
+
 A message holds the name, the way to answer (Telegram, a phone…) and a button that opens the request in the admin panel.
 A message about several requests holds only their number.
 
@@ -67,4 +69,4 @@ A message about several requests holds only their number.
   old one off, and change `TELEGRAM_BOT_TOKEN`.
 - **`pnpm dev` sends nothing** while these variables are not set. Keep them out of `.env`.
 
-Last reviewed: 2026-12-28
+Last reviewed: 2026-12-30

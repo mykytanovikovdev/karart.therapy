@@ -20,7 +20,7 @@ const env = { ...process.env, PAYLOAD_SECRET: 'build-only' }
 const run = (...args) => execFileSync('pnpm', args, { cwd: root, env, stdio: 'inherit' })
 
 console.log('The state of the database before this deploy, for a possible rollback:')
-run('exec', 'wrangler', 'd1', 'time-travel', 'info', 'karart-therapy')
+run('exec', 'wrangler', 'd1', 'time-travel', 'info', 'D1')
 run('live', 'pnpm', 'migrate')
 run('live', 'pnpm', 'exec', 'opennextjs-cloudflare', 'build')
 run('exec', 'opennextjs-cloudflare', 'deploy')
