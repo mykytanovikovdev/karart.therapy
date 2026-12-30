@@ -37,17 +37,18 @@ uses no secrets, so a pull request from a fork has nothing to steal. Actions are
 
 ## Settings in Cloudflare
 
-| Where                                | Value                                                                                               |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Worker → Settings → Builds           | Production branch `main`, build command empty, deploy command `pnpm run deploy`, preview builds off |
-| Build API token                      | A token of its own with edit rights to Workers, R2 and D1 only                                      |
-| Worker secret `PAYLOAD_SECRET`       | `openssl rand -hex 32`, passed to `wrangler secret put` through a pipe                              |
-| Worker secret `TURNSTILE_SECRET_KEY` | Turnstile → the widget of the [request form](request-form.md) → Secret Key                          |
-| Worker secret `TELEGRAM_BOT_TOKEN`   | From BotFather, see [notifications.md](notifications.md#how-to-change-it-safely)                    |
-| Worker secret `TELEGRAM_CHAT_ID`     | The person whom the bot writes to                                                                   |
-| Zero Trust → Identity providers      | Google, and One-time PIN as a spare way in                                                          |
-| Worker → Settings → Domains & Routes | The domain and its `www`, which [leads to the domain](../src/lib/main-address.ts)                   |
-| Worker → Security → Access           | The whole Worker, allowed for the owners' addresses                                                 |
+| Where                                        | Value                                                                                               |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Worker → Settings → Builds                   | Production branch `main`, build command empty, deploy command `pnpm run deploy`, preview builds off |
+| Build API token                              | A token of its own with edit rights to Workers, R2 and D1 only                                      |
+| Worker secret `PAYLOAD_SECRET`               | `openssl rand -hex 32`, passed to `wrangler secret put` through a pipe                              |
+| Worker secret `TURNSTILE_SECRET_KEY`         | Turnstile → the widget of the [request form](request-form.md) → Secret Key                          |
+| Worker secret `TELEGRAM_BOT_TOKEN`           | From BotFather, see [notifications.md](notifications.md#how-to-change-it-safely)                    |
+| Worker secret `TELEGRAM_CHAT_ID`             | The person whom the bot writes to                                                                   |
+| Worker secrets `BACKUP_KEY_ID`, `BACKUP_KEY` | Written by a script, see [backup.md](backup.md#how-to-connect-the-storage)                          |
+| Zero Trust → Identity providers              | Google, and One-time PIN as a spare way in                                                          |
+| Worker → Settings → Domains & Routes         | The domain and its `www`, which [leads to the domain](../src/lib/main-address.ts)                   |
+| Worker → Security → Access                   | The whole Worker, allowed for the owners' addresses                                                 |
 
 `ZERO_TRUST_TEAM_DOMAIN` and `ZERO_TRUST_AUD` in [wrangler.jsonc](../wrangler.jsonc) tell the Worker whose signature to expect.
 They are not secret. While `ZERO_TRUST_AUD` is empty, the admin panel and the `*.workers.dev` address answer 403 to everybody.
@@ -63,6 +64,7 @@ pnpm live pnpm user:create name@example.com    # an administrator of the live si
 
 ## Going back
 
+- **The database, the files or the account are lost:** [backup.md](backup.md#restoring).
 - **Bad code:** Worker → Deployments → roll back to the previous version, or revert the pull request.
 - **Bad migration:** `pnpm exec wrangler d1 time-travel restore karart-therapy --bookmark=<from the
 build log>`. It discards everything saved after that moment, including requests from visitors.
@@ -107,4 +109,4 @@ out one deploy later than the code that stopped using it.
   [wrangler.jsonc](../wrangler.jsonc), and the logs show the error of the last night.
 - **A secret from `secrets.required` in [wrangler.jsonc](../wrangler.jsonc) is not set:** the upload is refused.
 
-Last reviewed: 2026-12-29
+Last reviewed: 2026-12-30

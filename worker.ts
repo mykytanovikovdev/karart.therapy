@@ -2,6 +2,7 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import application from './.open-next/worker.js'
+import { backUp } from './src/lib/backup'
 import { deleteExpiredRequests } from './src/lib/delete-expired-requests'
 import { leaveWww } from './src/lib/main-address'
 import { notifyAboutRest, remindAboutWaiting } from './src/lib/notifications'
@@ -20,6 +21,7 @@ async function renewSite(env: CloudflareEnv, ctx: ExecutionContext): Promise<voi
 /** By the schedules of wrangler.jsonc. */
 const tasks: Record<string, (env: CloudflareEnv, ctx: ExecutionContext) => Promise<void>[]> = {
   '0 1 * * *': (env, ctx) => [deleteExpiredRequests(env.D1), renewSite(env, ctx)],
+  '30 1 * * *': (env) => [backUp(env)],
   '*/15 * * * *': ({ D1 }) => [notifyAboutRest(D1), remindAboutWaiting(D1)],
 }
 

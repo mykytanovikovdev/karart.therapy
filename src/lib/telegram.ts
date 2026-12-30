@@ -5,7 +5,7 @@ export interface Message {
   text: string
   /** A part of the text typed by a stranger. As code, it cannot become a link. */
   quote?: string
-  button: { text: string; url: string }
+  button?: { text: string; url: string }
 }
 
 /** Copies of the site on a computer have no bot. */
@@ -27,7 +27,7 @@ export async function sendMessage({ text, quote, button }: Message): Promise<boo
         text,
         entities,
         link_preview_options: { is_disabled: true },
-        reply_markup: { inline_keyboard: [[button]] },
+        reply_markup: button && { inline_keyboard: [[button]] },
       }),
       signal: AbortSignal.timeout(TIMEOUT),
     })

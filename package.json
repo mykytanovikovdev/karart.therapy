@@ -15,6 +15,7 @@
     "build:worker": "pnpm migrate && opennextjs-cloudflare build && wrangler deploy --dry-run --outdir .wrangler/dry-run",
     "live": "node scripts/live.mjs",
     "deploy": "node scripts/deploy.mjs",
+    "backup:restore": "node scripts/restore-backup.ts",
     "preview": "pnpm migrate && opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "payload": "NODE_OPTIONS=--no-deprecation payload",
     "migrate": "pnpm payload migrate",

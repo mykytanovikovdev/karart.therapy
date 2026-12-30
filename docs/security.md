@@ -68,6 +68,7 @@ A request holds a name, a contact and sometimes a few words about the reason, wh
 - **A deleted request stays in the history of D1** until [Time
   Travel](https://developers.cloudflare.com/d1/reference/time-travel/) forgets it, up to 30 days more. After
   restoring the database, the next night deletes the expired requests again.
+- **Requests are not in the nightly copy** that goes to another company: [backup.md](backup.md#invariants).
 - **Traces are off.** [They keep the full
   address](https://developers.cloudflare.com/workers/observability/traces/spans-and-attributes/) of every outgoing
   request, and the address of the Telegram API contains the token of the bot.
@@ -159,4 +160,4 @@ Static files (scripts, styles) are served before the Worker and are covered by A
 - When visitors need to send something else, allow the exact method and path in `isPublic` of the guard.
 - After any change here, break the rule by hand and make sure a test fails.
 
-Last reviewed: 2026-12-29
+Last reviewed: 2026-12-30
