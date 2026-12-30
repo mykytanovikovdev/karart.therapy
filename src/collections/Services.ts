@@ -82,7 +82,11 @@ export const Services = contentCollection({
         },
       ],
     },
-    paragraphs('summary', 'Коротко', { description: 'Для страницы «Цены», одно-два предложения.' }),
+    paragraphs('summary', 'Коротко', {
+      required: false,
+      description:
+        'Строка под названием на странице «Цены». Лучше одно короткое предложение, можно оставить пустым.',
+    }),
     paragraphs('description', 'Подробно', { description: 'Для страницы «Услуги».' }),
     paragraphs('suits', 'Кому подходит', { required: false }),
   ],
