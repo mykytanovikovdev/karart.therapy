@@ -34,9 +34,16 @@ const worker: ExportedHandler<CloudflareEnv> = {
     const isSignedIn = async () => (await getAccessEmail(request.headers)) !== undefined
     const refusal = await guard(request, isSignedIn)
     if (refusal) return refusal
-    return limitMissingPages(request, env.MISSING_PAGES_LIMITER, async () =>
-      app.fetch(request, env, ctx),
-    )
+
+    const answer = limitMissingPages({
+      request,
+      limiter: env.MISSING_PAGES_LIMITER,
+      isSignedIn,
+      open: async () => app.fetch(request, env, ctx),
+    })
+    // Somebody who hangs up in the middle is counted, too.
+    ctx.waitUntil(answer)
+    return answer
   },
   async scheduled({ cron }, env, ctx) {
     const start = tasks[cron]

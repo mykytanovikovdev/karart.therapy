@@ -11,14 +11,14 @@ the only one where a stranger can make the site write to the database. This docu
 form → guard → 3 a minute from one address → trap → fields → Turnstile → 10 a day from one, 200 from all → database
 ```
 
-| Step           | Where                                                         | What it stops                                                                     |
-| -------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Guard          | [guard.ts](../src/security/guard.ts)                          | Other sites, other methods and bodies over 32 KB                                  |
-| Rate limit     | `REQUEST_RATE_LIMITER` in [wrangler.jsonc](../wrangler.jsonc) | Many attempts from one address                                                    |
-| Trap           | `TRAP_FIELD` in [request-form.ts](../src/lib/request-form.ts) | Programs that fill in every field. They are told that all is well                 |
-| Fields         | [request-form.ts](../src/lib/request-form.ts)                 | Gaps, long texts and people under 18                                              |
-| Turnstile      | [turnstile.ts](../src/security/turnstile.ts)                  | Programs in general                                                               |
-| Limits per day | [limits.ts](../src/security/limits.ts)                        | One person who closes the form to everybody else, and a flood from many addresses |
+| Step           | Where                                                         | What it stops                                                         |
+| -------------- | ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Guard          | [guard.ts](../src/security/guard.ts)                          | Other sites, other methods and bodies over 32 KB                      |
+| Rate limit     | `REQUEST_RATE_LIMITER` in [wrangler.jsonc](../wrangler.jsonc) | Many attempts from one address                                        |
+| Trap           | `TRAP_FIELD` in [request-form.ts](../src/lib/request-form.ts) | Programs that fill in every field. They are told that all is well     |
+| Fields         | [request-form.ts](../src/lib/request-form.ts)                 | Gaps, long texts and people under 18                                  |
+| Turnstile      | [turnstile.ts](../src/security/turnstile.ts)                  | Programs in general                                                   |
+| Limits per day | [limits.ts](../src/security/limits.ts)                        | One address that would use up the limit of all, and a flood from many |
 
 The cheap checks go first: Turnstile costs a request to Cloudflare, and the last step a query to the database.
 The order is in [route.ts](<../src/app/(site)/booking/send/route.ts>).

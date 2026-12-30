@@ -1,10 +1,9 @@
-import { expect, test } from '@playwright/test'
-
 import { SEND_REQUEST_PATH } from '@/lib/paths'
 
 import { admin } from '../fixtures'
 
 import { accessHeaders } from './access'
+import { expect, test } from './visitor'
 
 test('visitors cannot open the admin panel or the API', async ({ request }) => {
   for (const path of ['/admin', '/api/users', '/api/requests', '/api/media?limit=0&depth=10']) {
@@ -86,16 +85,29 @@ test('pages carry security headers', async ({ request }) => {
   }
 })
 
-test('somebody who invents addresses is stopped, and the site stays open', async ({ request }) => {
-  const headers = { 'cf-connecting-ip': '203.0.113.250' }
-  const statuses: number[] = []
-  // The limit is counted by the clock: a new minute may begin in the middle.
-  for (let index = 0; index < 70 && !statuses.includes(429); index += 1) {
-    statuses.push((await request.get(`/methods/invented-${index}`, { headers })).status())
-  }
-  expect(statuses[0]).toBe(404)
-  expect(statuses.at(-1)).toBe(429)
+// The headers make Next.js answer 304 and 200 to a page that does not exist.
+for (const [name, headers] of [
+  ['openly', {}],
+  ['as a page that has not changed', { 'if-none-match': '*' }],
+  [
+    'as loading in advance',
+    { rsc: '1', 'next-router-prefetch': '1', 'next-router-segment-prefetch': '/_tree' },
+  ],
+] as const) {
+  test(`inventing addresses is stopped: ${name}`, async ({ request }) => {
+    const statuses: number[] = []
+    // The limit is counted by the clock: a new minute may begin in the middle.
+    for (let index = 0; index < 70 && !statuses.includes(429); index += 1) {
+      const path = `/methods/invented-${index}`
+      statuses.push((await request.get(path, { headers })).status())
+    }
+    expect(statuses[0]).not.toBe(429)
+    expect(statuses.at(-1)).toBe(429)
 
-  expect((await request.get('/methods', { headers })).status()).toBe(200)
-  expect((await request.get('/methods/invented')).status()).toBe(404)
-})
+    expect((await request.get('/methods')).status()).toBe(200)
+    const neighbour = { 'cf-connecting-ip': '198.51.100.7' }
+    expect((await request.get('/methods/invented', { headers: neighbour })).status()).toBe(404)
+    const signedIn = await accessHeaders(request, admin.email)
+    expect((await request.get('/admin', { headers: signedIn })).status()).toBe(200)
+  })
+}

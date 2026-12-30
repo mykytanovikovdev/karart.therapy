@@ -81,8 +81,9 @@ A request holds a name, a contact and sometimes a few words about the reason, wh
   its token. Messages stay in the chat after the request is deleted.
 - **The address of a visitor who gets a letter goes to Cloudflare Email Service.** The letter itself repeats no answers:
   [letter.md](letter.md). What somebody answers to it is forwarded to a mailbox and is not deleted by the site.
-- **The network address of a visitor is not kept.** A request holds a code made of it with a secret, only to count how many
-  one visitor sends in a day. No account can see the code, and the night after that day removes it.
+- **The network address of a visitor is not kept with the request.** It holds a code made of the address with a secret, only to
+  count how many one visitor sends in a day. No account can see the code, and the night after that day removes it. Workers
+  Logs may hold the addresses of all visitors for several days.
 - **The address of a request is random.** A number would go to the next visitor after a deletion.
 - **The button that answers a visitor is a link made of text typed by a stranger.**
   [contact-link.ts](../src/lib/contact-link.ts) builds it only from what is surely a name, a number or an
@@ -98,8 +99,13 @@ refusal, and [the plan pays for both](https://developers.cloudflare.com/workers/
   with one address need: an ordinary page takes up to 26 requests. The values are in
   [deployment.md](deployment.md#settings-in-cloudflare).
 - **In the Worker:** after 30 pages that do not exist in a minute, an address gets 429 for the next minute without any
-  rendering. The main pages and the form stay open to it, because a whole mobile network may share one address. Pages that
-  exist are never counted.
+  rendering. A whole mobile network may share one address, so the main pages, photos and the form stay open to it. The pages
+  of single directions and events do not. Editors are never stopped: otherwise a neighbour, or a page with thirty
+  hidden pictures, could lock the admin panel.
+
+A missing page is recognised by `x-nextjs-cache: MISS`, not by its status, which a visitor can change with a header. Pages that
+exist are rendered once after a publication and then stored. The first visitor after it causes about ten renderings, far
+from the limit.
 
 The second limit is approximate: it is counted in every Cloudflare location apart, and every instance of the Worker learns
 about the refusal by itself.
