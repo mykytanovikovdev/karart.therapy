@@ -20,10 +20,30 @@
   top: var(--phone);
   left: 0;
   width: 100%;
-  height: auto;
+  aspect-ratio: var(--phone-ratio);
   pointer-events: none;
 
   @include tablet {
     top: var(--wide);
+    aspect-ratio: var(--wide-ratio);
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--paper);
+    clip-path: var(--phone-tear);
+
+    @include tablet {
+      clip-path: var(--wide-tear);
+    }
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
   }
 }

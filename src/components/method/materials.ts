@@ -43,13 +43,20 @@ import clothStartLarge from '@/assets/paper/cloth-start-3840.webp'
 import clothStartPhone from '@/assets/paper/cloth-start-phone.webp'
 import clothScrap from '@/assets/paper/scrap-cloth.webp'
 import type { Sheet } from '@/components/site/sheets'
+import tears from '@/components/site/tears.module.scss'
 import type { Method } from '@/payload-types'
 
 /** All of them are torn along lines of the same height. */
-const sheet = (phone: StaticImageData, wide: StaticImageData, large: StaticImageData): Sheet => ({
+const sheet = (
+  tear: string | undefined,
+  phone: StaticImageData,
+  wide: StaticImageData,
+  large: StaticImageData,
+): Sheet => ({
   phone,
   wide,
   large,
+  tear,
   top: { phone: -4.341, wide: -1.458 },
 })
 
@@ -64,33 +71,33 @@ interface Material {
 /** The paper of each direction: its own color, close to what the hands work with. */
 export const materials: Record<Method['theme'], Material> = {
   paint: {
-    start: sheet(paintStartPhone, paintStartWide, paintStartLarge),
-    end: sheet(paintEndPhone, paintEndWide, paintEndLarge),
+    start: sheet(tears.paintStart, paintStartPhone, paintStartWide, paintStartLarge),
+    end: sheet(tears.paintEnd, paintEndPhone, paintEndWide, paintEndLarge),
     scrap: paintScrap,
   },
   photo: {
-    start: sheet(photoStartPhone, photoStartWide, photoStartLarge),
-    end: sheet(photoEndPhone, photoEndWide, photoEndLarge),
+    start: sheet(tears.photoStart, photoStartPhone, photoStartWide, photoStartLarge),
+    end: sheet(tears.photoEnd, photoEndPhone, photoEndWide, photoEndLarge),
     scrap: photoScrap,
   },
   clay: {
-    start: sheet(clayStartPhone, clayStartWide, clayStartLarge),
-    end: sheet(clayEndPhone, clayEndWide, clayEndLarge),
+    start: sheet(tears.clayStart, clayStartPhone, clayStartWide, clayStartLarge),
+    end: sheet(tears.clayEnd, clayEndPhone, clayEndWide, clayEndLarge),
     scrap: clayScrap,
   },
   sand: {
-    start: sheet(sandStartPhone, sandStartWide, sandStartLarge),
-    end: sheet(sandEndPhone, sandEndWide, sandEndLarge),
+    start: sheet(tears.sandStart, sandStartPhone, sandStartWide, sandStartLarge),
+    end: sheet(tears.sandEnd, sandEndPhone, sandEndWide, sandEndLarge),
     scrap: sandScrap,
   },
   cards: {
-    start: sheet(cardsStartPhone, cardsStartWide, cardsStartLarge),
-    end: sheet(cardsEndPhone, cardsEndWide, cardsEndLarge),
+    start: sheet(tears.cardsStart, cardsStartPhone, cardsStartWide, cardsStartLarge),
+    end: sheet(tears.cardsEnd, cardsEndPhone, cardsEndWide, cardsEndLarge),
     scrap: cardsScrap,
   },
   cloth: {
-    start: sheet(clothStartPhone, clothStartWide, clothStartLarge),
-    end: sheet(clothEndPhone, clothEndWide, clothEndLarge),
+    start: sheet(tears.clothStart, clothStartPhone, clothStartWide, clothStartLarge),
+    end: sheet(tears.clothEnd, clothEndPhone, clothEndWide, clothEndLarge),
     scrap: clothScrap,
   },
 }

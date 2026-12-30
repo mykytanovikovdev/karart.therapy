@@ -52,11 +52,15 @@ import whatOliveWide from '@/assets/paper/what-olive-1920.webp'
 import whatOliveLarge from '@/assets/paper/what-olive-3840.webp'
 import whatOlivePhone from '@/assets/paper/what-olive-phone.webp'
 
+import tears from './tears.module.scss'
+
 export interface Sheet {
   phone: StaticImageData
   wide: StaticImageData
   /** The same tear at twice the size, for retina and 4K screens. */
   large: StaticImageData
+  /** The class with the shape and the color of the paper, which are there before the picture. */
+  tear: string | undefined
   /** From the edge of the block to the top of the picture, in percent of the screen width. */
   top: { phone: number; wide: number }
 }
@@ -68,24 +72,28 @@ export const edges = {
       phone: heroCoffeePhone,
       wide: heroCoffeeWide,
       large: heroCoffeeLarge,
+      tear: tears.heroCoffee,
       top: { phone: 34.574, wide: 9.661 },
     },
     {
       phone: heroLinenPhone,
       wide: heroLinenWide,
       large: heroLinenLarge,
+      tear: tears.heroLinen,
       top: { phone: 10.31, wide: 2.318 },
     },
     {
       phone: heroGreenPhone,
       wide: heroGreenWide,
       large: heroGreenLarge,
+      tear: tears.heroGreen,
       top: { phone: -10.698, wide: -9.375 },
     },
     {
       phone: heroWhitePhone,
       wide: heroWhiteWide,
       large: heroWhiteLarge,
+      tear: tears.heroWhite,
       top: { phone: -13.876, wide: -10.469 },
     },
   ],
@@ -94,12 +102,14 @@ export const edges = {
       phone: whatOlivePhone,
       wide: whatOliveWide,
       large: whatOliveLarge,
+      tear: tears.whatOlive,
       top: { phone: -0.078, wide: 0 },
     },
     {
       phone: whatCreamPhone,
       wide: whatCreamWide,
       large: whatCreamLarge,
+      tear: tears.whatCream,
       top: { phone: -4.341, wide: -1.458 },
     },
   ],
@@ -108,12 +118,14 @@ export const edges = {
       phone: dirsLinenPhone,
       wide: dirsLinenWide,
       large: dirsLinenLarge,
+      tear: tears.dirsLinen,
       top: { phone: -16.279, wide: -5.599 },
     },
     {
       phone: dirsWhitePhone,
       wide: dirsWhiteWide,
       large: dirsWhiteLarge,
+      tear: tears.dirsWhite,
       top: { phone: -19.457, wide: -6.641 },
     },
   ],
@@ -122,18 +134,21 @@ export const edges = {
       phone: startCoffeePhone,
       wide: startCoffeeWide,
       large: startCoffeeLarge,
+      tear: tears.startCoffee,
       top: { phone: 19.07, wide: 5.156 },
     },
     {
       phone: startOlivePhone,
       wide: startOliveWide,
       large: startOliveLarge,
+      tear: tears.startOlive,
       top: { phone: 5.504, wide: 1.51 },
     },
     {
       phone: startWhitePhone,
       wide: startWhiteWide,
       large: startWhiteLarge,
+      tear: tears.startWhite,
       top: { phone: -4.341, wide: -1.458 },
     },
   ],
@@ -142,6 +157,7 @@ export const edges = {
       phone: ctaCreamPhone,
       wide: ctaCreamWide,
       large: ctaCreamLarge,
+      tear: tears.ctaCream,
       top: { phone: -4.341, wide: -1.823 },
     },
   ],
@@ -150,6 +166,7 @@ export const edges = {
       phone: softWhitePhone,
       wide: softWhiteWide,
       large: softWhiteLarge,
+      tear: tears.softWhite,
       top: { phone: -4.341, wide: -1.458 },
     },
   ],
@@ -161,24 +178,28 @@ export const footerSheets = {
     phone: footerGreenPhone,
     wide: footerGreenWide,
     large: footerGreenLarge,
+    tear: tears.footerGreen,
     top: { phone: 0.31, wide: 0.365 },
   },
   white: {
     phone: footerWhitePhone,
     wide: footerWhiteWide,
     large: footerWhiteLarge,
+    tear: tears.footerWhite,
     top: { phone: -4.341, wide: -1.458 },
   },
   cream: {
     phone: footerCreamPhone,
     wide: footerCreamWide,
     large: footerCreamLarge,
+    tear: tears.footerCream,
     top: { phone: -4.341, wide: -1.458 },
   },
   latte: {
     phone: footerLattePhone,
     wide: footerLatteWide,
     large: footerLatteLarge,
+    tear: tears.footerLatte,
     top: { phone: -4.341, wide: -1.458 },
   },
 } satisfies Record<string, Sheet>

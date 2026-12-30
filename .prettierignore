@@ -16,3 +16,4 @@ sandbox/
 .playwright-mcp/
 /*.md
 !/README.md
+src/components/site/tears.module.scss
