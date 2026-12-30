@@ -695,6 +695,16 @@ test('a visit at the moment of a publication does not bring the old page back', 
   await save('Ближайшие даты.')
 })
 
+test('only the admin panel asks for the theme, which makes Chrome load a page twice', async ({
+  request,
+}) => {
+  for (const path of ['/', '/prices', '/nothing-here']) {
+    expect((await request.get(path)).headers()).not.toHaveProperty('critical-ch')
+  }
+  const headers = await accessHeaders(request, admin.email)
+  expect((await request.get('/admin', { headers })).headers()).toHaveProperty('critical-ch')
+})
+
 test('an unknown address answers 404 in the design of the site', async ({ page }) => {
   expect((await page.goto('/nothing-here'))?.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Такой страницы нет')

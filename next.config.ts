@@ -41,4 +41,21 @@ const nextConfig: NextConfig = {
     ]),
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+const payloadConfig = withPayload(nextConfig, { devBundleServerPackages: false })
+
+/**
+ * Payload asks browsers about the dark theme on every address, and Chrome loads the first page twice to answer.
+ * Only the admin panel has that theme.
+ */
+async function headers() {
+  const rules = (await payloadConfig.headers?.()) ?? []
+  return rules.map((rule) =>
+    rule.headers.some(({ key }) => key === 'Critical-CH')
+      ? { ...rule, source: '/admin/:path*' }
+      : rule,
+  )
+}
+
+const config: NextConfig = { ...payloadConfig, headers }
+
+export default config
