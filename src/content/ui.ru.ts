@@ -153,6 +153,7 @@ export const ui = {
   contacts: {
     write: 'Написать',
     telegram: 'Написать в Telegram',
+    telegramGroup: 'Группа в Telegram',
     map: 'Открыть на карте',
     hours: (opens: string, closes: string) => `с ${opens} до ${closes}`,
     reception: 'Приём',

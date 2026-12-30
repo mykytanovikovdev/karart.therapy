@@ -921,9 +921,13 @@ export interface ContactsPage {
   title: string;
   lead: string;
   /**
-   * Ссылка, например https://t.me/name.
+   * Сюда вам пишут лично. Ссылка, например https://t.me/name.
    */
   telegram: string;
+  /**
+   * Где вы рассказываете о новых встречах. Ссылка на неё стоит на странице «Анонсы». Если оставить пустым, там будет только Instagram.
+   */
+  telegramGroup?: string | null;
   /**
    * Ссылка, например https://www.instagram.com/name.
    */
@@ -1351,6 +1355,7 @@ export interface ContactsSelect<T extends boolean = true> {
   title?: T;
   lead?: T;
   telegram?: T;
+  telegramGroup?: T;
   instagram?: T;
   office?:
     | T

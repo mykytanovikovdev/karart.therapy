@@ -353,6 +353,9 @@ describe('mistakes that must not be published', () => {
     [{ telegram: 'https://t.me/name' }, undefined],
     [{ telegram: 't.me/name' }, ['telegram']],
     [{ telegram: 'javascript:alert(1)' }, ['telegram']],
+    [{ telegramGroup: 'https://t.me/+AbCdEf123' }, undefined],
+    [{ telegramGroup: '' }, undefined],
+    [{ telegramGroup: 'javascript:alert(1)' }, ['telegramGroup']],
     [{ hours: { days: ['Monday' as const], opens: '25:00', closes: '19:00' } }, ['hours.opens']],
   ])('in the contacts %o', async (data, expected) => {
     expect(await problem(payload.updateGlobal({ slug: 'contacts', data }))).toEqual(expected)
