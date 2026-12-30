@@ -707,6 +707,7 @@ test('only the admin panel asks for the theme, which makes Chrome load a page tw
 
 test('the paper that prices load in advance is the paper that they use', async ({ page }) => {
   await page.goto('/prices')
+  // Next.js adds pictures of the pages that the links lead to, so there may be more of them.
   const early = await page
     .locator('link[rel=preload][as=image]')
     .evaluateAll((links) =>
@@ -719,10 +720,12 @@ test('the paper that prices load in advance is the paper that they use', async (
     .first()
     .evaluate((sheet) => {
       const { maskImage, backgroundImage } = getComputedStyle(sheet, '::before')
-      return maskImage + backgroundImage
+      return [...(maskImage + backgroundImage).matchAll(/url\("(.+?)"\)/g)].map(
+        ([, address]) => address,
+      )
     })
-  expect(early).toHaveLength(2)
-  for (const address of early) expect(used).toContain(address)
+  expect(used).toHaveLength(2)
+  expect(early).toEqual(expect.arrayContaining(used))
 })
 
 test('an unknown address answers 404 in the design of the site', async ({ page }) => {
