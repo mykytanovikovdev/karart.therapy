@@ -15,14 +15,14 @@ import { JsonLd } from '@/components/site/JsonLd'
 import { TornPhoto } from '@/components/site/TornPhoto'
 import { ui } from '@/content/ui.ru'
 import { getPage, getSite, isLoaded } from '@/lib/content'
-import { aboutMetadata } from '@/lib/metadata'
+import { pageMetadata } from '@/lib/metadata'
 import { pagePaths, requestsPath } from '@/lib/paths'
 import { profileFacts } from '@/lib/structured-data'
 import { typograph } from '@/lib/typograph'
 
 import styles from './page.module.scss'
 
-export const generateMetadata = () => aboutMetadata()
+export const generateMetadata = () => pageMetadata('about')
 
 export default async function AboutPage() {
   const [page, site] = await Promise.all([getPage('about'), getSite()])

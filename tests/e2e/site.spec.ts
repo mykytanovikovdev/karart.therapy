@@ -274,17 +274,11 @@ test.describe('an inner page', () => {
 
   test('about: search engines learn whose page it is', async ({ page }) => {
     await page.goto('/about')
-    // Its own photo, not the common one.
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
-      'content',
-      /\/img\/sample\.png/,
-    )
     expect(await structuredData(page)).toContainEqual(
       expect.objectContaining({
         '@type': 'ProfilePage',
         mainEntity: expect.objectContaining({
           name: 'Анна Примерова',
-          image: expect.stringContaining('/img/'),
         }),
       }),
     )
@@ -364,6 +358,14 @@ test.describe('an inner page', () => {
 })
 
 test.describe('directions', () => {
+  test('show their own photo in a link, not the common picture', async ({ page }) => {
+    await page.goto('/methods/clay')
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      /\/img\/sample\.png/,
+    )
+  })
+
   test('lead from the list to a page and on to the others', async ({ page }) => {
     await page.goto('/methods')
     const list = page.locator('main li')

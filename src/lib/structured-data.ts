@@ -1,9 +1,8 @@
 import { ui } from '@/content/ui.ru'
 import type { AboutPage, ContactsPage } from '@/payload-types'
 
-import { isLoaded, type Site } from './content'
+import type { Site } from './content'
 import { pagePaths } from './paths'
-import { photoUrl } from './photo'
 import { siteAddress } from './site-address'
 
 const website = ({ settings: { name } }: Site) => ({
@@ -56,13 +55,11 @@ export const siteFacts = (site: Site) => ({
   '@graph': [website(site), ...contactFacts(site)['@graph']],
 })
 
-export const profileFacts = (site: Site, { lead, photo }: AboutPage) => ({
+export const profileFacts = (site: Site, { lead }: AboutPage) => ({
   '@type': 'ProfilePage',
   url: siteAddress(pagePaths.about),
   mainEntity: {
     ...person(site),
     description: lead,
-    image:
-      isLoaded(photo) && photo.filename ? siteAddress(photoUrl(photo.filename, 1200)) : undefined,
   },
 })

@@ -7,16 +7,18 @@ instead of a bare address.
 
 ## How it works
 
-| What                        | Where                                                     | Comes from                                                     |
-| --------------------------- | --------------------------------------------------------- | -------------------------------------------------------------- |
-| Title, description, picture | [metadata.ts](../src/lib/metadata.ts)                     | The tab «SEO» of a page, otherwise its heading, lead and photo |
-| Facts (JSON-LD)             | [structured-data.ts](../src/lib/structured-data.ts)       | «Контакты», «Обо мне», settings                                |
-| Path to a page (JSON-LD)    | [Breadcrumbs.tsx](../src/components/site/Breadcrumbs.tsx) | The headings of pages                                          |
-| List of pages               | [sitemap.ts](../src/app/sitemap.ts)                       | Everything published                                           |
-| Rules for robots            | [robots.ts](../src/app/robots.ts)                         | Code                                                           |
-| Icon                        | [icon.svg](../src/app/icon.svg)                           | Code; the PNG and the ICO are made from the SVG                |
+| What                        | Where                                                     | Comes from                                              |
+| --------------------------- | --------------------------------------------------------- | ------------------------------------------------------- |
+| Title, description, picture | [metadata.ts](../src/lib/metadata.ts)                     | The tab «SEO» of a page, otherwise its heading and lead |
+| Facts (JSON-LD)             | [structured-data.ts](../src/lib/structured-data.ts)       | «Контакты», «Обо мне», settings                         |
+| Path to a page (JSON-LD)    | [Breadcrumbs.tsx](../src/components/site/Breadcrumbs.tsx) | The headings of pages                                   |
+| List of pages               | [sitemap.ts](../src/app/sitemap.ts)                       | Everything published                                    |
+| Rules for robots            | [robots.ts](../src/app/robots.ts)                         | Code                                                    |
+| Icon                        | [icon.svg](../src/app/icon.svg)                           | Code; the PNG and the ICO are made from the SVG         |
 
-The picture for a link is the one from the tab «SEO», then the photo of the page, then the common one from the settings.
+The picture for a link is the one from the tab «SEO», then the photo of a direction or the cover of an event, then the
+common one from the settings. Photos of other pages are left out: they decorate, and a cup on a shelf does not present
+the person. For the same reason the facts about the person name no photo.
 
 The list of pages is a ready file like any page. It reads content by the same functions, so [a
 publication](page-cache.md) renews both.

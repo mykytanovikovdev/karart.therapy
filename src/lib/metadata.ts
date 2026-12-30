@@ -15,7 +15,7 @@ type Described = Pick<Method, 'title' | 'lead' | 'meta'>
 /** What the browser shows instead of a page that is not published. */
 const notFound: Metadata = { title: ui.notFound.title }
 
-/** The picture for a link: chosen for the search, then the photo of the page, then the one of the whole site. */
+/** The picture for a link: docs/search.md. */
 async function describe(
   page: Described | undefined,
   path: string,
@@ -48,11 +48,6 @@ async function describe(
 
 export const pageMetadata = async (slug: PageSlug): Promise<Metadata> =>
   describe(await getPage(slug), pagePaths[slug])
-
-export async function aboutMetadata(): Promise<Metadata> {
-  const page = await getPage('about')
-  return describe(page, pagePaths.about, page?.photo)
-}
 
 export async function methodMetadata(slug: string): Promise<Metadata> {
   const method = (await getMethods()).find((item) => item.slug === slug)

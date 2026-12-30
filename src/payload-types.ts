@@ -286,7 +286,7 @@ export interface Meta {
   title?: string | null;
   description?: string | null;
   /**
-   * Её показывают Telegram и Instagram. Если пусто, возьмётся фото страницы или общая картинка из настроек.
+   * Её показывают Telegram и Instagram. Если пусто, у направления возьмётся его фото, у остальных страниц — общая картинка из настроек.
    */
   image?: (number | null) | Media;
 }
@@ -1125,7 +1125,7 @@ export interface SiteSettings {
    */
   tagline: string;
   /**
-   * Её показывают Telegram и Instagram рядом со ссылкой, если у страницы нет своего фото. Лучше горизонтальная, 1200×630.
+   * Её показывают Telegram и Instagram рядом со ссылкой на любую страницу, кроме направлений и анонсов: у них свои фото. Лучше горизонтальная, 1200×630.
    */
   shareImage?: (number | null) | Media;
   updatedAt?: string | null;
