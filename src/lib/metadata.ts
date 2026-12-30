@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 
+import { ui } from '@/content/ui.ru'
 import type { Method } from '@/payload-types'
 
 import { getBookableEvent, getEvent, getMethods, getPage, getSite, isLoaded } from './content'
@@ -11,13 +12,21 @@ import { photoUrl } from './photo'
 
 type Described = Pick<Method, 'title' | 'lead' | 'meta'>
 
-async function describe(page: Described | undefined, path: string): Promise<Metadata> {
-  if (!page) return {}
+/** What the browser shows instead of a page that is not published. */
+const notFound: Metadata = { title: ui.notFound.title }
+
+/** The picture for a link: chosen for the search, then the photo of the page, then the one of the whole site. */
+async function describe(
+  page: Described | undefined,
+  path: string,
+  photo?: Method['photo'] | null,
+): Promise<Metadata> {
+  if (!page) return notFound
 
   const { settings } = await getSite()
   const title = page.meta?.title || pageTitle(page.title, settings.name)
   const description = page.meta?.description || page.lead
-  const image = [page.meta?.image, settings.shareImage].find(isLoaded)
+  const image = [page.meta?.image, photo, settings.shareImage].find(isLoaded)
 
   return {
     title,
@@ -40,19 +49,23 @@ async function describe(page: Described | undefined, path: string): Promise<Meta
 export const pageMetadata = async (slug: PageSlug): Promise<Metadata> =>
   describe(await getPage(slug), pagePaths[slug])
 
-export const methodMetadata = async (slug: string): Promise<Metadata> =>
-  describe(
-    (await getMethods()).find((method) => method.slug === slug),
-    methodPath(slug),
-  )
+export async function aboutMetadata(): Promise<Metadata> {
+  const page = await getPage('about')
+  return describe(page, pagePaths.about, page?.photo)
+}
+
+export async function methodMetadata(slug: string): Promise<Metadata> {
+  const method = (await getMethods()).find((item) => item.slug === slug)
+  return describe(method, methodPath(slug), method?.photo)
+}
 
 /** The page stays after the event, but nobody should come to it from a search. */
 export async function eventMetadata(id: string): Promise<Metadata> {
   const event = await getEvent(id)
-  if (!event || !hasStory(event)) return {}
-  const page = { title: event.title, lead: event.text, meta: { image: event.cover } }
+  if (!event || !hasStory(event)) return notFound
+  const page = { title: event.title, lead: event.text }
   return {
-    ...(await describe(page, eventPath(event.id))),
+    ...(await describe(page, eventPath(event.id), event.cover)),
     ...(isOver(event) ? { robots: { index: false } } : {}),
   }
 }
@@ -60,7 +73,7 @@ export async function eventMetadata(id: string): Promise<Metadata> {
 /** For a link sent in a chat. A search engine would keep the page long after the event. */
 export async function bookingMetadata(id: string): Promise<Metadata> {
   const event = await getBookableEvent(id)
-  if (!event) return {}
+  if (!event) return notFound
   const page = { title: event.title, lead: formatEventDate(event) }
   return { ...(await describe(page, eventBookingPath(event.id))), robots: { index: false } }
 }

@@ -154,11 +154,15 @@ const requests: RequiredDataFromCollectionSlug<'requests'>[] = [
 
 /** Fills an empty database with an invented practice: every page is complete and published. */
 export async function seed(payload: Payload): Promise<void> {
-  const { id: photo } = await payload.create({
-    collection: 'media',
-    data: { alt: 'Одноцветный прямоугольник' },
-    file: { data: picture, mimetype: 'image/png', name: 'sample.png', size: picture.length },
-  })
+  const upload = async (name: string) => {
+    const { id } = await payload.create({
+      collection: 'media',
+      data: { alt: 'Одноцветный прямоугольник' },
+      file: { data: picture, mimetype: 'image/png', name, size: picture.length },
+    })
+    return id
+  }
+  const photo = await upload('sample.png')
   const { id: consent } = await payload.create({
     collection: 'documents',
     data: { title: 'Согласие' },
@@ -184,7 +188,11 @@ export async function seed(payload: Payload): Promise<void> {
   const closing = { title: 'Познакомимся?', text: 'Оставь контакты, и я напишу.' }
   await payload.updateGlobal({
     slug: 'site-settings',
-    data: { name: 'Анна Примерова', tagline: 'Психолог. Выдуманный человек.', shareImage: photo },
+    data: {
+      name: 'Анна Примерова',
+      tagline: 'Психолог. Выдуманный человек.',
+      shareImage: await upload('share.png'),
+    },
   })
   await payload.updateGlobal({
     slug: 'home',

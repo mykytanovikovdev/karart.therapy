@@ -154,10 +154,11 @@ describe('a photo', () => {
     await expect(remove(Number(docs[0]?.id))).rejects.toMatchObject({
       status: 400,
       isPublic: true,
-      message: expect.stringMatching(
-        /«Главная», «Обо мне», «Контакты», «Общее для всего сайта», «Направления: /,
-      ) as string,
+      message: expect.stringMatching(/«Главная», «Обо мне», «Контакты», «Направления: /) as string,
     })
+
+    const { shareImage } = await payload.findGlobal({ slug: 'site-settings', depth: 0 })
+    await expect(remove(Number(shareImage))).rejects.toThrow('«Общее для всего сайта»')
   })
 
   it('counts as used in an unpublished change, too, but not in an old version', async () => {
