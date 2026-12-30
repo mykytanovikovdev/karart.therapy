@@ -98,7 +98,9 @@ export default async function EventsPage() {
           <p>{typograph(follow.text)}</p>
           {contacts && (
             <div className={styles.links}>
-              <TextLink href={contacts.telegram}>Telegram</TextLink>
+              {contacts.telegramGroup && (
+                <TextLink href={contacts.telegramGroup}>{ui.contacts.telegramGroup}</TextLink>
+              )}
               <TextLink href={contacts.instagram}>Instagram</TextLink>
             </div>
           )}

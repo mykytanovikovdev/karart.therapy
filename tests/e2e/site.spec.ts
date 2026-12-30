@@ -310,6 +310,15 @@ test.describe('an inner page', () => {
     await save({ payment: before })
   })
 
+  test('events: the group to follow, not the account for messages', async ({ page }) => {
+    await page.goto('/events')
+    const links = page.locator('main').getByRole('link')
+    await expect(links.filter({ hasText: 'Telegram' })).toHaveAttribute(
+      'href',
+      'https://t.me/+ExampleGroup',
+    )
+  })
+
   test('contacts: where, when and how to write', async ({ page }) => {
     await page.goto('/contacts')
     await expect(page.locator('address')).toContainText('Примерск')

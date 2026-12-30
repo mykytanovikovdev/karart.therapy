@@ -17,7 +17,14 @@ export const Contacts = page({
   description: 'Адрес, часы, Telegram и Instagram. Отсюда они попадают и вниз каждой страницы.',
   isPermanent: true,
   fields: [
-    webAddress('telegram', 'Telegram', { description: 'Ссылка, например https://t.me/name.' }),
+    webAddress('telegram', 'Telegram для сообщений', {
+      description: 'Сюда вам пишут лично. Ссылка, например https://t.me/name.',
+    }),
+    webAddress('telegramGroup', 'Группа в Telegram', {
+      required: false,
+      description:
+        'Где вы рассказываете о новых встречах. Ссылка на неё стоит на странице «Анонсы». Если оставить пустым, там будет только Instagram.',
+    }),
     webAddress('instagram', 'Instagram', {
       description: 'Ссылка, например https://www.instagram.com/name.',
     }),

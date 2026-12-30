@@ -299,6 +299,7 @@ export async function seed(payload: Payload): Promise<void> {
       title: 'Контакты',
       lead: 'Напиши, где удобно.',
       telegram: 'https://t.me/example',
+      telegramGroup: 'https://t.me/+ExampleGroup',
       instagram: 'https://www.instagram.com/example',
       office: {
         title: 'Кабинет',
