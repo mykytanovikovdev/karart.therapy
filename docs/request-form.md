@@ -8,17 +8,17 @@ the only one where a stranger can make the site write to the database. This docu
 ## How it works
 
 ```
-form → guard → 3 a minute from one address → trap → fields → Turnstile → 200 a day → database
+form → guard → 3 a minute from one address → trap → fields → Turnstile → 10 a day from one, 200 from all → database
 ```
 
-| Step          | Where                                                          | What it stops                                                     |
-| ------------- | -------------------------------------------------------------- | ----------------------------------------------------------------- |
-| Guard         | [guard.ts](../src/security/guard.ts)                           | Other sites, other methods and bodies over 32 KB                  |
-| Rate limit    | `REQUEST_RATE_LIMITER` in [wrangler.jsonc](../wrangler.jsonc)  | Many attempts from one address                                    |
-| Trap          | `TRAP_FIELD` in [request-form.ts](../src/lib/request-form.ts)  | Programs that fill in every field. They are told that all is well |
-| Fields        | [request-form.ts](../src/lib/request-form.ts)                  | Gaps, long texts and people under 18                              |
-| Turnstile     | [turnstile.ts](../src/security/turnstile.ts)                   | Programs in general                                               |
-| Limit per day | `MAX_REQUESTS_A_DAY` in [limits.ts](../src/security/limits.ts) | A flood from many addresses                                       |
+| Step           | Where                                                         | What it stops                                                         |
+| -------------- | ------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Guard          | [guard.ts](../src/security/guard.ts)                          | Other sites, other methods and bodies over 32 KB                      |
+| Rate limit     | `REQUEST_RATE_LIMITER` in [wrangler.jsonc](../wrangler.jsonc) | Many attempts from one address                                        |
+| Trap           | `TRAP_FIELD` in [request-form.ts](../src/lib/request-form.ts) | Programs that fill in every field. They are told that all is well     |
+| Fields         | [request-form.ts](../src/lib/request-form.ts)                 | Gaps, long texts and people under 18                                  |
+| Turnstile      | [turnstile.ts](../src/security/turnstile.ts)                  | Programs in general                                                   |
+| Limits per day | [limits.ts](../src/security/limits.ts)                        | One address that would use up the limit of all, and a flood from many |
 
 The cheap checks go first: Turnstile costs a request to Cloudflare, and the last step a query to the database.
 The order is in [route.ts](<../src/app/(site)/booking/send/route.ts>).
@@ -80,6 +80,8 @@ condition: a request that arrived a moment ago would go too, and nobody has seen
   in every Cloudflare location apart. The limit per day in the database closes both gaps.
 - **The limit per day is not exact.** Requests that arrive at the same moment can pass it by a few. An exact one
   would need a lock, and a few more rows harm nobody. It counts saved requests, so deleting some opens the form again.
+- **Ten requests a day from one address** ([sender.ts](../src/security/sender.ts)), although one person needs one: a group
+  that books a workshop from the same room shares an address, and so do customers of a mobile network.
 - **An IPv6 network counts as one visitor** ([client-key.ts](../src/security/client-key.ts)): a subscriber owns a
   whole /64 and could take a new address for every attempt.
 
@@ -90,7 +92,7 @@ condition: a request that arrived a moment ago would go too, and nobody has seen
 | Too many attempts                   | 429    | The limit of the address. It passes in a minute                                                                                    |
 | Could not check that it is a person | 403    | Turnstile is blocked, did not load, or its secret is wrong                                                                         |
 | Booking of this event is closed     | 410    | It has begun, was taken off the site or never existed                                                                              |
-| The form is closed today            | 503    | The limit per day                                                                                                                  |
+| The form is closed today            | 503    | A limit per day, of the address or of the whole site                                                                               |
 | No connection                       |        | The browser could not reach the site. Noticed by the browser                                                                       |
 | Something broke                     | 503    | The database, or a refusal without an explanation, for example of the guard. The log says `A request was not saved` for the former |
 

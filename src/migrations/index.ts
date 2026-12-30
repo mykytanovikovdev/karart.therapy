@@ -10,6 +10,7 @@ import * as migration_20261228_144343_event_booking from './20261228_144343_even
 import * as migration_20261229_025932_visitor_letter from './20261229_025932_visitor_letter';
 import * as migration_20261229_044542_event_pages from './20261229_044542_event_pages';
 import * as migration_20261230_070955_telegram_group from './20261230_070955_telegram_group';
+import * as migration_20261230_112928_request_sender from './20261230_112928_request_sender';
 
 export const migrations = [
   {
@@ -70,6 +71,11 @@ export const migrations = [
   {
     up: migration_20261230_070955_telegram_group.up,
     down: migration_20261230_070955_telegram_group.down,
-    name: '20261230_070955_telegram_group'
+    name: '20261230_070955_telegram_group',
+  },
+  {
+    up: migration_20261230_112928_request_sender.up,
+    down: migration_20261230_112928_request_sender.down,
+    name: '20261230_112928_request_sender'
   },
 ];

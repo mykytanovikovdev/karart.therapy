@@ -1,11 +1,4 @@
-import {
-  expect,
-  test,
-  type APIRequestContext,
-  type Page,
-  type Route,
-  type TestInfo,
-} from '@playwright/test'
+import type { APIRequestContext, Page, Route } from '@playwright/test'
 
 import { SEND_REQUEST_PATH } from '@/lib/paths'
 import type { VisitorRequest } from '@/payload-types'
@@ -15,6 +8,7 @@ import { admin } from '../fixtures'
 import { accessHeaders } from './access'
 import { sentMessages, telegram } from './telegram'
 import { person, playTurnstile } from './turnstile'
+import { addressOf, expect, test } from './visitor'
 
 const answers = {
   contactMethod: 'email',
@@ -23,10 +17,6 @@ const answers = {
   consent: 'on',
   token: person,
 }
-
-/** Three attempts a minute are allowed from one address, so every test has its own. */
-const addressOf = ({ testId }: TestInfo) =>
-  `2001:db8:${testId.slice(-8, -4).replace(/[^\da-f]/g, '0')}:${testId.slice(-4).replace(/[^\da-f]/g, '0')}::1`
 
 /** Also deletes them: the tests of the admin panel count the requests that wait for an answer. */
 async function takeRequests(request: APIRequestContext, baseURL: string | undefined, name: string) {
@@ -60,7 +50,7 @@ test('several requests are deleted at once, and the others stay', async ({
   for (const number of [1, 2, 3]) {
     const response = await request.post(SEND_REQUEST_PATH, {
       form: { ...answers, name: nameOf(number), id: crypto.randomUUID() },
-      headers: { origin: String(baseURL), 'cf-connecting-ip': addressOf(testInfo) },
+      headers: { origin: String(baseURL) },
     })
     expect(response.ok()).toBe(true)
   }
@@ -85,10 +75,6 @@ test('several requests are deleted at once, and the others stay', async ({
 })
 
 test.describe('the form', () => {
-  test.beforeEach(async ({ page }, testInfo) => {
-    await page.setExtraHTTPHeaders({ 'cf-connecting-ip': addressOf(testInfo) })
-  })
-
   test('sends a request, and the page says thank you', async ({
     page,
     request,
@@ -335,7 +321,7 @@ test('scripts in the answers stay a text in the admin panel', async ({
       preferredTime: attack,
       message: `"'>${attack}`,
     },
-    headers: { origin: String(baseURL), 'cf-connecting-ip': addressOf(testInfo) },
+    headers: { origin: String(baseURL) },
   })
   expect(response.status()).toBe(200)
 

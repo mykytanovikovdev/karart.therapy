@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { request as httpRequest, type IncomingMessage } from 'node:http'
 
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 
 import type { EventItem, PricesPage, RulesPage } from '@/payload-types'
 
@@ -12,6 +12,7 @@ import { accessHeaders } from './access'
 import { listedPages } from './listed-pages'
 import { renewSite } from './renew-site'
 import { EVERY_NIGHT, runSchedule } from './schedule'
+import { expect, test } from './visitor'
 
 /** Playwright cannot override the Host header, so this goes through node:http. */
 function open(

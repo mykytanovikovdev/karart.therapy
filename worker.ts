@@ -8,6 +8,7 @@ import { leaveWww } from './src/lib/main-address'
 import { notifyAboutRest, remindAboutWaiting } from './src/lib/notifications'
 import { getAccessEmail } from './src/security/cloudflare-access'
 import { guard } from './src/security/guard'
+import { limitMissingPages } from './src/security/missing-pages'
 
 const app = application as Required<Pick<ExportedHandler<CloudflareEnv>, 'fetch'>>
 
@@ -31,7 +32,18 @@ const worker: ExportedHandler<CloudflareEnv> = {
     if (redirect) return redirect
 
     const isSignedIn = async () => (await getAccessEmail(request.headers)) !== undefined
-    return (await guard(request, isSignedIn)) ?? app.fetch(request, env, ctx)
+    const refusal = await guard(request, isSignedIn)
+    if (refusal) return refusal
+
+    const answer = limitMissingPages({
+      request,
+      limiter: env.MISSING_PAGES_LIMITER,
+      isSignedIn,
+      open: async () => app.fetch(request, env, ctx),
+    })
+    // Somebody who hangs up in the middle is counted, too.
+    ctx.waitUntil(answer)
+    return answer
   },
   async scheduled({ cron }, env, ctx) {
     const start = tasks[cron]

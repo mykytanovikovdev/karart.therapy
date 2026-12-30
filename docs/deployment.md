@@ -37,18 +37,19 @@ uses no secrets, so a pull request from a fork has nothing to steal. Actions are
 
 ## Settings in Cloudflare
 
-| Where                                        | Value                                                                                               |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Worker → Settings → Builds                   | Production branch `main`, build command empty, deploy command `pnpm run deploy`, preview builds off |
-| Build API token                              | A token of its own with edit rights to Workers, R2 and D1 only                                      |
-| Worker secret `PAYLOAD_SECRET`               | `openssl rand -hex 32`, passed to `wrangler secret put` through a pipe                              |
-| Worker secret `TURNSTILE_SECRET_KEY`         | Turnstile → the widget of the [request form](request-form.md) → Secret Key                          |
-| Worker secret `TELEGRAM_BOT_TOKEN`           | From BotFather, see [notifications.md](notifications.md#how-to-change-it-safely)                    |
-| Worker secret `TELEGRAM_CHAT_ID`             | The person whom the bot writes to                                                                   |
-| Worker secrets `BACKUP_KEY_ID`, `BACKUP_KEY` | Written by a script, see [backup.md](backup.md#how-to-connect-the-storage)                          |
-| Zero Trust → Identity providers              | Google, and One-time PIN as a spare way in                                                          |
-| Worker → Settings → Domains & Routes         | The domain and its `www`, which [leads to the domain](../src/lib/main-address.ts)                   |
-| Worker → Security → Access                   | The whole Worker, allowed for the owners' addresses                                                 |
+| Where                                        | Value                                                                                                                        |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Worker → Settings → Builds                   | Production branch `main`, build command empty, deploy command `pnpm run deploy`, preview builds off                          |
+| Build API token                              | A token of its own with edit rights to Workers, R2 and D1 only                                                               |
+| Worker secret `PAYLOAD_SECRET`               | `openssl rand -hex 32`, passed to `wrangler secret put` through a pipe                                                       |
+| Worker secret `TURNSTILE_SECRET_KEY`         | Turnstile → the widget of the [request form](request-form.md) → Secret Key                                                   |
+| Worker secret `TELEGRAM_BOT_TOKEN`           | From BotFather, see [notifications.md](notifications.md#how-to-change-it-safely)                                             |
+| Worker secret `TELEGRAM_CHAT_ID`             | The person whom the bot writes to                                                                                            |
+| Worker secrets `BACKUP_KEY_ID`, `BACKUP_KEY` | Written by a script, see [backup.md](backup.md#how-to-connect-the-storage)                                                   |
+| Zero Trust → Identity providers              | Google, and One-time PIN as a spare way in                                                                                   |
+| Worker → Settings → Domains & Routes         | The domain and its `www`, which [leads to the domain](../src/lib/main-address.ts)                                            |
+| Domain → Security rules                      | One rate limiting rule: the path does not start with `/_next/`, 200 requests in 10 seconds from one IP, block for 10 seconds |
+| Worker → Security → Access                   | The whole Worker, allowed for the owners' addresses                                                                          |
 
 `ZERO_TRUST_TEAM_DOMAIN` and `ZERO_TRUST_AUD` in [wrangler.jsonc](../wrangler.jsonc) tell the Worker whose signature to expect.
 They are not secret. While `ZERO_TRUST_AUD` is empty, the admin panel and the `*.workers.dev` address answer 403 to everybody.

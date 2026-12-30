@@ -18,7 +18,8 @@ import {
   type Reply,
 } from '@/lib/request-form'
 import { clientKey } from '@/security/client-key'
-import { MAX_REQUESTS_A_DAY } from '@/security/limits'
+import { MAX_REQUESTS_A_DAY, MAX_REQUESTS_A_DAY_FROM_ONE } from '@/security/limits'
+import { senderOf } from '@/security/sender'
 import { isHuman } from '@/security/turnstile'
 
 const DAY = 24 * 60 * 60 * 1000
@@ -65,13 +66,17 @@ async function save(id: string, eventId: string, answers: SavedAnswers): Promise
   const payload = await getPayload({ config })
   const count = async (where: Where) =>
     (await payload.count({ collection: 'requests', where })).totalDocs
-  const [sentToday, copies] = await Promise.all([
-    count({ createdAt: { greater_than: new Date(Date.now() - DAY).toISOString() } }),
+  const createdAt = { greater_than: new Date(Date.now() - DAY).toISOString() }
+  const [sentToday, sentByOne, copies] = await Promise.all([
+    count({ createdAt }),
+    count({ createdAt, sender: { equals: answers.sender } }),
     count({ id: { equals: id } }),
   ])
   // The answer to the first attempt was lost on the way, and the visitor has pressed the button again.
   if (copies > 0) return { outcome: 'sent' }
-  if (sentToday >= MAX_REQUESTS_A_DAY) return { outcome: 'closed' }
+  if (sentToday >= MAX_REQUESTS_A_DAY || sentByOne >= MAX_REQUESTS_A_DAY_FROM_ONE) {
+    return { outcome: 'closed' }
+  }
 
   const event = eventId ? await findEvent(payload, eventId) : undefined
   if (eventId && !event) return { outcome: 'eventClosed' }
@@ -129,7 +134,11 @@ export async function POST(request: Request): Promise<Response> {
   const eventId = readText(form, EVENT_FIELD)
   const take = async (): Promise<Response> => {
     try {
-      const { outcome, confirm } = await save(id, eventId, { ...answers, contactMethod })
+      const { outcome, confirm } = await save(id, eventId, {
+        ...answers,
+        contactMethod,
+        sender: await senderOf(address),
+      })
       if (outcome === 'sent') ctx.waitUntil(notify(env.D1, id))
       if (confirm) ctx.waitUntil(confirm(env).catch(reportNoLetter))
       return reply({ outcome })

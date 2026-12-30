@@ -129,6 +129,14 @@ export const Requests: CollectionConfig = {
       validate: isGiven,
     }),
     sent({ name: 'createdAt', type: 'date', label: 'Когда пришла', index: true }),
+    // For the limit of a day, and removed after it: see src/lib/delete-expired-requests.ts.
+    {
+      name: 'sender',
+      type: 'text',
+      index: true,
+      access: { read: () => false, update: () => false },
+      admin: { hidden: true },
+    },
     mark('notifiedAt'),
     mark('remindedAt'),
   ],

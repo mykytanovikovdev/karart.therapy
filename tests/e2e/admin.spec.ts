@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { unstable_readConfig } from 'wrangler'
 
 import type { EventItem, VisitorRequest } from '@/payload-types'
@@ -10,6 +10,7 @@ import { accessHeaders } from './access'
 import { copiedFiles } from './backup'
 import { COPY_EVERY_NIGHT, EVERY_NIGHT, runSchedule } from './schedule'
 import { sentMessages } from './telegram'
+import { expect, test } from './visitor'
 
 async function signIn(page: Page, email: string) {
   await page.setExtraHTTPHeaders(await accessHeaders(page.request, email))

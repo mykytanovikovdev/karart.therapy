@@ -76,7 +76,12 @@ describe('requests of visitors', () => {
           createdAt: '2020-01-01T00:00:00.000Z',
         },
       })
-      expect(changed).toEqual({ ...request, status: 'processed', updatedAt: changed.updatedAt })
+      expect(changed).toEqual({
+        ...request,
+        status: 'processed',
+        sender: undefined,
+        updatedAt: changed.updatedAt,
+      })
 
       await payload.delete({ ...signedIn, id })
       expect((await payload.count(signedIn)).totalDocs).toBe(0)
@@ -136,5 +141,29 @@ describe('requests of visitors', () => {
 
     const { docs } = await payload.find({ collection: 'requests' })
     expect(docs.map(({ name }) => name).sort()).toEqual(['kept', data.name])
+  })
+
+  it('forget who has sent them after a day, and never show it', async () => {
+    const add = (name: string, hours: number) => {
+      const createdAt = new Date(Date.now() - hours * 3_600_000).toISOString()
+      return payload.create({
+        collection: 'requests',
+        data: { ...data, name, sender: 'code', createdAt },
+      })
+    }
+    await add('today', 23.9)
+    await add('yesterday', 24.1)
+    const { env } = await getCloudflare()
+    await deleteExpiredRequests(env.D1)
+
+    const { docs } = await payload.find({
+      collection: 'requests',
+      where: { sender: { exists: true } },
+    })
+    expect(docs.map(({ name }) => name)).toEqual(['today'])
+    const user = { ...accounts.admin, id: 1, collection: 'users' } as User
+    const shown = await payload.find({ ...requests, user })
+    expect(shown.docs).toHaveLength(3)
+    expect(JSON.stringify(shown.docs)).not.toContain('sender')
   })
 })
