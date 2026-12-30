@@ -11,32 +11,51 @@ export function createFakeStorage(origin: string) {
   const versions: (StoredFile & { body: ArrayBuffer; type: string })[] = []
   /** Answers of the next uploads, before they work again. */
   const failures: number[] = []
+  const capabilities = ['listFiles', 'writeFiles']
+  const buckets = [{ id: 'bucket' }]
   let clock = Date.now()
 
-  const add = (fileName: string, action: StoredFile['action'], changes = {}) => {
+  const add = (
+    fileName: string,
+    action: StoredFile['action'],
+    body = new ArrayBuffer(),
+    type = '',
+  ) => {
     versions.unshift({
       fileName,
       action,
       fileId: String(versions.length + 1),
-      fileInfo: {},
+      contentMd5: createHash('md5').update(new Uint8Array(body)).digest('hex'),
       uploadTimestamp: (clock += HOUR),
-      body: new ArrayBuffer(),
-      type: '',
-      ...changes,
+      body,
+      type,
     })
   }
 
+  /** Two on a page, so a name with several versions is split between pages. */
   const list = (query: URLSearchParams, isWithVersions: boolean) => {
-    // Pages of two, so a test with three files needs another page.
-    const names = [...new Set(versions.map(({ fileName }) => fileName))]
-      .filter((name) => name.startsWith(query.get('prefix') ?? ''))
-      .filter((name) => name >= (query.get('startFileName') ?? ''))
-      .sort()
-    const files = names.slice(0, 2).flatMap((name) => {
-      const all = versions.filter(({ fileName }) => fileName === name)
-      return isWithVersions ? all : all.slice(0, 1).filter(({ action }) => action === 'upload')
-    })
-    return { files, nextFileName: names[2] ?? null }
+    const all = versions
+      .filter(({ fileName }) => fileName.startsWith(query.get('prefix') ?? ''))
+      .sort((one, other) =>
+        one.fileName < other.fileName ? -1 : one.fileName > other.fileName ? 1 : 0,
+      )
+    const listed = isWithVersions
+      ? all
+      : all.filter(
+          (version) =>
+            version.action === 'upload' &&
+            version === all.find(({ fileName }) => fileName === version.fileName),
+        )
+    const [name, id] = [query.get('startFileName'), query.get('startFileId')]
+    const start = name
+      ? listed.findIndex(({ fileName, fileId }) => fileName === name && (!id || fileId === id))
+      : 0
+    const next = listed[start + 2]
+    return {
+      files: listed.slice(start, start + 2),
+      nextFileName: next?.fileName ?? null,
+      ...(isWithVersions && { nextFileId: next?.fileId ?? null }),
+    }
   }
 
   async function upload(request: Request): Promise<Response> {
@@ -50,12 +69,8 @@ export function createFakeStorage(origin: string) {
     ) {
       return Response.json({ code: 'bad_request' }, { status: 400 })
     }
-    const etag = headers.get('x-bz-info-etag')
-    add(decodeURIComponent(headers.get('x-bz-file-name') ?? ''), 'upload', {
-      body,
-      type: headers.get('content-type') ?? '',
-      fileInfo: etag ? { etag: decodeURIComponent(etag) } : {},
-    })
+    const name = decodeURIComponent(headers.get('x-bz-file-name') ?? '')
+    add(name, 'upload', body, headers.get('content-type') ?? '')
     return Response.json({})
   }
 
@@ -67,7 +82,7 @@ export function createFakeStorage(origin: string) {
       if (authorization !== `Basic ${btoa(`${key.id}:${key.secret}`)}`) {
         return Response.json({ code: 'unauthorized' }, { status: 401 })
       }
-      const allowed = { buckets: [{ id: 'bucket' }] }
+      const allowed = { buckets, capabilities }
       const storageApi = { apiUrl: origin, downloadUrl: origin, allowed }
       return Response.json({ authorizationToken: 'session', apiInfo: { storageApi } })
     }
@@ -97,5 +112,5 @@ export function createFakeStorage(origin: string) {
     }
   }
 
-  return { versions, failures, handle }
+  return { versions, failures, capabilities, buckets, handle }
 }

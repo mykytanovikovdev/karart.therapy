@@ -6,12 +6,11 @@ export interface DatabaseCopy {
   indexes: string[]
 }
 
-/** Requests may hold health data and never leave Cloudflare. The locks refer to them. */
-const COPIED_WITHOUT_ROWS = [
-  'requests',
-  'payload_locked_documents',
-  'payload_locked_documents_rels',
-]
+/**
+ * Requests may hold health data and never leave Cloudflare, and the locks refer to them. A part of the
+ * name, because a migration that rebuilds a table keeps the rows in one with a longer name.
+ */
+const COPIED_WITHOUT_ROWS = /requests|payload_locked_documents/
 
 /** D1 takes a value of up to 2 MB. */
 const PART_LENGTH = 500_000
@@ -31,7 +30,7 @@ export async function copyDatabase(db: D1Database): Promise<DatabaseCopy> {
   const contents = await db.batch<Row>(
     tables.map(({ name }) =>
       db.prepare(
-        `SELECT * FROM ${quote(name)}${COPIED_WITHOUT_ROWS.includes(name) ? ' WHERE FALSE' : ''}`,
+        `SELECT * FROM ${quote(name)}${COPIED_WITHOUT_ROWS.test(name) ? ' WHERE FALSE' : ''}`,
       ),
     ),
   )

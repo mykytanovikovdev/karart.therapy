@@ -23,22 +23,23 @@ async function listFiles(bucket: R2Bucket): Promise<R2Object[]> {
 /** Sends what is new or changed and hides what is deleted. Returns how many files the site has. */
 async function copyFiles(bucket: R2Bucket, storage: BackupStorage): Promise<number> {
   const [files, stored] = await Promise.all([listFiles(bucket), storage.list(FILES_FOLDER)])
-  const etags = new Map(stored.map(({ fileName, fileInfo }) => [fileName, fileInfo.etag]))
+  // It is rather the bucket that was lost than every photo that was deleted.
+  if (files.length === 0 && stored.length > 0) throw new Error('The site has no files any more')
+
+  const checksums = new Map(stored.map(({ fileName, contentMd5 }) => [fileName, contentMd5]))
 
   for (const { key, etag } of files) {
     const name = FILES_FOLDER + key
-    if (etags.get(name) !== etag) {
+    // R2 names a file by its MD5, and Backblaze counts it itself: a spoiled copy is replaced.
+    if (checksums.get(name) !== etag) {
       const file = await bucket.get(key)
       // Deleted since the list was made
       if (!file) continue
-      await storage.upload(name, await file.arrayBuffer(), {
-        type: file.httpMetadata?.contentType,
-        info: { etag: file.etag },
-      })
+      await storage.upload(name, await file.arrayBuffer(), file.httpMetadata?.contentType)
     }
-    etags.delete(name)
+    checksums.delete(name)
   }
-  for (const name of etags.keys()) await storage.hide(name)
+  for (const name of checksums.keys()) await storage.hide(name)
   return files.length
 }
 
@@ -55,6 +56,11 @@ export async function backUp({ D1, R2 }: Pick<CloudflareEnv, 'D1' | 'R2'>): Prom
       secret: BACKUP_KEY,
       authorizeUrl: BACKUP_AUTHORIZE_URL,
     })
+    const excess = ['readFiles', 'deleteFiles'].filter((name) =>
+      storage.capabilities.includes(name),
+    )
+    if (excess.length > 0) throw new Error(`The key of the Worker must not have ${excess.join()}`)
+
     const copy = await copyDatabase(D1)
     const files = await copyFiles(R2, storage)
     // The database goes last: where it is, its files are, too.

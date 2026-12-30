@@ -3,21 +3,26 @@ export const FILES_FOLDER = 'files/'
 
 const AUTHORIZE_URL = 'https://api.backblazeb2.com/b2api/v4/b2_authorize_account'
 const TIMEOUT = 60 * 1000
-const UPLOAD_ATTEMPTS = 3
+const ATTEMPTS = 3
+const PAUSE = 500
 const PAGE = 1000
 
 export interface StoredFile {
   action: 'upload' | 'hide'
   fileId: string
   fileName: string
-  fileInfo: Record<string, string>
+  contentMd5: string | null
   uploadTimestamp: number
 }
 
 interface Session {
   authorizationToken: string
   apiInfo: {
-    storageApi: { apiUrl: string; downloadUrl: string; allowed: { buckets?: { id: string }[] } }
+    storageApi: {
+      apiUrl: string
+      downloadUrl: string
+      allowed: { buckets?: { id: string }[]; capabilities: string[] }
+    }
   }
 }
 
@@ -47,6 +52,18 @@ async function send(url: string | URL, init: RequestInit): Promise<Response> {
   throw new Error(`Backblaze refused ${new URL(url).pathname}: ${response.status} ${code}`)
 }
 
+/** Backblaze asks to repeat a call after a failure: it is often busy for a moment. */
+async function persist<T>(call: () => Promise<T>): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await call()
+    } catch (error) {
+      if (attempt === ATTEMPTS) throw error
+      await new Promise((resolve) => setTimeout(resolve, attempt * PAUSE))
+    }
+  }
+}
+
 /** Backblaze B2, https://www.backblaze.com/apidocs. The key opens a single bucket, see docs/backup.md. */
 export async function openBackupStorage({ id, secret, authorizeUrl = AUTHORIZE_URL }: StorageKey) {
   const session = await send(authorizeUrl, {
@@ -69,7 +86,7 @@ export async function openBackupStorage({ id, secret, authorizeUrl = AUTHORIZE_U
     let start: Record<string, string> | undefined = {}
     while (start) {
       const query = { bucketId, prefix, maxFileCount: String(PAGE), ...start }
-      const page: Page = await (await get(apiUrl, operation, query)).json<Page>()
+      const page: Page = await persist(async () => (await get(apiUrl, operation, query)).json())
       files.push(...page.files)
       start = page.nextFileName
         ? {
@@ -82,59 +99,42 @@ export async function openBackupStorage({ id, secret, authorizeUrl = AUTHORIZE_U
   }
 
   return {
+    capabilities: allowed.capabilities,
+
     list: (prefix: string) => list('b2_list_file_names', prefix),
 
     /** With replaced and deleted files, the newest version of a name first. */
     listVersions: (prefix: string) => list('b2_list_file_versions', prefix),
 
-    async upload(
-      name: string,
-      body: BufferSource,
-      {
-        type = 'application/json',
-        info = {},
-      }: { type?: string; info?: Record<string, string> } = {},
-    ) {
+    async upload(name: string, body: BufferSource, type = 'application/json') {
       const headers = {
         'content-type': type,
         'x-bz-file-name': encodeURIComponent(name),
         'x-bz-content-sha1': await sha1(body),
-        ...Object.fromEntries(
-          Object.entries(info).map(([key, value]) => [
-            `x-bz-info-${key}`,
-            encodeURIComponent(value),
-          ]),
-        ),
       }
-      for (let attempt = 1; ; attempt += 1) {
-        try {
-          // Backblaze asks for a new address after a failure: the server behind the old one may be full.
-          const target = await get(apiUrl, 'b2_get_upload_url', { bucketId })
-          const { uploadUrl, authorizationToken } = await target.json<{
-            uploadUrl: string
-            authorizationToken: string
-          }>()
-          await send(uploadUrl, {
-            method: 'POST',
-            headers: { ...headers, authorization: authorizationToken },
-            body,
-          })
-          return
-        } catch (error) {
-          if (attempt === UPLOAD_ATTEMPTS) throw error
-        }
-      }
+      await persist(async () => {
+        // A new address for every attempt: the server behind the old one may be full.
+        const target = await get(apiUrl, 'b2_get_upload_url', { bucketId })
+        const { uploadUrl, authorizationToken } = await target.json<{
+          uploadUrl: string
+          authorizationToken: string
+        }>()
+        const init = { method: 'POST', headers: { ...headers, authorization: authorizationToken } }
+        await send(uploadUrl, { ...init, body })
+      })
     },
 
     /** Leaves the earlier versions, which the rules of the bucket delete later. */
     async hide(fileName: string) {
-      await send(new URL('/b2api/v4/b2_hide_file', apiUrl), {
-        method: 'POST',
-        headers: { authorization },
-        body: JSON.stringify({ bucketId, fileName }),
-      })
+      const init = { method: 'POST', headers: { authorization } }
+      const body = JSON.stringify({ bucketId, fileName })
+      await persist(() => send(new URL('/b2api/v4/b2_hide_file', apiUrl), { ...init, body }))
     },
 
-    download: (fileId: string) => get(downloadUrl, 'b2_download_file_by_id', { fileId }),
+    download: (fileId: string) =>
+      persist(async () => {
+        const response = await get(downloadUrl, 'b2_download_file_by_id', { fileId })
+        return { type: response.headers.get('content-type'), body: await response.arrayBuffer() }
+      }),
   }
 }

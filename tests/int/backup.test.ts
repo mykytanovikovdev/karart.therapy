@@ -52,6 +52,15 @@ const lastDatabase = () => {
 const putFile = (name: string, content: string) =>
   site.R2.put(name, content, { httpMetadata: { contentType: 'image/webp' } })
 
+const sentFiles = () =>
+  storage.versions
+    .filter(({ fileName }) => fileName.startsWith('files/'))
+    .map(({ action, fileName }) => `${action} ${fileName}`)
+    .reverse()
+
+/** The bucket and the rows that name its files. */
+const FILES = ['рисунок 1.webp', 'clay.webp', 'documents/consent.pdf']
+
 async function emptyBucket(bucket: R2Bucket) {
   const { objects } = await bucket.list()
   await bucket.delete(objects.map(({ key: name }) => name))
@@ -92,6 +101,14 @@ beforeAll(async () => {
   })
   // Longer than D1 allows a whole statement to be
   await site.D1.prepare('UPDATE events SET text = ?').bind(LONG_TEXT).run()
+  await site.D1.batch([
+    site.D1.prepare(`DELETE FROM media`),
+    site.D1.prepare(`DELETE FROM documents`),
+    site.D1.prepare(
+      `INSERT INTO media (alt, filename) VALUES ('Рисунок', 'рисунок 1.webp'), ('Глина', 'clay.webp')`,
+    ),
+    site.D1.prepare(`INSERT INTO documents (title, filename) VALUES ('Согласие', 'consent.pdf')`),
+  ])
   // The table of questions was created before the table of pages that it refers to
   await site.D1.batch([
     site.D1.prepare(`INSERT OR IGNORE INTO prices (id, _status) VALUES (1, 'draft')`),
@@ -113,22 +130,29 @@ beforeEach(async () => {
   vi.stubEnv('BACKUP_KEY', key.secret)
   vi.stubEnv('BACKUP_AUTHORIZE_URL', authorizeUrl)
   await emptyBucket(site.R2)
-  for (const name of ['рисунок 1.webp', 'clay.webp', 'paint.webp']) await putFile(name, name)
+  for (const name of FILES) await putFile(name, name)
 })
 
 afterAll(async () => {
   vi.unstubAllGlobals()
   vi.unstubAllEnvs()
   await emptyBucket(site.R2)
-  await site.D1.prepare('DELETE FROM prices').run()
+  await site.D1.batch(
+    ['prices', 'media', 'documents'].map((table) => site.D1.prepare(`DELETE FROM ${table}`)),
+  )
   await payload.delete({ collection: 'requests', where: {} })
   await payload.delete({ collection: 'events', where: {} })
   await payload.destroy()
 })
 
 describe('the copy of the site', () => {
-  it('holds nothing of a request', async () => {
-    await backUp(site)
+  it('holds nothing of a request, even while a migration rebuilds the table', async () => {
+    await site.D1.prepare('CREATE TABLE __new_requests AS SELECT * FROM requests').run()
+    try {
+      await backUp(site)
+    } finally {
+      await site.D1.prepare('DROP TABLE __new_requests').run()
+    }
     const { tables } = lastDatabase()
     expect(tables.find(({ name }) => name === 'requests')).toMatchObject({ rows: [] })
     const everything = JSON.stringify(tables)
@@ -138,34 +162,69 @@ describe('the copy of the site', () => {
     }
   })
 
-  it('takes only new and changed files, and keeps the versions of deleted ones', async () => {
-    const sent = () =>
-      storage.versions
-        .splice(0)
-        .reverse()
-        .filter(({ fileName }) => fileName.startsWith('files/'))
-        .map(({ action, fileName }) => `${action} ${fileName}`)
+  it('takes a new collection only after a decision', () => {
+    // Private data must not go to another company: see COPIED_WITHOUT_ROWS before adding a name here.
+    const slugs = Object.keys(payload.collections).filter((slug) => !slug.startsWith('payload-'))
+    expect(slugs.sort()).toEqual([
+      'documents',
+      'events',
+      'media',
+      'methods',
+      'requests',
+      'services',
+      'users',
+    ])
+  })
 
+  it('takes only new and changed files, and hides the deleted ones', async () => {
     await backUp(site)
-    expect(storage.versions.filter(({ type }) => type === 'image/webp')).toHaveLength(3)
-    const before = [...storage.versions]
+    expect(sentFiles()).toHaveLength(FILES.length)
+    await backUp(site)
+    expect(sentFiles()).toHaveLength(FILES.length)
+
     await putFile('clay.webp', 'changed')
     await putFile('new.webp', 'new')
-    await site.R2.delete('paint.webp')
+    await site.R2.delete('рисунок 1.webp')
     await backUp(site)
-
-    storage.versions.splice(-before.length)
-    expect(sent()).toEqual([
+    expect(sentFiles().slice(FILES.length)).toEqual([
       'upload files/clay.webp',
       'upload files/new.webp',
-      'hide files/paint.webp',
+      'hide files/рисунок 1.webp',
     ])
+  })
+
+  it('replaces a file that somebody has spoiled in the storage', async () => {
+    await backUp(site)
+    const spoiled = storage.versions.find(({ fileName }) => fileName === 'files/clay.webp')
+    if (spoiled) spoiled.contentMd5 = 'other'
+    await backUp(site)
+    expect(sentFiles().slice(FILES.length)).toEqual(['upload files/clay.webp'])
+  })
+
+  it('keeps the last good copy when all the files are lost', async () => {
+    await backUp(site)
+    const count = storage.versions.length
+    await emptyBucket(site.R2)
+    await expect(backUp(site)).rejects.toThrow('no files any more')
+    expect(storage.versions).toHaveLength(count)
+    expect(sendMessage).toHaveBeenCalledOnce()
+  })
+
+  it.each(['readFiles', 'deleteFiles'])('is not made with a key that may %s', async (right) => {
+    storage.capabilities.push(right)
+    await expect(backUp(site)).rejects.toThrow(right)
+    expect(storage.versions).toHaveLength(0)
+  })
+
+  it('is not made with a key to several buckets', async () => {
+    storage.buckets.push({ id: 'another' })
+    await expect(backUp(site)).rejects.toThrow('one bucket')
   })
 
   it('survives a storage that is busy for a moment', async () => {
     storage.failures.push(503, 503)
     await backUp(site)
-    expect(storage.versions).toHaveLength(4)
+    expect(storage.versions).toHaveLength(FILES.length + 1)
     expect(sendMessage).not.toHaveBeenCalled()
   })
 
@@ -194,7 +253,9 @@ describe('the copy of the site', () => {
     } finally {
       vi.useRealTimers()
     }
-    expect(sendMessage).toHaveBeenCalledExactlyOnceWith({ text: ui.notifications.backup.kept(3) })
+    expect(sendMessage).toHaveBeenCalledExactlyOnceWith({
+      text: ui.notifications.backup.kept(FILES.length),
+    })
   })
 
   it('is not made without a key', async () => {
@@ -208,8 +269,8 @@ describe('the restored site', () => {
   it('is the same as the copied one', async () => {
     await backUp(site)
     await withEmptySite(async (empty) => {
-      const { files } = await restoreBackup(await open(), empty)
-      expect(files).toBe(3)
+      const restored = await restoreBackup(await open(), empty)
+      expect(restored).toMatchObject({ files: FILES.length, missing: [] })
 
       const [before, after] = [await copyDatabase(site.D1), await copyDatabase(empty.D1)]
       expect(after.tables).toEqual(before.tables)
@@ -229,19 +290,28 @@ describe('the restored site', () => {
     await backUp(site)
     const day = lastDatabase().createdAt.slice(0, 10)
     await site.R2.delete('clay.webp')
-    await putFile('paint.webp', 'changed')
     vi.useFakeTimers({ toFake: ['Date'], now: new Date('2099-01-01T01:30:00Z') })
     try {
-      await backUp(site)
+      for (const content of ['changed', 'changed again']) {
+        await putFile('рисунок 1.webp', content)
+        await backUp(site)
+      }
     } finally {
       vi.useRealTimers()
     }
 
     await withEmptySite(async (empty) => {
       await restoreBackup(await open(), empty, day)
-      expect(await (await empty.R2.get('clay.webp'))?.text()).toBe('clay.webp')
-      expect(await (await empty.R2.get('paint.webp'))?.text()).toBe('paint.webp')
+      for (const name of FILES) expect(await (await empty.R2.get(name))?.text()).toBe(name)
     })
     await expect(restoreBackup(await open(), site, '2001-01-01')).rejects.toThrow('no copy')
+  })
+
+  it('says which files are not in the copy', async () => {
+    await site.R2.delete('clay.webp')
+    await backUp(site)
+    await withEmptySite(async (empty) => {
+      expect(await restoreBackup(await open(), empty)).toMatchObject({ missing: ['clay.webp'] })
+    })
   })
 })

@@ -35,12 +35,13 @@ const { env, dispose } = await getPlatformProxy<Pick<CloudflareEnv, 'D1' | 'R2'>
   persist: false,
 })
 try {
-  const { createdAt, files } = await restoreBackup(
+  const { createdAt, files, missing } = await restoreBackup(
     await openBackupStorage({ id, secret }),
     env,
     day,
   )
   console.log(`Restored the copy of ${createdAt} with ${files} files`)
+  if (missing.length > 0) console.error(`Not in the copy: ${missing.join(', ')}`)
 } finally {
   await dispose()
 }

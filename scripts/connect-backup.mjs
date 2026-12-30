@@ -33,9 +33,10 @@ if (!s3ApiUrl.includes('.eu-'))
 const settings = {
   bucketType: 'allPrivate',
   defaultServerSideEncryption: { mode: 'SSE-B2', algorithm: 'AES256' },
+  // Files outlive the copies of the database that name them.
   lifecycleRules: [
     { fileNamePrefix: 'database/', daysFromUploadingToHiding: 30, daysFromHidingToDeleting: 30 },
-    { fileNamePrefix: 'files/', daysFromUploadingToHiding: null, daysFromHidingToDeleting: 30 },
+    { fileNamePrefix: 'files/', daysFromUploadingToHiding: null, daysFromHidingToDeleting: 60 },
   ],
 }
 const { buckets } = await call('b2_list_buckets', { bucketName: BUCKET })
