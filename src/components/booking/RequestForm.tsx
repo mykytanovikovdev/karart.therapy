@@ -185,6 +185,23 @@ export function RequestForm({ telegram, eventId, introduction, thanks }: Request
             required
           />
         </Field>
+        {eventId && (
+          <Field
+            name="age"
+            label={booking.eventAge}
+            // The mistake says the same.
+            hint={mistakes.age ? undefined : booking.eventAgeHint}
+            mistake={mistakes.age}
+          >
+            <input
+              {...described('age', mistakes.age, !mistakes.age)}
+              className={styles.age}
+              inputMode="numeric"
+              maxLength={3}
+              required
+            />
+          </Field>
+        )}
         <fieldset className={styles.methods}>
           <legend>{booking.contactMethod}</legend>
           {Object.entries(booking.contactMethods).map(([value, label]) => (

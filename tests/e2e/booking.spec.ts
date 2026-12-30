@@ -121,7 +121,7 @@ test.describe('the form', () => {
     await expect.poll(() => sentMessages(request)).toContainEqual(message)
   })
 
-  test('takes a request for an event without asking about the time or the person', async ({
+  test('takes a request for an event from an adult without asking about the time or the reason', async ({
     page,
     request,
     baseURL,
@@ -140,15 +140,23 @@ test.describe('the form', () => {
     await page.getByLabel('Как тебя зовут').fill(name)
     await page.getByLabel('Твой ник или номер в Telegram').fill('@example_name')
     await page.getByRole('checkbox').check()
-    for (const label of ['Когда тебе удобно', 'Кратко о запросе', 'Возраст', 'Пол']) {
+    for (const label of ['Когда тебе удобно', 'Кратко о запросе', 'Пол']) {
       await expect(page.getByLabel(label)).toHaveCount(0)
     }
     await expect(page.locator('form')).not.toContainText('о\u00a0запросе')
+
+    const age = page.getByLabel('Сколько тебе лет')
+    await sendButton(page).click()
+    await expect(age).toBeFocused()
+    await age.fill('17')
+    await expect(age).toHaveAccessibleDescription(/^Я\sработаю только со\sвзрослыми от\s18\sлет$/)
+    await age.fill('30')
     await sendButton(page).click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Спасибо, заявка у\u00a0меня')
     expect(await takeRequests(request, baseURL, name)).toEqual([
       expect.objectContaining({
         purpose: expect.stringMatching(/^Будущая встреча, \d+ .+, 12:00–15:00$/),
+        age: 30,
         preferredTime: null,
       }),
     ])
