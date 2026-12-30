@@ -2,13 +2,14 @@ import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { request as httpRequest, type IncomingMessage } from 'node:http'
 
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 import type { EventItem, PricesPage, RulesPage } from '@/payload-types'
 
 import { admin } from '../fixtures'
 
 import { accessHeaders } from './access'
+import { listedPages } from './listed-pages'
 import { renewSite } from './renew-site'
 import { EVERY_NIGHT, runSchedule } from './schedule'
 
@@ -37,11 +38,6 @@ const openRenewed = (page: Page, path: string, check: () => Promise<void>, statu
     expect((await page.goto(path))?.status()).toBe(status)
     await check()
   }).toPass({ timeout: 10_000 })
-
-async function listedPages(request: APIRequestContext): Promise<string[]> {
-  const list = await (await request.get('/sitemap.xml')).text()
-  return [...list.matchAll(/<loc>(.+?)<\/loc>/g)].map(([, url = '']) => new URL(url).pathname)
-}
 
 async function expectPhotos(page: Page) {
   for (const image of await page.locator('img:visible').all()) {
