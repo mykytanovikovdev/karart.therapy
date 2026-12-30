@@ -3,9 +3,15 @@ import type { CSSProperties } from 'react'
 import type { Sheet } from './sheets'
 import styles from './TornSheet.module.scss'
 
-/** Torn paper on the edge of a block. The picture loads only when the reader comes near. */
-export const TornSheet = ({ sheet: { phone, wide, large, top } }: { sheet: Sheet }) => (
-  <picture>
+/**
+ * Torn paper on the edge of a block. The styles draw its shape together with the block, and the picture, which comes
+ * later, adds only the fibres and the shadow: see docs/images.md.
+ */
+export const TornSheet = ({ sheet: { phone, wide, large, tear, top } }: { sheet: Sheet }) => (
+  <picture
+    className={`${styles.sheet} ${tear}`}
+    style={{ '--phone': `${top.phone}vw`, '--wide': `${top.wide}vw` } as CSSProperties}
+  >
     <source
       media="(width >= 760px)"
       srcSet={`${wide.src} ${wide.width}w, ${large.src} ${large.width}w`}
@@ -13,15 +19,7 @@ export const TornSheet = ({ sheet: { phone, wide, large, top } }: { sheet: Sheet
       width={wide.width}
       height={wide.height}
     />
-    <img
-      className={styles.sheet}
-      style={{ '--phone': `${top.phone}vw`, '--wide': `${top.wide}vw` } as CSSProperties}
-      src={phone.src}
-      width={phone.width}
-      height={phone.height}
-      alt=""
-      loading="lazy"
-    />
+    <img src={phone.src} width={phone.width} height={phone.height} alt="" loading="lazy" />
   </picture>
 )
 
