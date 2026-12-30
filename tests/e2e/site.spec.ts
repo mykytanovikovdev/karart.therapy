@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
 import { request as httpRequest, type IncomingMessage } from 'node:http'
 
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
 
 import type { EventItem, PricesPage, RulesPage } from '@/payload-types'
 
@@ -37,6 +37,11 @@ const openRenewed = (page: Page, path: string, check: () => Promise<void>, statu
     expect((await page.goto(path))?.status()).toBe(status)
     await check()
   }).toPass({ timeout: 10_000 })
+
+async function listedPages(request: APIRequestContext): Promise<string[]> {
+  const list = await (await request.get('/sitemap.xml')).text()
+  return [...list.matchAll(/<loc>(.+?)<\/loc>/g)].map(([, url = '']) => new URL(url).pathname)
+}
 
 async function expectPhotos(page: Page) {
   for (const image of await page.locator('img:visible').all()) {
@@ -82,6 +87,23 @@ test.describe('the home page', () => {
         expect(Math.max(...edges)).toBeLessThan(width)
       }).toPass({ timeout: 3000 })
     }
+  })
+
+  test('has a picture for a link and an icon', async ({ page, request }) => {
+    await page.goto('/')
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      /\/img\/share\.png/,
+    )
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      'content',
+      'summary_large_image',
+    )
+    for (const icon of await page.locator('link[rel*="icon"]').all()) {
+      const answer = await request.get((await icon.getAttribute('href')) ?? '')
+      expect(answer.headers()['content-type']).toMatch(/^image\//)
+    }
+    await expect(page.locator('link[rel*="icon"]')).toHaveCount(3)
   })
 
   test('tells search engines who it is and where', async ({ page }) => {
@@ -257,7 +279,6 @@ test.describe('an inner page', () => {
         '@type': 'ProfilePage',
         mainEntity: expect.objectContaining({
           name: 'Анна Примерова',
-          image: expect.stringContaining('/img/'),
         }),
       }),
     )
@@ -337,6 +358,14 @@ test.describe('an inner page', () => {
 })
 
 test.describe('directions', () => {
+  test('show their own photo in a link, not the common picture', async ({ page }) => {
+    await page.goto('/methods/clay')
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      'content',
+      /\/img\/sample\.png/,
+    )
+  })
+
   test('lead from the list to a page and on to the others', async ({ page }) => {
     await page.goto('/methods')
     const list = page.locator('main li')
@@ -496,6 +525,9 @@ test.describe('events', () => {
     await expect(page.getByText('Эта встреча уже прошла.')).toBeVisible()
     await expect(page.getByRole('main').getByRole('link', { name: /Записаться/ })).toHaveCount(0)
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex')
+    const pages = await listedPages(page.request)
+    expect(pages).not.toContain(new URL(page.url()).pathname)
+    expect(pages).toContain(`/events/${await idOf(page, 'Будущая встреча')}`)
     await page.getByRole('link', { name: 'Смотреть анонсы' }).click()
     await expect(page).toHaveURL('/events')
   })
@@ -608,9 +640,24 @@ test('a change in the admin panel is on the site without a new build', async ({
 
   await save({ _status: 'draft' })
   await openRenewed(page, '/rules', () => quickly(heading).toHaveText('Такой страницы нет'), 404)
+  await expect(page).toHaveTitle('Такой страницы нет')
+  await expect.poll(() => listedPages(page.request)).not.toContain('/rules')
 
   await save({ title: 'Правила работы', _status: 'published' })
   await openRenewed(page, '/rules', () => quickly(heading).toHaveText('Правила работы'))
+  await expect.poll(() => listedPages(page.request)).toContain('/rules')
+})
+
+test('search engines get the list of pages and stay out of the admin panel', async ({
+  request,
+}) => {
+  const rules = await (await request.get('/robots.txt')).text()
+  expect(rules).toContain('Disallow: /admin\n')
+  expect(rules).toMatch(/^Sitemap: http.+\/sitemap\.xml$/m)
+
+  const pages = await listedPages(request)
+  expect(pages).toEqual(expect.arrayContaining(['/', '/about', '/methods/clay', '/contacts']))
+  expect(pages.filter((path) => /^\/(booking\/|admin|api)/.test(path))).toEqual([])
 })
 
 test('a visit at the moment of a publication does not bring the old page back', async ({

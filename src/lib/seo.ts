@@ -46,7 +46,10 @@ export const seo = seoPlugin({
       relationTo: 'media',
       overrides: {
         label: 'Картинка для ссылки',
-        admin: { description: 'Её показывают Telegram и Instagram. Пусто — общая из настроек.' },
+        admin: {
+          description:
+            'Её показывают Telegram и Instagram. Если пусто, у направления возьмётся его фото, у остальных страниц — общая картинка из настроек.',
+        },
       },
     }),
     PreviewField({ hasGenerateFn: true, overrides: { label: 'Как это выглядит в поиске' } }),

@@ -1,34 +1,32 @@
 import { ui } from '@/content/ui.ru'
 import type { AboutPage, ContactsPage } from '@/payload-types'
 
-import { isLoaded, type Site } from './content'
+import type { Site } from './content'
 import { pagePaths } from './paths'
-import { photoUrl } from './photo'
-
-const address = (path: string) => new URL(path, process.env.SERVER_URL).href
+import { siteAddress } from './site-address'
 
 const website = ({ settings: { name } }: Site) => ({
   '@type': 'WebSite',
-  '@id': address('/#website'),
+  '@id': siteAddress('/#website'),
   name,
-  url: address(pagePaths.home),
+  url: siteAddress(pagePaths.home),
   inLanguage: 'ru',
 })
 
 const person = ({ settings: { name }, contacts }: Site) => ({
   '@type': 'Person',
-  '@id': address('/#person'),
+  '@id': siteAddress('/#person'),
   name,
   jobTitle: ui.profession,
-  url: address(pagePaths.about),
+  url: siteAddress(pagePaths.about),
   sameAs: contacts && [contacts.telegram, contacts.instagram],
 })
 
 const practice = ({ office, hours, telegram, instagram }: ContactsPage, name?: string) => ({
   '@type': 'LocalBusiness',
-  '@id': address('/#practice'),
+  '@id': siteAddress('/#practice'),
   name,
-  url: address(pagePaths.home),
+  url: siteAddress(pagePaths.home),
   address: {
     '@type': 'PostalAddress',
     streetAddress: office.street,
@@ -45,7 +43,7 @@ const practice = ({ office, hours, telegram, instagram }: ContactsPage, name?: s
       }
     : undefined,
   sameAs: [telegram, instagram],
-  founder: { '@id': address('/#person') },
+  founder: { '@id': siteAddress('/#person') },
 })
 
 /** Who it is and where the office is: https://developers.google.com/search/docs/appearance/structured-data */
@@ -57,12 +55,11 @@ export const siteFacts = (site: Site) => ({
   '@graph': [website(site), ...contactFacts(site)['@graph']],
 })
 
-export const profileFacts = (site: Site, { lead, photo }: AboutPage) => ({
+export const profileFacts = (site: Site, { lead }: AboutPage) => ({
   '@type': 'ProfilePage',
-  url: address(pagePaths.about),
+  url: siteAddress(pagePaths.about),
   mainEntity: {
     ...person(site),
     description: lead,
-    image: isLoaded(photo) && photo.filename ? address(photoUrl(photo.filename, 1200)) : undefined,
   },
 })
