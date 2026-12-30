@@ -122,9 +122,9 @@ describe('a request from the form', () => {
   it('sent again is not refused, although the form has closed since', async () => {
     const id = crypto.randomUUID()
     const event = await createEvent()
-    await send({ id, event })
+    await send({ id, event, age: '30' })
     await payload.delete({ collection: 'events', id: event })
-    expect(await send({ id, event })).toMatchObject({ outcome: 'sent' })
+    expect(await send({ id, event, age: '30' })).toMatchObject({ outcome: 'sent' })
     vi.spyOn(payload, 'count').mockResolvedValueOnce({ totalDocs: MAX_REQUESTS_A_DAY })
     expect(await send({ id })).toMatchObject({ outcome: 'sent' })
   })
@@ -229,7 +229,7 @@ describe('the letter to the visitor', () => {
   })
 
   it('names the event', async () => {
-    await send({ event: await createEvent() })
+    await send({ event: await createEvent(), age: '30' })
     expect(vi.mocked(confirmRequest).mock.calls[0]?.[3]).toMatchObject({ title: 'Группа' })
   })
 
@@ -245,16 +245,27 @@ describe('the letter to the visitor', () => {
 })
 
 describe('a request for an event', () => {
-  it('keeps the name and the date from the database, whatever becomes of the event', async () => {
+  it('keeps the name and the date from the database and nothing that the form does not ask', async () => {
     const event = await createEvent()
-    expect(await send({ event, preferredTime: '' })).toMatchObject({ outcome: 'sent' })
+    expect(await send({ event, age: '30', gender: 'male' })).toMatchObject({ outcome: 'sent' })
     await payload.delete({ collection: 'events', id: event })
     expect(await saved()).toEqual([
       expect.objectContaining({
         purpose: 'Группа, 16 января, пятница, 18:00–21:00',
         preferredTime: null,
+        message: null,
+        age: 30,
+        gender: null,
       }),
     ])
+  })
+
+  it('is not saved from a minor or without the age', async () => {
+    const event = await createEvent()
+    for (const age of ['17', '']) {
+      expect(await send({ event, age })).toMatchObject({ status: 400, outcome: 'mistakes' })
+    }
+    expect(await saved()).toHaveLength(0)
   })
 
   it('is refused when the event has begun, is not published or does not exist', async () => {
@@ -265,7 +276,10 @@ describe('a request for an event', () => {
       '999999',
       'Группа',
     ]) {
-      expect(await send({ event })).toMatchObject({ status: 410, outcome: 'eventClosed' })
+      expect(await send({ event, age: '30' })).toMatchObject({
+        status: 410,
+        outcome: 'eventClosed',
+      })
     }
     expect(await saved()).toHaveLength(0)
   })

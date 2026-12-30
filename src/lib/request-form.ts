@@ -14,7 +14,7 @@ export const MAX_LENGTH = {
 /** People do not see this field, so only a program fills it in. */
 export const TRAP_FIELD = 'subject'
 export const TOKEN_FIELD = 'token'
-/** Holds the number of an event. Its date answers the question about the time. */
+/** Holds the number of an event. With it only the contact, the age and the consent are read. */
 export const EVENT_FIELD = 'event'
 
 const CONTACT_METHODS = ['telegram', 'whatsapp', 'phone', 'email'] as const
@@ -67,20 +67,26 @@ export const readText = (form: FormData, name: string): string =>
 /** The same address in other letters must not pass the limit of letters. */
 const readEmail = (form: FormData, name: string) => readText(form, name).toLowerCase()
 
+function readMeetingAnswers(form: FormData) {
+  return {
+    preferredTime: readText(form, 'preferredTime') || undefined,
+    message: readParagraphs(form, 'message') || undefined,
+    gender: GENDERS.find((gender) => gender === form.get('gender')),
+  }
+}
+
 export function readAnswers(form: FormData): Answers {
-  const age = readText(form, 'age')
   const contactMethod = CONTACT_METHODS.find((method) => method === form.get('contactMethod'))
   const isEmail = contactMethod === 'email'
+  const age = readText(form, 'age')
   return {
     name: readText(form, 'name'),
     contactMethod,
     contact: isEmail ? readEmail(form, 'contact') : readText(form, 'contact'),
     confirmationEmail: isEmail ? undefined : readEmail(form, 'confirmationEmail') || undefined,
-    preferredTime: readText(form, 'preferredTime') || undefined,
-    message: readParagraphs(form, 'message') || undefined,
     age: age ? Number(age) : undefined,
-    gender: GENDERS.find((gender) => gender === form.get('gender')),
     consent: form.get('consent') === 'on',
+    ...(!readText(form, EVENT_FIELD) && readMeetingAnswers(form)),
   }
 }
 
@@ -99,15 +105,21 @@ const isContact = (method: VisitorRequest['contactMethod'], contact: string): bo
   }
 }
 
-function findAgeMistake(age: number): string | undefined {
-  if (!Number.isInteger(age) || age < 1 || age > MAX_AGE) return ui.booking.mistakes.age
-  return age < ADULT_AGE ? ui.booking.mistakes.minor : undefined
+/** Nobody talks to a person before an event, so there the age has to be given. */
+function findAgeMistake(age: Answers['age'], isForEvent: boolean): string | undefined {
+  const { mistakes } = ui.booking
+  if (typeof age !== 'number') return isForEvent ? mistakes.eventAge : undefined
+  if (!Number.isInteger(age) || age < 1 || age > MAX_AGE) {
+    return isForEvent ? mistakes.eventAge : mistakes.age
+  }
+  return age < ADULT_AGE ? mistakes.minor : undefined
 }
 
 /** The same rules in the browser and on the server. */
 export function findMistakes(form: FormData): Mistakes {
   const { name, contactMethod, contact, confirmationEmail, preferredTime, age, consent } =
     readAnswers(form)
+  const isForEvent = readText(form, EVENT_FIELD) !== ''
   const { mistakes } = ui.booking
   const found: Mistakes = {}
 
@@ -117,8 +129,8 @@ export function findMistakes(form: FormData): Mistakes {
   if (confirmationEmail && !EMAIL.test(confirmationEmail)) {
     found.confirmationEmail = mistakes.contact.email
   }
-  if (!preferredTime && !readText(form, EVENT_FIELD)) found.preferredTime = mistakes.preferredTime
-  const ageMistake = typeof age === 'number' && findAgeMistake(age)
+  if (!preferredTime && !isForEvent) found.preferredTime = mistakes.preferredTime
+  const ageMistake = findAgeMistake(age, isForEvent)
   if (ageMistake) found.age = ageMistake
   if (!consent) found.consent = mistakes.consent
 

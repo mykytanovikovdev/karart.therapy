@@ -39,7 +39,10 @@ and reaches the end only when the request is saved.
 ### A place at an event
 
 Every event has a page of its own with the same form, `/booking/<number>`, and a link to it can be sent in a chat. The
-form does not ask about the time, because the event has one. It sends only the number, and the server takes the name and
+form does not ask about the time, because the event has one, nor about the reason and the gender: they matter only
+before a private meeting. The server does not read these answers either when a request names an event, so data about
+health cannot get in around the form. The age is required here and optional for a meeting: nobody talks to a person
+before an event, and it is for adults only. About the event the form sends only the number, and the server takes the name and
 the date from the database ([event-booking.ts](../src/lib/event-booking.ts)). They are saved as a text: what a person has
 agreed to stays in the request when the event moves or is deleted.
 
@@ -62,7 +65,7 @@ condition: a request that arrived a moment ago would go too, and nobody has seen
 
 ## Invariants
 
-1. Nothing is saved without a consent, or from a person who gives an age under 18.
+1. Nothing is saved without a consent, from a person who gives an age under 18, or for an event without an age.
 2. If Turnstile does not answer or its secret is missing, nobody passes. The form then offers Telegram.
 3. A token counts only with the action of this form and the host name of this site.
 4. Pressing the button again does not make a second request. The form gives the same answers the same random
@@ -114,4 +117,4 @@ condition: a request that arrived a moment ago would go too, and nobody has seen
   `SERVER_URL`. Without either every request is refused.
 - `pnpm dev` uses the [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) of Cloudflare.
 
-Last reviewed: 2026-12-29
+Last reviewed: 2026-12-30

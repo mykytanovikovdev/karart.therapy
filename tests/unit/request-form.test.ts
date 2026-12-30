@@ -39,7 +39,27 @@ describe('the request form', () => {
 
   it('does not ask about the time when a person books an event, which has its own', () => {
     expect(wrongFields({ preferredTime: '' })).toEqual(['preferredTime'])
-    expect(wrongFields({ preferredTime: '', event: '1' })).toEqual([])
+    expect(wrongFields({ preferredTime: '', event: '1', age: '30' })).toEqual([])
+  })
+
+  it('needs the age of an adult for an event', () => {
+    expect(wrongFields({ event: '1' })).toEqual(['age'])
+    expect(wrongFields({ event: '1', age: '17' })).toEqual(['age'])
+    expect(wrongFields({ event: '1', age: '18' })).toEqual([])
+    // The field is not optional there, so nobody is told to leave it empty.
+    expect(findMistakes(fill({ event: '1', age: 'много' })).age).toBe('Напиши число, например 30')
+  })
+
+  it('reads nothing about health when an event is booked', () => {
+    const answers = readAnswers(fill({ event: '1', message: 'Private', age: '30', gender: 'male' }))
+    expect(answers).toEqual({
+      name: 'Мария',
+      contactMethod: 'telegram',
+      contact: '@example_name',
+      confirmationEmail: undefined,
+      age: 30,
+      consent: true,
+    })
   })
 
   it('names only what is wrong, so the first name is the field to go to', () => {
