@@ -695,6 +695,36 @@ test('a visit at the moment of a publication does not bring the old page back', 
   await save('Ближайшие даты.')
 })
 
+test('only the admin panel asks for the theme, which makes Chrome load a page twice', async ({
+  request,
+}) => {
+  for (const path of ['/', '/prices', '/nothing-here']) {
+    expect((await request.get(path)).headers()).not.toHaveProperty('critical-ch')
+  }
+  const headers = await accessHeaders(request, admin.email)
+  expect((await request.get('/admin', { headers })).headers()).toHaveProperty('critical-ch')
+})
+
+test('the paper that prices load in advance is the paper that they use', async ({ page }) => {
+  await page.goto('/prices')
+  const early = await page
+    .locator('link[rel=preload][as=image]')
+    .evaluateAll((links) =>
+      (links as HTMLLinkElement[])
+        .filter(({ media }) => matchMedia(media).matches)
+        .map(({ href }) => href),
+    )
+  const used = await page
+    .locator('main section > div')
+    .first()
+    .evaluate((sheet) => {
+      const { maskImage, backgroundImage } = getComputedStyle(sheet, '::before')
+      return maskImage + backgroundImage
+    })
+  expect(early).toHaveLength(2)
+  for (const address of early) expect(used).toContain(address)
+})
+
 test('an unknown address answers 404 in the design of the site', async ({ page }) => {
   expect((await page.goto('/nothing-here'))?.status()).toBe(404)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Такой страницы нет')

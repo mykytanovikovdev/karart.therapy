@@ -132,6 +132,8 @@ corrected in [payload.ru.ts](src/content/payload.ru.ts). Controls that only a de
   Update them together, in a separate pull request, and run `pnpm preview`.
 - **Overrides.** [pnpm-workspace.yaml](pnpm-workspace.yaml) replaces a vulnerable transitive package. Remove the override
   when the package that pins it catches up.
+- **Payload asks browsers about the dark theme** with `Critical-CH`, and Chrome then loads the first page twice.
+  [next.config.ts](next.config.ts) leaves that to the admin panel.
 - **ESLint stays on 9** until the React plugin in `eslint-config-next` supports 10.
 
 ## Deployment

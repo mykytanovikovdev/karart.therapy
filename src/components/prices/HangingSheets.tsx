@@ -1,5 +1,10 @@
 import type { ReactNode } from 'react'
+import { preload } from 'react-dom'
 
+import largeTile from '@/assets/paper/tile-light.webp'
+import phoneTile from '@/assets/paper/tile-light-phone.webp'
+import narrowShape from '@/assets/paper/upright-1-mask.webp'
+import wideShape from '@/assets/paper/wide-1-mask.webp'
 import { ui } from '@/content/ui.ru'
 import { formatPrice } from '@/lib/first-meeting'
 import { typograph } from '@/lib/typograph'
@@ -25,6 +30,14 @@ const Tie = () => (
     <Thread path={TIE} />
   </svg>
 )
+
+/** The first sheet is on the first screen, and the browser would learn about its paper only from the styles. */
+const FIRST_SHEET = [
+  [narrowShape, '(width < 480px)'],
+  [wideShape, '(width >= 480px)'],
+  [phoneTile, '(width < 760px)'],
+  [largeTile, '(width >= 760px)'],
+] as const
 
 interface SheetProps {
   title: string
@@ -56,13 +69,18 @@ export const Sheet = ({ title, services, children }: SheetProps) => (
 )
 
 /** Sheets of paper on the red thread, the way drawings dry in a studio. */
-export const HangingSheets = ({ children }: { children: ReactNode }) => (
-  <div className={styles.studio}>
-    <div className={styles.sheets}>
-      <svg viewBox="0 0 1000 28" preserveAspectRatio="none" className={styles.rope} aria-hidden>
-        <Thread path={ROPE} />
-      </svg>
-      {children}
+export function HangingSheets({ children }: { children: ReactNode }) {
+  for (const [{ src }, media] of FIRST_SHEET) {
+    preload(src, { as: 'image', media, fetchPriority: 'high' })
+  }
+  return (
+    <div className={styles.studio}>
+      <div className={styles.sheets}>
+        <svg viewBox="0 0 1000 28" preserveAspectRatio="none" className={styles.rope} aria-hidden>
+          <Thread path={ROPE} />
+        </svg>
+        {children}
+      </div>
     </div>
-  </div>
-)
+  )
+}
