@@ -143,7 +143,8 @@ Editors sign in with Google through Cloudflare Access, and every request is chec
 the application. See [docs/security.md](docs/security.md). How requests of visitors are taken:
 [docs/request-form.md](docs/request-form.md), and how the therapist learns about them:
 [docs/notifications.md](docs/notifications.md). The letter that a visitor gets:
-[docs/letter.md](docs/letter.md).
+[docs/letter.md](docs/letter.md). What search engines and links in chats get:
+[docs/search.md](docs/search.md).
 
 ## Search engines
 
