@@ -13,16 +13,17 @@ Every request that is not a static file goes through [worker.ts](../worker.ts):
 visitor → Cloudflare DDoS protection → Access → guard → Next.js and Payload → access rules → D1 / R2
 ```
 
-| Layer             | Where                                                                     | What it does                                                                                                                   |
-| ----------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Cloudflare Access | Cloudflare dashboard                                                      | Signs people in with Google and lets in only the listed addresses                                                              |
-| Request guard     | [src/security/guard.ts](../src/security/guard.ts)                         | Rejects by identity, origin, method and size before reading a body                                                             |
-| Identity          | [src/security/cloudflare-access.ts](../src/security/cloudflare-access.ts) | Verifies the token that Access adds to a request                                                                               |
-| Account           | [src/security/access-strategy.ts](../src/security/access-strategy.ts)     | Finds the Payload account with the verified email                                                                              |
-| Access rules      | [src/collections/](../src/collections/)                                   | Payload decides what an account may read and change                                                                            |
-| Browser headers   | [src/security/headers.ts](../src/security/headers.ts)                     | Content Security Policy, HSTS, no embedding in other sites. Frames: only Turnstile and the [player of a video](event-pages.md) |
-| Limits            | [src/security/limits.ts](../src/security/limits.ts)                       | A visitor may send 32 KB, an editor one file of up to 20 MB                                                                    |
-| CPU limit         | [wrangler.jsonc](../wrangler.jsonc), `limits`                             | Stops a single request that takes too long                                                                                     |
+| Layer              | Where                                                                                       | What it does                                                                                                                   |
+| ------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Cloudflare Access  | Cloudflare dashboard                                                                        | Signs people in with Google and lets in only the listed addresses                                                              |
+| Request guard      | [src/security/guard.ts](../src/security/guard.ts)                                           | Rejects by identity, origin, method and size before reading a body                                                             |
+| Identity           | [src/security/cloudflare-access.ts](../src/security/cloudflare-access.ts)                   | Verifies the token that Access adds to a request                                                                               |
+| Account            | [src/security/access-strategy.ts](../src/security/access-strategy.ts)                       | Finds the Payload account with the verified email                                                                              |
+| Access rules       | [src/collections/](../src/collections/)                                                     | Payload decides what an account may read and change                                                                            |
+| Browser headers    | [src/security/headers.ts](../src/security/headers.ts)                                       | Content Security Policy, HSTS, no embedding in other sites. Frames: only Turnstile and the [player of a video](event-pages.md) |
+| Limits             | [src/security/limits.ts](../src/security/limits.ts)                                         | A visitor may send 32 KB, an editor one file of up to 20 MB                                                                    |
+| Invented addresses | [src/security/missing-pages.ts](../src/security/missing-pages.ts), and a rule in Cloudflare | Stops somebody who asks for pages that do not exist, see below                                                                 |
+| CPU limit          | [wrangler.jsonc](../wrangler.jsonc), `limits`                                               | Stops a single request that takes too long                                                                                     |
 
 ## Signing in
 
@@ -80,10 +81,28 @@ A request holds a name, a contact and sometimes a few words about the reason, wh
   its token. Messages stay in the chat after the request is deleted.
 - **The address of a visitor who gets a letter goes to Cloudflare Email Service.** The letter itself repeats no answers:
   [letter.md](letter.md). What somebody answers to it is forwarded to a mailbox and is not deleted by the site.
+- **The network address of a visitor is not kept.** A request holds a code made of it with a secret, only to count how many
+  one visitor sends in a day. No account can see the code, and the night after that day removes it.
 - **The address of a request is random.** A number would go to the next visitor after a deletion.
 - **The button that answers a visitor is a link made of text typed by a stranger.**
   [contact-link.ts](../src/lib/contact-link.ts) builds it only from what is surely a name, a number or an
   address.
+
+## Invented addresses
+
+There is no end of addresses like `/methods/anything`. Each costs a query and about six times more CPU time than a
+refusal, and [the plan pays for both](https://developers.cloudflare.com/workers/platform/pricing/).
+
+- **In front of the Worker:** a [rate limiting rule](https://developers.cloudflare.com/waf/rate-limiting-rules/) of the domain
+  blocks an address that sends a flood. It does not know which pages exist, so its limit is far above what several people
+  with one address need: an ordinary page takes up to 26 requests. The values are in
+  [deployment.md](deployment.md#settings-in-cloudflare).
+- **In the Worker:** after 30 pages that do not exist in a minute, an address gets 429 for the next minute without any
+  rendering. The main pages and the form stay open to it, because a whole mobile network may share one address. Pages that
+  exist are never counted.
+
+The second limit is approximate: it is counted in every Cloudflare location apart, and every instance of the Worker learns
+about the refusal by itself.
 
 ## Files
 

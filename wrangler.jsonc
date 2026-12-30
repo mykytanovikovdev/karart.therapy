@@ -68,12 +68,18 @@
       "bucket_name": "karart-therapy-cache",
     },
   ],
-  // Requests of visitors from one address, see docs/request-form.md
+  // Counted for one address. The first is about requests of visitors, see docs/request-form.md
   "ratelimits": [
     {
       "name": "REQUEST_RATE_LIMITER",
       "namespace_id": "2003",
       "simple": { "limit": 3, "period": 60 },
+    },
+    {
+      // Pages that do not exist, see docs/security.md
+      "name": "MISSING_PAGES_LIMITER",
+      "namespace_id": "2004",
+      "simple": { "limit": 30, "period": 60 },
     },
   ],
   // Letters to visitors, see docs/letter.md

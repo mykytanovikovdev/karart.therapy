@@ -85,3 +85,17 @@ test('pages carry security headers', async ({ request }) => {
     expect(response.headers()['x-powered-by']).toBeUndefined()
   }
 })
+
+test('somebody who invents addresses is stopped, and the site stays open', async ({ request }) => {
+  const headers = { 'cf-connecting-ip': '203.0.113.250' }
+  const statuses: number[] = []
+  // The limit is counted by the clock: a new minute may begin in the middle.
+  for (let index = 0; index < 70 && !statuses.includes(429); index += 1) {
+    statuses.push((await request.get(`/methods/invented-${index}`, { headers })).status())
+  }
+  expect(statuses[0]).toBe(404)
+  expect(statuses.at(-1)).toBe(429)
+
+  expect((await request.get('/methods', { headers })).status()).toBe(200)
+  expect((await request.get('/methods/invented')).status()).toBe(404)
+})
