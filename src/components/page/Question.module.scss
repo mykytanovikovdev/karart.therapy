@@ -1,0 +1,45 @@
+.question {
+  border-top: 1px solid var(--line);
+
+  &:not(:has(+ &)) {
+    border-bottom: 1px solid var(--line);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 64px;
+    padding: 12px 4px 12px 0;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: '';
+      flex: none;
+      width: 13px;
+      height: 13px;
+      border: solid var(--arrow, var(--thread));
+      border-width: 0 2px 2px 0;
+      transform: translateY(-3px) rotate(45deg);
+      transition: transform 0.2s;
+    }
+  }
+
+  &[open] summary::after {
+    transform: translateY(3px) rotate(225deg);
+  }
+}
+
+.answer {
+  display: grid;
+  gap: 14px;
+  padding-bottom: 24px;
+}

@@ -2,7 +2,9 @@ import { RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexic
 import type { CSSProperties } from 'react'
 
 import { Paragraphs } from '@/components/page/Paragraphs'
+import { Question } from '@/components/page/Question'
 import { PhotoLink } from '@/components/photo/PhotoLink'
+import { onTablet } from '@/components/site/media'
 import { convertText } from '@/components/site/FormattedText'
 import { Photo } from '@/components/site/Photo'
 import { isLoaded } from '@/lib/content'
@@ -23,6 +25,9 @@ import type {
 import styles from './Article.module.scss'
 import { Video } from './Video'
 
+/** A photo as wide as the article. */
+const WHOLE = `${onTablet} 840px, 100vw`
+
 const isUpright = ({ width, height }: Media) => (height ?? 0) > (width ?? 0)
 
 const blocks = {
@@ -33,7 +38,7 @@ const blocks = {
     return (
       <figure className={`${styles.figure} ${isNarrow ? styles.narrow : ''}`}>
         <div className={styles.photo}>
-          <Photo photo={photo} sizes={isNarrow ? '440px' : '(width >= 760px) 840px, 100vw'} />
+          <Photo photo={photo} sizes={isNarrow ? '440px' : WHOLE} />
           <PhotoLink photos={viewedPhoto(photo, caption)} />
         </div>
         {caption && <figcaption>{typograph(caption)}</figcaption>}
@@ -44,7 +49,7 @@ const blocks = {
     <div className={`${styles.beside} ${fields.side === 'right' ? styles.right : ''}`}>
       {isLoaded(fields.photo) && (
         <div className={styles.photo}>
-          <Photo photo={fields.photo} sizes="(width >= 760px) 320px, 100vw" />
+          <Photo photo={fields.photo} sizes={`${onTablet} 420px, 100vw`} />
           <PhotoLink photos={viewedPhoto(fields.photo)} />
         </div>
       )}
@@ -64,7 +69,7 @@ const blocks = {
       >
         {photos.map((photo, index) => (
           <div key={index}>
-            <Photo photo={photo} sizes="(width >= 760px) 420px, 50vw" isCropped />
+            <Photo photo={photo} sizes={`${onTablet} 420px, 50vw`} isCropped />
             <PhotoLink photos={viewed} index={index} />
           </div>
         ))}
@@ -78,9 +83,7 @@ const blocks = {
     return (
       <figure className={`${styles.figure} ${video.isUpright ? styles.narrow : ''}`}>
         <Video {...video} caption={fields.caption}>
-          {isLoaded(fields.cover) && (
-            <Photo photo={fields.cover} sizes="(width >= 760px) 840px, 100vw" isCropped />
-          )}
+          {isLoaded(fields.cover) && <Photo photo={fields.cover} sizes={WHOLE} isCropped />}
         </Video>
         {fields.caption && <figcaption>{typograph(fields.caption)}</figcaption>}
       </figure>
@@ -101,12 +104,9 @@ const blocks = {
   ),
   divider: () => <hr />,
   question: ({ node: { fields } }: { node: { fields: QuestionBlock } }) => (
-    <details className={styles.question}>
-      <summary>{typograph(fields.question)}</summary>
-      <div>
-        <Paragraphs text={fields.answer} />
-      </div>
-    </details>
+    <Question question={fields.question}>
+      <Paragraphs text={fields.answer} />
+    </Question>
   ),
 }
 

@@ -10,6 +10,7 @@ import { TextLink } from '@/components/page/TextLink'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { ButtonLink } from '@/components/site/ButtonLink'
 import { JsonLd } from '@/components/site/JsonLd'
+import { onTablet } from '@/components/site/media'
 import { Scrap } from '@/components/site/Scrap'
 import { TornPhoto } from '@/components/site/TornPhoto'
 import { ui } from '@/content/ui.ru'
@@ -69,7 +70,7 @@ export default async function ContactsPage() {
                 key={photo.id}
                 photo={photo}
                 tear={index === 0 ? 'wide-1' : 'wide-2'}
-                sizes="(width >= 760px) min(50vw, 600px), 100vw"
+                sizes={`${onTablet} min(50vw, 600px), 100vw`}
               />
             ))}
           </div>

@@ -109,16 +109,9 @@ $shade: rgb(92 68 44 / 28%);
   animation: press 0.35s 1.75s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 
-.thread,
-.shine {
-  @include thread;
-
+.check {
   stroke-dasharray: 1;
   animation: tick 0.6s 2.1s cubic-bezier(0.5, 0.1, 0.3, 1) both;
-}
-
-.shine {
-  @include thread-shine;
 }
 
 @keyframes slide-in {

@@ -1,3 +1,5 @@
+import { needleTransform } from '@/components/site/needle'
+
 import { laneOfScene, measure, route, throughScene, type Line, type Page } from './route'
 import { drawnShare, schedule, shareOf, STEP, takeTurns, type Turn } from './schedule'
 import { adopt, sew, type Strand } from './strand'
@@ -104,11 +106,7 @@ function moveNeedle(parts: Part[]): Actor {
     const { strand, needle, positions, rest } = part
     const end = positions.at(-1) ?? 0
     const length = strand.length * drawnShare(positions, position)
-    const [x, y] = strand.pointAt(length)
-    const [fromX, fromY] = strand.pointAt(Math.max(0, length - 2))
-    const [toX, toY] = strand.pointAt(Math.min(strand.length, length + 2))
-    const angle = (Math.atan2(toY - fromY, toX - fromX) * 180) / Math.PI
-    needle.setAttribute('transform', `translate(${x} ${y}) rotate(${angle})`)
+    needle.setAttribute('transform', needleTransform(strand.pointAt, strand.length, length))
     needle.style.opacity = rest ? String(1 - shareOf(position, end, end + rest)) : '1'
   }
 }

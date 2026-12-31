@@ -7,6 +7,7 @@ import { Section } from '@/components/page/Section'
 import { TextLink } from '@/components/page/TextLink'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { ButtonLink } from '@/components/site/ButtonLink'
+import { onDesktop } from '@/components/site/media'
 import { PageIntro } from '@/components/site/PageIntro'
 import { TornPhoto } from '@/components/site/TornPhoto'
 import { ui } from '@/content/ui.ru'
@@ -38,7 +39,7 @@ export default async function EventsPage() {
       <PageIntro title={title} lead={lead} />
       {events.length > 0 ? (
         <ol role="list" className={styles.events}>
-          {events.map((event) => {
+          {events.map((event, index) => {
             const place = eventPlace(event, contacts)
             const story = hasStory(event) && eventPath(event.id)
             return (
@@ -52,7 +53,8 @@ export default async function EventsPage() {
                     <TornPhoto
                       photo={event.cover}
                       tear="wide-1"
-                      sizes="(width >= 1040px) 300px, 78vw"
+                      isFirst={index === 0}
+                      sizes={`${onDesktop} 300px, 78vw`}
                       className={styles.cover}
                     />
                   )}

@@ -1,3 +1,4 @@
+import { ThreadLine } from '@/components/site/ThreadLine'
 import { viewer } from '@/content/photo.ru'
 
 import styles from './ThreadLoader.module.scss'
@@ -10,8 +11,7 @@ export const ThreadLoader = ({ className }: { className?: string }) => (
   <div role="status" className={`${styles.loader} ${className ?? ''}`}>
     <svg viewBox="0 0 64 32" role="img" aria-label={viewer.loading}>
       <path d={LOOP} className={styles.way} />
-      <path d={LOOP} pathLength={100} className={styles.thread} />
-      <path d={LOOP} pathLength={100} className={styles.shine} />
+      <ThreadLine d={LOOP} pathLength={100} className={styles.thread} />
     </svg>
   </div>
 )

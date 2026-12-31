@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { needleTransform } from '@/components/site/needle'
 import { NeedleShape } from '@/components/site/NeedleShape'
+import { ThreadLine } from '@/components/site/ThreadLine'
 import { booking } from '@/content/booking.ru'
 import { typograph } from '@/lib/typograph'
 
@@ -51,14 +53,14 @@ export function SendingThread({ stage, isTapNeeded }: SendingThreadProps) {
     if (!lines || !line) return
 
     const length = line.getTotalLength()
+    const pointAt = (at: number) => {
+      const { x, y } = line.getPointAtLength(at)
+      return [x, y] as const
+    }
     const draw = () => {
       const end = length * share.current
-      const { x, y } = line.getPointAtLength(end)
-      const before = line.getPointAtLength(Math.max(0, end - 2))
-      const after = line.getPointAtLength(Math.min(length, end + 2))
-      const angle = (Math.atan2(after.y - before.y, after.x - before.x) * 180) / Math.PI
       for (const { style } of lines) style.strokeDasharray = `${end} ${length}`
-      needle.current?.setAttribute('transform', `translate(${x} ${y}) rotate(${angle})`)
+      needle.current?.setAttribute('transform', needleTransform(pointAt, length, end))
     }
 
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -91,8 +93,7 @@ export function SendingThread({ stage, isTapNeeded }: SendingThreadProps) {
       <svg viewBox="0 0 340 60" className={styles.canvas} aria-hidden>
         <path d={SEAM} className={styles.holes} />
         <g ref={seam}>
-          <path d={SEAM} className={styles.thread} />
-          <path d={SEAM} className={styles.shine} />
+          <ThreadLine d={SEAM} className={styles.seam} />
         </g>
         <g ref={needle}>
           <NeedleShape />

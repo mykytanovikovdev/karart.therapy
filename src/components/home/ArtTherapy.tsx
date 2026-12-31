@@ -1,14 +1,15 @@
 import Link from 'next/link'
 
-import { edges } from '@/components/site/sheets'
+import { Paragraphs } from '@/components/page/Paragraphs'
+import { edges } from '@/components/page/sheets'
 import { TornEdge } from '@/components/site/TornSheet'
 import { ui } from '@/content/ui.ru'
-import { toLines } from '@/lib/lines'
 import { pagePaths } from '@/lib/paths'
 import { typograph } from '@/lib/typograph'
 import type { HomePage } from '@/payload-types'
 
 import styles from './ArtTherapy.module.scss'
+import { homeEdges } from './sheets'
 
 export const ArtTherapy = ({
   title,
@@ -25,18 +26,14 @@ export const ArtTherapy = ({
         {typograph(highlight)}
       </p>
       <div className={styles.text}>
-        {toLines(text).map((paragraph) => (
-          <p key={paragraph}>{typograph(paragraph)}</p>
-        ))}
+        <Paragraphs text={text} />
       </div>
       <div className={styles.note} data-thread="note">
         <h3>{typograph(noteTitle)}</h3>
-        {toLines(noteText).map((paragraph) => (
-          <p key={paragraph}>{typograph(paragraph)}</p>
-        ))}
+        <Paragraphs text={noteText} />
         <Link href={pagePaths['art-therapy']}>{typograph(ui.home.aboutArtTherapy)}</Link>
       </div>
     </div>
-    <TornEdge sheets={edges.artTherapyEnd} at="end" />
+    <TornEdge sheets={homeEdges.artTherapyEnd} at="end" />
   </section>
 )

@@ -32,16 +32,7 @@
   pointer-events: none;
 }
 
-.thread {
-  @include thread;
-
-  vector-effect: non-scaling-stroke;
-}
-
-.shine {
-  @include thread;
-  @include thread-shine;
-
+.line {
   vector-effect: non-scaling-stroke;
 }
 
