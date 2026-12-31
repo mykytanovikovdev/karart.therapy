@@ -1,6 +1,6 @@
 import { admin } from '../fixtures'
 
-import { accessHeaders, signIn } from './access'
+import { accessCookie, accessHeaders, signIn } from './access'
 import { expect, test } from './visitor'
 
 test('an editor looks at a draft on the site, and visitors do not see it', async ({
@@ -31,9 +31,10 @@ test('an editor looks at a draft on the site, and visitors do not see it', async
   await site.reload()
   await expect(heading).toHaveText(published)
 
-  await signIn(context)
+  await context.addCookies([{ ...(await accessCookie(context.request)), url: String(baseURL) }])
   await site.reload()
   await expect(heading).toHaveText(draft)
+  await signIn(context)
   await site.getByRole('link', { name: 'Что видят посетители' }).click()
   await expect(heading).toHaveText(published)
   await expect(site).toHaveURL(`${baseURL}/art-therapy`)

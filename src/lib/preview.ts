@@ -6,13 +6,14 @@ import { cache } from 'react'
 
 import { insertionFields } from '@/collections/story'
 import { ui } from '@/content/ui.ru'
+import { withAccessCookie } from '@/security/cloudflare-access'
 
 /** The signed-in person who looks at drafts. The cookie of the preview alone opens nothing: docs/preview.md. */
 export const getViewer = cache(async (): Promise<TypedUser | null> => {
   const { isEnabled } = await draftMode()
   if (!isEnabled) return null
   const payload = await getPayload({ config })
-  const { user } = await payload.auth({ headers: await headers() })
+  const { user } = await payload.auth({ headers: withAccessCookie(await headers()) })
   return user
 })
 

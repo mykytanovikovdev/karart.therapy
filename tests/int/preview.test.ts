@@ -70,6 +70,18 @@ describe('a draft', () => {
     Object.assign(visit, { isPreview: true, headers: signedIn })
     expect(await isShown()).toEqual([true, true])
   })
+
+  it('needs only the cookie of Cloudflare Access on an open page, and a real one', async () => {
+    const token = signedIn.get('cf-access-jwt-assertion') ?? ''
+    for (const [cookie, isVisible] of [
+      [`a=b; CF_Authorization=${token}; c=d`, true],
+      [`CF_Authorization=${token.slice(0, -8)}AAAAAAAA`, false],
+      [`other_CF_Authorization=${token}`, false],
+    ] as const) {
+      Object.assign(visit, { isPreview: true, headers: new Headers({ cookie }) })
+      expect(await isShown()).toEqual([isVisible, isVisible])
+    }
+  })
 })
 
 describe('the page of an event', () => {

@@ -1,5 +1,19 @@
 import { isCurrent, parseJwt } from './jwt'
 
+const HEADER = 'cf-access-jwt-assertion'
+const COOKIE = /(?:^|;\s*)CF_Authorization=([^;]+)/
+
+/**
+ * Access adds its header only where it stands. On an open page the same token is in its cookie. Not for the admin panel and
+ * the API: there a request without the header has come around Access.
+ */
+export function withAccessCookie(headers: Headers): Headers {
+  const complete = new Headers(headers)
+  const [, token] = COOKIE.exec(headers.get('cookie') ?? '') ?? []
+  if (token && !headers.has(HEADER)) complete.set(HEADER, token)
+  return complete
+}
+
 /** The person whom Cloudflare Access let in, see docs/security.md. */
 export interface AccessIdentity {
   email: string
@@ -65,7 +79,7 @@ async function findKey(teamDomain: string, kid: string): Promise<CryptoKey | und
 
 export async function getAccessIdentity(headers: Headers): Promise<AccessIdentity | undefined> {
   const { ZERO_TRUST_TEAM_DOMAIN: teamDomain, ZERO_TRUST_AUD: audience } = process.env
-  const token = parseJwt(headers.get('cf-access-jwt-assertion'))
+  const token = parseJwt(headers.get(HEADER))
   if (!teamDomain || !audience || !token) return undefined
 
   const { header, claims, signed, signature } = token

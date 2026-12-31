@@ -7,7 +7,7 @@ import { deleteExpiredRequests } from './src/lib/requests/delete-expired'
 import { leadToMainAddress } from './src/lib/main-address'
 import { notifyAboutRest, remindAboutWaiting } from './src/lib/requests/notifications'
 import { hasAccount } from './src/security/accounts'
-import { getAccessIdentity } from './src/security/cloudflare-access'
+import { getAccessIdentity, withAccessCookie } from './src/security/cloudflare-access'
 import { guard } from './src/security/guard'
 import { limitMissingPages } from './src/security/missing-pages'
 
@@ -32,9 +32,9 @@ const worker: ExportedHandler<CloudflareEnv> = {
     const redirect = leadToMainAddress(request.url, env.SERVER_URL)
     if (redirect) return redirect
 
-    const isSignedIn = async () => (await getAccessIdentity(request.headers)) !== undefined
+    const isSignedIn = async (headers: Headers) => (await getAccessIdentity(headers)) !== undefined
     const refusal = await guard(request, {
-      isSignedIn,
+      isSignedIn: () => isSignedIn(request.headers),
       hasAccount: () => hasAccount(env.D1, request.headers),
     })
     if (refusal) return refusal
@@ -42,7 +42,7 @@ const worker: ExportedHandler<CloudflareEnv> = {
     const answer = limitMissingPages({
       request,
       limiter: env.MISSING_PAGES_LIMITER,
-      isSignedIn,
+      isSignedIn: () => isSignedIn(withAccessCookie(request.headers)),
       open: async () => app.fetch(request, env, ctx),
     })
     // Somebody who hangs up in the middle is counted, too.

@@ -32,6 +32,10 @@ account with the same email. Someone who passes Access without an account sees a
 explanation, and through the API only what the site is going to show to everybody: published pages and
 uploaded files. Drafts, versions, requests and accounts stay closed.
 
+Access names the person in a header of the request, `Cf-Access-Jwt-Assertion`. The admin panel and the API accept
+nothing else. A cookie with the same token goes to every page of the domain. Access does not have to stand before the pages of
+the site, so two things there read the cookie: the [preview of drafts](preview.md) and the limit for invented addresses.
+
 | Role                    | Content and files | Requests           | Accounts       |
 | ----------------------- | ----------------- | ------------------ | -------------- |
 | Administrator (`admin`) | Yes               | Read, mark, delete | Yes            |

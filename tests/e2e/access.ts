@@ -24,5 +24,11 @@ export const changeHeaders = async (
   origin: String(baseURL),
 })
 
+/** What a page of the site gets from a signed-in person: Access does not stand before it and adds no header. */
+export const accessCookie = async (request: APIRequestContext, email = admin.email) => ({
+  name: 'CF_Authorization',
+  value: (await accessHeaders(request, email))['cf-access-jwt-assertion'] ?? '',
+})
+
 export const signIn = async (browser: Page | BrowserContext, email = admin.email): Promise<void> =>
   browser.setExtraHTTPHeaders(await accessHeaders(browser.request, email))

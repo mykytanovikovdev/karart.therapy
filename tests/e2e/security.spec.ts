@@ -3,7 +3,7 @@ import { MAX_ANONYMOUS_BODY, MAX_EDITOR_BODY } from '@/security/limits'
 
 import { admin } from '../fixtures'
 
-import { accessHeaders, changeHeaders } from './access'
+import { accessCookie, accessHeaders, changeHeaders } from './access'
 import { sentMessages } from './telegram'
 import { expect, test } from './visitor'
 
@@ -38,6 +38,14 @@ test('a forged identity is refused', async ({ request }) => {
     expect((await request.get('/api/users', { headers })).status()).toBe(403)
   }
   expect((await request.get('/api/users', { headers: real })).status()).toBe(200)
+})
+
+test('the cookie of Access opens neither the admin panel nor the API', async ({ request }) => {
+  const { name, value } = await accessCookie(request)
+  const headers = { cookie: `${name}=${value}` }
+  for (const path of ['/admin', '/api/users/me', '/api/preview/on?path=/']) {
+    expect((await request.get(path, { headers, maxRedirects: 0 })).status(), path).toBe(403)
+  }
 })
 
 test('a sign-in is reported in Telegram', async ({ request, baseURL }) => {
@@ -133,5 +141,9 @@ for (const [name, headers] of [
     expect((await request.get('/methods/invented', { headers: neighbour })).status()).toBe(404)
     const signedIn = await accessHeaders(request, admin.email)
     expect((await request.get('/admin', { headers: signedIn })).status()).toBe(200)
+    const { name, value } = await accessCookie(request)
+    const cookie = `${name}=${value}`
+    expect((await request.get('/methods/invented')).status()).toBe(429)
+    expect((await request.get('/methods/invented', { headers: { cookie } })).status()).toBe(404)
   })
 }
