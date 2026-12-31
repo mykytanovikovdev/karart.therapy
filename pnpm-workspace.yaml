@@ -13,6 +13,9 @@ allowBuilds:
 overrides:
   # The code editor field of the admin panel pins a version with known bypasses.
   monaco-editor>dompurify: 3.5.0
+  # Local emulator of Wrangler. Remove both when an update of Wrangler and OpenNext brings these versions.
+  miniflare>ws: 8.23.4
+  glob>minimatch: 11.0.31
 
 auditConfig:
   # happy-dom comes with @lexical/headless, which needs it only to parse HTML on the server. The
