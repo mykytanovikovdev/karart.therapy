@@ -74,8 +74,13 @@ src/
   collections/         lists (services, methods, events), requests, files and accounts
   globals/             pages of the site, one global for each
   fields/              building blocks of both
-  content/             interface strings, our own and corrected ones of Payload
-  lib/cloudflare.ts    access to D1, R2 and Images in every environment
+  content/             interface strings by area, and corrected ones of Payload
+  lib/requests/        the way of a request: the form, limits, messages, the letter, deletion
+  lib/events/          dates, booking and stories of events
+  lib/search/          titles, structured data and links for search engines
+  lib/admin/           the editor, links between the site and the panel, cleaning of photos
+  lib/backup/          the nightly copy and the restore, see docs/backup.md
+  lib/                 what the rest shares: content, addresses, the page cache, typography
   migrations/          database schema history
   security/            request guard, limits and security headers, see docs/security.md
   payload.config.ts

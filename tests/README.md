@@ -51,4 +51,4 @@ all migrations to it, so tests never touch development data and also check the m
 - **Limits count by address.** [visitor.ts](e2e/visitor.ts) gives every browser test an address of its own: import `test` from
   there and not from Playwright.
 
-Last reviewed: 2026-12-30
+Last reviewed: 2026-12-31

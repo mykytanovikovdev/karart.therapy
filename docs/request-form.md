@@ -21,7 +21,8 @@ form → guard → 3 a minute from one address → trap → fields → Turnstile
 | Limits per day | [limits.ts](../src/security/limits.ts)                        | One address that would use up the limit of all, and a flood from many |
 
 The cheap checks go first: Turnstile costs a request to Cloudflare, and the last step a query to the database.
-The order is in [route.ts](<../src/app/(site)/booking/send/route.ts>).
+The order is in [route.ts](<../src/app/(site)/booking/send/route.ts>), and the last step, with the limits of the day, in
+[accept.ts](../src/lib/requests/accept.ts).
 
 The browser runs the same rules for the fields before it sends anything.
 
@@ -111,10 +112,10 @@ condition: a request that arrived a moment ago would go too, and nobody has seen
 
 ## How to change it safely
 
-- A new field needs a rule in `request-form.ts`, a field in [Requests.ts](../src/collections/Requests.ts) and a
+- A new field needs a rule in [form.ts](../src/lib/requests/form.ts), a field in [Requests.ts](../src/collections/Requests.ts) and a
   migration.
 - A new domain has to be added to the widget in the Cloudflare dashboard (Turnstile → the widget → Hostnames) and to
   `SERVER_URL`. Without either every request is refused.
 - `pnpm dev` uses the [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) of Cloudflare.
 
-Last reviewed: 2026-12-30
+Last reviewed: 2026-12-31
