@@ -9,7 +9,8 @@ updates:
     commit-message:
       prefix: build
   - package-ecosystem: github-actions
-    directory: /
+    # `/` means only .github/workflows
+    directories: ['/', '/.github/actions/*']
     schedule:
       interval: monthly
     commit-message:
