@@ -45,6 +45,11 @@ of recycled paper: [Paper002](https://ambientcg.com/view?id=Paper002) and
 - **Backgrounds** are seamless tiles, the mixin `paper` in [\_mixins.scss](../src/styles/_mixins.scss). There are two,
   a light and a dark one. Other colors are the same paper: the browser subtracts a color from it with
   `background-blend-mode: difference`, and the grain stays exactly the same. A page loads one picture instead of three or four.
+- **The grain is there from the first frame.** Styles come before pictures, so the page used to be plain for the first
+  100–200 ms, and for a frame or two even from the cache, while a big tile is decoded. Now a seamless piece of the same
+  tile, 96 px wide, is a part of the styles ([\_grain.scss](../src/styles/_grain.scss)) and lies under every tile. It
+  weighs 2.5 KB, and more would delay the first frame on a slow network. A smaller copy of the whole tile does not
+  work: the grain disappears in it.
 - **Phones get a smaller piece** of the tile with the same number of pixels per centimeter, not a compressed one: the
   grain is so faint that a stronger compression erases it.
 - **The paper of the footer** waits until the reader comes near (`content-visibility`).
@@ -54,11 +59,13 @@ of recycled paper: [Paper002](https://ambientcg.com/view?id=Paper002) and
   the width of the screen, so the composition is the same everywhere. Every direction has paper of its own color:
   [materials.ts](../src/components/method/materials.ts).
 - **The shape of a sheet is in the styles, too**: `tears.module.scss` next to every list of
-  sheets has the torn lines as a `clip-path` and the average color. The background of a section ends with a straight line, and only
+  sheets has the torn lines as a `clip-path` and the color to subtract from the grain. The background of a section ends with a straight line, and only
   the sheet covers it. A picture is never there in the first frame: even from the cache it still has to be decoded,
   so the straight line used to flash on every other page. A preload does not help against that, a shape in the styles
   does. The picture adds the fibres and the shadow. The shape lies up to three pixels inside the paper, so it does not
   look out.
+- **The sheets of the prices** are cut by a mask, and without it there is no paper at all. Their outline is in the
+  styles for the same reason: [\_outlines.scss](../src/components/prices/_outlines.scss).
 - **Torn photos** are cut in the browser by [TornPhoto](../src/components/site/TornPhoto.tsx). A mask gives the
   shape, and a frame over the photo has the fibrous rim and the shadow, so any uploaded photo gets a torn edge.
 - **WebP and not AVIF:** Chrome shifts the colors of AVIF slightly, and the edge of a sheet becomes
@@ -71,14 +78,15 @@ new color from the average color of the tile, not from the token of the page: We
 
 ### How to change a torn sheet
 
-The files `tears.module.scss` are traced from the transparency of the pictures. After a change of a picture trace it again, or
-the test of the shape fails.
+The files `tears.module.scss` and `_outlines.scss` are traced from the transparency of the pictures. After a change of a
+picture trace it again, or the test of the shape fails.
 
 ## How it is tested
 
 [images.spec.ts](../tests/e2e/images.spec.ts) asks the built Worker for sizes, formats, deleted and
 replaced photos, documents and made-up addresses. [content.test.ts](../tests/int/content.test.ts) covers
 the refusal to delete a photo in use. [paper.spec.ts](../tests/e2e/paper.spec.ts) checks that a page
-loads one background, and that every torn sheet has its shape before the picture and exactly under it.
+loads one background, that paper has its grain and color before the pictures come, and that every torn sheet has its
+shape before the picture and exactly under it.
 
 Last reviewed: 2026-12-31

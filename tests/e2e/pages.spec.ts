@@ -196,8 +196,8 @@ test('the paper that prices load in advance is the paper that they use', async (
     .locator('main section > div')
     .first()
     .evaluate((sheet) => {
-      const { maskImage, backgroundImage } = getComputedStyle(sheet, '::before')
-      return [...(maskImage + backgroundImage).matchAll(/url\("(.+?)"\)/g)].map(
+      const { maskImage, backgroundImage } = getComputedStyle(sheet, '::after')
+      return [...(maskImage + backgroundImage).matchAll(/url\("(http.+?)"\)/g)].map(
         ([, address]) => address,
       )
     })

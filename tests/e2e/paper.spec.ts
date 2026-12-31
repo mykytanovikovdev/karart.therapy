@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test'
+
 import { renewSite } from './renew-site'
 import { expect, test } from './visitor'
 
@@ -23,6 +25,93 @@ test('all colors of paper are one picture, and the dark one waits for the footer
   await expect.poll(() => [...tiles]).toEqual([`tile-light${size}`, `tile-dark${size}`])
 })
 
+/** Every kind of paper on the page as an empty square, seven in a row: the average color and the range of the grain. */
+async function lookAtPapers(page: Page) {
+  const count = await page.evaluate(() => {
+    const papers = new Set<string>()
+    for (const element of document.querySelectorAll('body, body *')) {
+      for (const pseudo of [null, '::before', '::after']) {
+        const style = getComputedStyle(element, pseudo)
+        if (style.backgroundImage.includes('data:image/webp')) {
+          papers.add(
+            `background-image: ${style.backgroundImage}; background-size: ${style.backgroundSize};` +
+              `background-blend-mode: ${style.backgroundBlendMode}`,
+          )
+        }
+      }
+    }
+    const board = document.createElement('div')
+    board.style.cssText = 'position: fixed; inset: 0; z-index: 1000; background: #fff'
+    for (const [index, paper] of [...papers].entries()) {
+      const square = document.createElement('div')
+      square.style.cssText = `position: absolute; left: ${(index % 7) * 50}px; top: ${Math.floor(index / 7) * 50}px; width: 50px; height: 50px; ${paper}`
+      board.appendChild(square)
+    }
+    document.body.appendChild(board)
+    return papers.size
+  })
+  const clip = { x: 0, y: 0, width: 350, height: 350 }
+  const picture = (await page.screenshot({ clip })).toString('base64')
+  return page.evaluate(
+    async ([source, amount]) => {
+      const image = new Image()
+      image.src = `data:image/png;base64,${source}`
+      await image.decode()
+      const size = image.naturalWidth / 7
+      const canvas = new OffscreenCanvas(size * 7, size * 7)
+      const context = canvas.getContext('2d')
+      context?.drawImage(image, 0, 0)
+      return Array.from({ length: amount }, (_, index) => {
+        const corner = [(index % 7) * size, Math.floor(index / 7) * size] as const
+        const pixels = context?.getImageData(...corner, size, size).data ?? []
+        const [red, green, blue] = [0, 1, 2].map((channel) =>
+          [...pixels].filter((_value, at) => at % 4 === channel),
+        ) as [number[], number[], number[]]
+        const average = (values: number[]) =>
+          values.reduce((sum, value) => sum + value, 0) / values.length
+        return {
+          color: [average(red), average(green), average(blue)],
+          grain: Math.max(...green) - Math.min(...green),
+        }
+      })
+    },
+    [picture, count] as const,
+  )
+}
+
+test('paper has its grain and color before the pictures come', async ({ page }) => {
+  for (const path of ['/', '/methods/cards', '/prices']) {
+    await page.route(/\.webp$/, (route) => route.abort())
+    await page.goto(path)
+    const before = await lookAtPapers(page)
+    await page.unroute(/\.webp$/)
+    await page.goto(path, { waitUntil: 'networkidle' })
+    const after = await lookAtPapers(page)
+
+    expect(before.length).toBeGreaterThan(2)
+    expect(after).toHaveLength(before.length)
+    for (const [index, { color, grain }] of before.entries()) {
+      expect(grain).toBeGreaterThan(4)
+      const shifts = color.map((level, channel) => level - (after[index]?.color[channel] ?? 0))
+      expect(Math.max(...shifts.map(Math.abs))).toBeLessThan(2)
+    }
+  }
+})
+
+test('the sheets of the prices have their outline before the mask comes', async ({ page }) => {
+  await page.route(/\.webp$/, (route) => route.abort())
+  await page.goto('/prices')
+  const outlines = await page
+    .locator('main section > div:first-child')
+    .evaluateAll((papers) => papers.map((paper) => getComputedStyle(paper, '::before').clipPath))
+  expect(outlines.filter((outline) => outline.split(',').length > 20)).toHaveLength(2)
+})
+
+test('the space past the ends of the page has the color of the paper', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(251, 249, 244)')
+})
+
 test.describe('a torn sheet', () => {
   const pages = ['/', '/art-therapy', '/methods/clay']
 
@@ -32,14 +121,14 @@ test.describe('a torn sheet', () => {
       await page.goto(path)
       const sheets = await page.locator('picture:visible').evaluateAll((pictures) =>
         pictures.map((picture) => {
-          const { clipPath, backgroundColor } = getComputedStyle(picture, '::before')
-          return { points: clipPath.split(',').length, backgroundColor }
+          const { clipPath, backgroundImage } = getComputedStyle(picture, '::before')
+          return { points: clipPath.split(',').length, backgroundImage }
         }),
       )
       expect(sheets.length).toBeGreaterThan(2)
-      for (const { points, backgroundColor } of sheets) {
+      for (const { points, backgroundImage } of sheets) {
         expect(points).toBeGreaterThan(20)
-        expect(backgroundColor).toMatch(/^rgb\(/)
+        expect(backgroundImage).toContain('data:image/webp')
       }
     }
   })

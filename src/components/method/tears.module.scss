@@ -25,15 +25,15 @@
 }
 
 .cardsEnd {
-  --paper: rgb(74 101 84);
+  --difference: rgb(177 149 159);
 }
 
 .cardsStart {
-  --paper: rgb(250 249 243);
+  --difference: rgb(1 1 0);
 }
 
 .clayEnd {
-  --paper: rgb(209 185 154);
+  --difference: rgb(42 65 89);
 }
 
 .clayStart,
@@ -41,21 +41,21 @@
 .paintStart,
 .photoStart,
 .sandStart {
-  --paper: rgb(251 249 243);
+  --difference: rgb(0 1 0);
 }
 
 .clothEnd {
-  --paper: rgb(187 198 183);
+  --difference: rgb(64 52 60);
 }
 
 .paintEnd {
-  --paper: rgb(197 202 171);
+  --difference: rgb(54 48 72);
 }
 
 .photoEnd {
-  --paper: rgb(219 204 180);
+  --difference: rgb(32 46 63);
 }
 
 .sandEnd {
-  --paper: rgb(230 212 169);
+  --difference: rgb(21 38 74);
 }

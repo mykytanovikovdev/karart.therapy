@@ -34,39 +34,40 @@ $differences: (
   'footer': rgb(22 29 24),
 );
 
-@function layers($difference, $tile) {
-  @return if($difference, (linear-gradient($difference, $difference), $tile), $tile);
-}
+/* Between the light tile and the dark one. */
+$dark: rgb(182 153 163);
+$grain-size: 96px;
 
 /*
+ * The first layer is the upper one, and the grain at the bottom shows until the tile comes: it is a part of the styles.
  * The tile is shown at less than half of its size, so the fibres stay sharp on a retina screen. That of a phone is
  * a smaller piece of the same paper: it repeats more often, but not across a narrow screen.
  */
 @mixin paper($name: 'page') {
   $is-dark: list.index('cards' 'footer', $name);
   $difference: map.get($differences, $name);
+  $over: if($difference, linear-gradient($difference, $difference), null);
+  $under: if($is-dark, linear-gradient($dark, $dark), null);
 
+  /* Hidden by the paper, but browsers fill the space past the ends of the page with it. */
   background-color: if($is-dark, #44604f, var(--page));
-  background-image: layers(
-    $difference,
+  background-image:
+    $over,
     if(
       $is-dark,
       url('../assets/paper/tile-dark-phone.webp'),
       url('../assets/paper/tile-light-phone.webp')
-    )
-  );
-  background-size: 400px;
-
-  @if $difference {
-    background-blend-mode: difference, normal;
-  }
+    ),
+    $under, var(--grain);
+  background-size: if($over, auto, null), 400px, if($under, auto, null), $grain-size;
+  background-blend-mode: if($over, difference, null), normal, if($under, difference, null), normal;
 
   @include tablet {
-    background-image: layers(
-      $difference,
-      if($is-dark, url('../assets/paper/tile-dark.webp'), url('../assets/paper/tile-light.webp'))
-    );
-    background-size: 640px;
+    background-image:
+      $over,
+      if($is-dark, url('../assets/paper/tile-dark.webp'), url('../assets/paper/tile-light.webp')),
+      $under, var(--grain);
+    background-size: if($over, auto, null), 640px, if($under, auto, null), $grain-size;
   }
 }
 
