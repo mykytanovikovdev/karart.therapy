@@ -7,6 +7,8 @@ const CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
 /** The technical address, with or without the final dot that DNS allows. */
 const TECHNICAL_HOST = /\.workers\.dev\.?$/
+/** Only the schedule of worker.ts calls it, and goes around the guard. It renews every page of the site. */
+const INTERNAL_PATH = '/api/renew-site'
 const PUBLIC_FILE = /^\/api\/(media|documents)\/file\/[^/]+$/
 
 function reject(status: number, message: string): Response {
@@ -52,6 +54,9 @@ export async function guard(
   const url = new URL(request.url)
   const path = normalizePath(url.pathname)
   if (path === undefined) return reject(400, 'Bad request.')
+
+  // For everybody: Access may let in a person who has no account.
+  if (isInside(path, INTERNAL_PATH)) return reject(404, 'Not found.')
 
   const signedIn = await isSignedIn()
   if (!signedIn && !isPublic(method, url.hostname, path)) {
