@@ -1,5 +1,26 @@
 import { isCurrent, parseJwt } from './jwt'
 
+const HEADER = 'cf-access-jwt-assertion'
+const COOKIE = /(?:^|;\s*)CF_Authorization=([^;]+)/
+
+/**
+ * Access adds its header only where it stands. On an open page the same token is in its cookie. Not for the admin panel and
+ * the API: there a request without the header has come around Access.
+ */
+export function withAccessCookie(headers: Headers): Headers {
+  const complete = new Headers(headers)
+  const [, token] = COOKIE.exec(headers.get('cookie') ?? '') ?? []
+  if (token && !headers.has(HEADER)) complete.set(HEADER, token)
+  return complete
+}
+
+/** The person whom Cloudflare Access let in, see docs/security.md. */
+export interface AccessIdentity {
+  email: string
+  signedInAt: Date
+  country: unknown
+}
+
 interface CachedKeys {
   keys: Map<string, CryptoKey>
   loadedAt: number
@@ -56,10 +77,9 @@ async function findKey(teamDomain: string, kid: string): Promise<CryptoKey | und
   }
 }
 
-/** Email of the person whom Cloudflare Access let in, see docs/security.md. */
-export async function getAccessEmail(headers: Headers): Promise<string | undefined> {
+export async function getAccessIdentity(headers: Headers): Promise<AccessIdentity | undefined> {
   const { ZERO_TRUST_TEAM_DOMAIN: teamDomain, ZERO_TRUST_AUD: audience } = process.env
-  const token = parseJwt(headers.get('cf-access-jwt-assertion'))
+  const token = parseJwt(headers.get(HEADER))
   if (!teamDomain || !audience || !token) return undefined
 
   const { header, claims, signed, signature } = token
@@ -69,5 +89,8 @@ export async function getAccessEmail(headers: Headers): Promise<string | undefin
 
   const key = await findKey(teamDomain, header.kid)
   if (!key || !(await crypto.subtle.verify(ALGORITHM, key, signature, signed))) return undefined
-  return typeof claims.email === 'string' ? claims.email.toLowerCase() : undefined
+
+  const { email, iat, country } = claims
+  if (typeof email !== 'string' || typeof iat !== 'number') return undefined
+  return { email: email.toLowerCase(), signedInAt: new Date(iat * 1000), country }
 }

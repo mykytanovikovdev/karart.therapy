@@ -7,8 +7,8 @@
   // global_fetch_strictly_public: fetch() goes through the public internet, never straight
   // to an origin server of the same zone.
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  // The technical address stays behind Cloudflare Access. The domain is attached apart: docs/deployment.md
-  "workers_dev": true,
+  // The site answers only on its domain, which is attached apart: docs/deployment.md
+  "workers_dev": false,
   "preview_urls": false,
   "vars": {
     // Public origin of the site, no trailing slash. A local .env overrides it.
@@ -16,7 +16,7 @@
     // The binding EMAIL below takes letters only from this address
     "LETTERS_FROM": "hello@novikovakaryna.com",
     "ZERO_TRUST_TEAM_DOMAIN": "https://plain-frog-8671.cloudflareaccess.com",
-    // Audience tag of the Access application. While it is empty, *.workers.dev is closed to all.
+    // Audience tag of the Access application. While it is empty, the admin panel is closed to all.
     "ZERO_TRUST_AUD": "4062c48f6f14e3c50e6bd10f99f80314b85514d6e8f09672a5ba3cf7a435eb31",
   },
   // A deploy fails while one of these is not set in Cloudflare

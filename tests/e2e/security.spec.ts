@@ -3,7 +3,8 @@ import { MAX_ANONYMOUS_BODY, MAX_EDITOR_BODY } from '@/security/limits'
 
 import { admin } from '../fixtures'
 
-import { accessHeaders } from './access'
+import { accessCookie, accessHeaders, changeHeaders } from './access'
+import { sentMessages } from './telegram'
 import { expect, test } from './visitor'
 
 test('visitors cannot open the admin panel or the API', async ({ request }) => {
@@ -39,6 +40,31 @@ test('a forged identity is refused', async ({ request }) => {
   expect((await request.get('/api/users', { headers: real })).status()).toBe(200)
 })
 
+test('the cookie of Access opens neither the admin panel nor the API', async ({ request }) => {
+  const { name, value } = await accessCookie(request)
+  const headers = { cookie: `${name}=${value}` }
+  for (const path of ['/admin', '/api/users/me', '/api/preview/on?path=/']) {
+    expect((await request.get(path, { headers, maxRedirects: 0 })).status(), path).toBe(403)
+  }
+})
+
+test('a sign-in is reported in Telegram', async ({ request, baseURL }) => {
+  const email = 'newcomer@example.com'
+  const data = { email, role: 'editor' }
+  const created = await request.post('/api/users', {
+    data,
+    headers: await changeHeaders(request, baseURL),
+  })
+  expect(created.ok()).toBe(true)
+
+  const headers = { ...(await accessHeaders(request, email)), 'user-agent': 'Windows NT 10.0' }
+  expect((await request.get('/api/users/me', { headers })).ok()).toBe(true)
+  const start = `Вход в админку сайта: ${email}\nУстройство: Windows\nСтрана: Грузия\n`
+  const isReported = async () =>
+    (await sentMessages(request)).some(({ text }) => text.startsWith(start))
+  await expect.poll(isReported).toBe(true)
+})
+
 test('another site cannot make changes for a signed-in person', async ({ request }) => {
   const headers = await accessHeaders(request, admin.email)
   const data = { email: 'intruder@example.com', role: 'admin' }
@@ -67,6 +93,8 @@ test('large requests are turned away', async ({ request, baseURL }) => {
 
   const forVisitors = { data: data(MAX_ANONYMOUS_BODY + 1), headers }
   expect(await post(SEND_REQUEST_PATH, forVisitors)).toBe(413)
+  const stranger = { ...headers, ...(await accessHeaders(request, 'stranger@example.com')) }
+  expect(await post('/api/media', { ...forVisitors, headers: stranger })).toBe(413)
   const forEditors = { data: data(MAX_EDITOR_BODY + 1), headers: signedIn }
   expect(await post('/api/media', forEditors)).toBe(413)
 })
@@ -81,7 +109,7 @@ test('pages carry security headers', async ({ request }) => {
       'content-security-policy': expect.stringMatching(
         /default-src 'self'.*frame-ancestors 'none'/,
       ),
-      'strict-transport-security': expect.any(String),
+      'strict-transport-security': 'max-age=31536000; includeSubDomains',
       'x-content-type-options': 'nosniff',
     })
     expect(response.headers()['content-security-policy']).not.toContain('unsafe-eval')
@@ -113,5 +141,9 @@ for (const [name, headers] of [
     expect((await request.get('/methods/invented', { headers: neighbour })).status()).toBe(404)
     const signedIn = await accessHeaders(request, admin.email)
     expect((await request.get('/admin', { headers: signedIn })).status()).toBe(200)
+    const { name, value } = await accessCookie(request)
+    const cookie = `${name}=${value}`
+    expect((await request.get('/methods/invented')).status()).toBe(429)
+    expect((await request.get('/methods/invented', { headers: { cookie } })).status()).toBe(404)
   })
 }

@@ -5,8 +5,6 @@ import { MAX_ANONYMOUS_BODY, MAX_EDITOR_BODY } from './limits'
 const READING_METHODS = new Set(['GET', 'HEAD', 'OPTIONS'])
 const CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
 
-/** The technical address, with or without the final dot that DNS allows. */
-const TECHNICAL_HOST = /\.workers\.dev\.?$/
 /** Only the schedule of worker.ts calls it, and goes around the guard. It renews every page of the site. */
 const INTERNAL_PATH = '/api/renew-site'
 const PUBLIC_FILE = /^\/api\/(media|documents)\/file\/[^/]+$/
@@ -30,10 +28,16 @@ function normalizePath(pathname: string): string | undefined {
 
 const isInside = (path: string, root: string) => path === root || path.startsWith(`${root}/`)
 
-function isPublic(method: string, hostname: string, path: string): boolean {
-  if (TECHNICAL_HOST.test(hostname) || isInside(path, '/admin')) return false
+function isPublic(method: string, path: string): boolean {
+  if (isInside(path, '/admin')) return false
   if (!READING_METHODS.has(method)) return method === 'POST' && path === SEND_REQUEST_PATH
   return !isInside(path, '/api') || PUBLIC_FILE.test(path)
+}
+
+interface Sender {
+  /** Through Cloudflare Access, with or without an account. */
+  isSignedIn: () => Promise<boolean>
+  hasAccount: () => Promise<boolean>
 }
 
 /**
@@ -42,7 +46,7 @@ function isPublic(method: string, hostname: string, path: string): boolean {
  */
 export async function guard(
   request: Request,
-  isSignedIn: () => Promise<boolean>,
+  { isSignedIn, hasAccount }: Sender,
 ): Promise<Response | undefined> {
   const { method } = request
   const isChange = CHANGING_METHODS.has(method)
@@ -58,8 +62,7 @@ export async function guard(
   // For everybody: Access may let in a person who has no account.
   if (isInside(path, INTERNAL_PATH)) return reject(404, 'Not found.')
 
-  const signedIn = await isSignedIn()
-  if (!signedIn && !isPublic(method, url.hostname, path)) {
+  if (!isPublic(method, path) && !(await isSignedIn())) {
     return reject(403, 'You are not allowed to perform this action.')
   }
 
@@ -76,7 +79,7 @@ export async function guard(
     // Browsers always send the length. Without it the size is unknown until the body is read.
     const length = Number(request.headers.get('content-length') ?? Number.NaN)
     if (!Number.isInteger(length) || length < 0) return reject(411, 'Content-Length is required.')
-    if (length > (signedIn ? MAX_EDITOR_BODY : MAX_ANONYMOUS_BODY)) {
+    if (length > MAX_EDITOR_BODY || (length > MAX_ANONYMOUS_BODY && !(await hasAccount()))) {
       return reject(413, 'The request is too large.')
     }
   }

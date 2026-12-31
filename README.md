@@ -156,11 +156,6 @@ the application. See [docs/security.md](docs/security.md). How requests of visit
 [docs/letter.md](docs/letter.md). What search engines and links in chats get:
 [docs/search.md](docs/search.md).
 
-## Search engines
-
-Every response on `*.workers.dev` carries `X-Robots-Tag: noindex`, so the technical address never
-competes with the real domain. The rule depends on the host name and needs no change at launch.
-
 ## Licence
 
 The code is public to be read: it shows how the site is built. All rights are reserved, and it is not an open source

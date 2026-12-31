@@ -35,7 +35,7 @@ function toText(field: Field, value: AnswerValue, i18n: I18nClient): ReactNode {
   }
 }
 
-/** What a visitor has sent reads like a letter: a locked input is pale and looks editable. */
+/** What nobody can change, like the words of a visitor, reads like a letter: a locked input is pale and looks editable. */
 export function Answer({ field, data, i18n }: ServerFieldBase) {
   if (!('name' in field && 'label' in field)) return null
   const text = toText(field, data[field.name] as AnswerValue, i18n)

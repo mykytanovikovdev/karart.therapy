@@ -44,11 +44,11 @@ publication](page-cache.md) renews both.
 
 [publishing.spec.ts](../tests/e2e/publishing.spec.ts), [addresses.spec.ts](../tests/e2e/addresses.spec.ts) and
 [events.spec.ts](../tests/e2e/events.spec.ts): the list follows a publication, events that are over are not in it, pictures and
-icons open, `*.workers.dev` is not indexed.
+icons open.
 
 ## How to change it safely
 
 A new kind of page needs its metadata, breadcrumbs and a line in the list. Addresses must not change after the site is
 open: every link and every place in the results is tied to them.
 
-Last reviewed: 2026-12-30
+Last reviewed: 2026-12-31

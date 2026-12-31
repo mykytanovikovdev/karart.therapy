@@ -1,12 +1,12 @@
 import { expect, it } from 'vitest'
 
-import { leaveWww } from '@/lib/main-address'
+import { leadToMainAddress } from '@/lib/main-address'
 
 const SITE = 'https://example.com'
-const target = (address: string) => leaveWww(address, SITE)?.headers.get('location')
+const target = (address: string) => leadToMainAddress(address, SITE)?.headers.get('location')
 
 it('www leads to the same page of the site', () => {
-  expect(leaveWww('https://www.example.com/', SITE)?.status).toBe(301)
+  expect(leadToMainAddress('https://www.example.com/', SITE)?.status).toBe(301)
   expect(target('http://www.example.com/booking/1?a=b')).toBe('https://example.com/booking/1?a=b')
 })
 
@@ -16,13 +16,13 @@ it('www never leads to another site', () => {
   }
 })
 
+it('an unencrypted connection leads to the same page of the site', () => {
+  expect(target('http://example.com/booking?a=b')).toBe('https://example.com/booking?a=b')
+  expect(leadToMainAddress('http://localhost:3000/', 'http://localhost:3000')).toBeUndefined()
+})
+
 it('other addresses stay', () => {
-  for (const host of [
-    'example.com',
-    'www.example.com.evil.com',
-    'wwwxexample.com',
-    'a.workers.dev',
-  ]) {
-    expect(leaveWww(`https://${host}/`, SITE)).toBeUndefined()
+  for (const host of ['example.com', 'www.example.com.evil.com', 'wwwxexample.com']) {
+    expect(leadToMainAddress(`https://${host}/`, SITE)).toBeUndefined()
   }
 })

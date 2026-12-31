@@ -1,12 +1,17 @@
 import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { getCloudflare } from '@/lib/cloudflare'
+import { sendMessage } from '@/lib/telegram'
 import type { User } from '@/payload-types'
+import { hasAccount } from '@/security/accounts'
 
-import { createIssuer } from '../access-token'
+import { createIssuer, type TokenOptions } from '../access-token'
 import * as accounts from '../fixtures'
 import { photoFromPhone } from '../photo-from-phone'
+
+vi.mock('@/lib/telegram', () => ({ hasBot: () => true, sendMessage: vi.fn() }))
 
 const { png } = accounts
 const file = { data: png, mimetype: 'image/png', name: 'pixel.png', size: png.length }
@@ -71,27 +76,97 @@ describe('accounts', () => {
 
 describe('sign-in', () => {
   const team = { issuer: 'https://team.cloudflareaccess.com', audience: 'our-application' }
+  const messages = vi.mocked(sendMessage)
+  let issuer: Awaited<ReturnType<typeof createIssuer>>
+
+  beforeAll(async () => {
+    issuer = await createIssuer()
+  })
+
+  beforeEach(() => {
+    messages.mockReset().mockResolvedValue(true)
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json(issuer.certs)))
+    vi.stubEnv('ZERO_TRUST_TEAM_DOMAIN', team.issuer)
+    vi.stubEnv('ZERO_TRUST_AUD', team.audience)
+  })
 
   afterEach(() => {
     vi.unstubAllGlobals()
     vi.unstubAllEnvs()
   })
 
+  const present = async (options: Partial<TokenOptions>, userAgent = '') =>
+    new Headers({
+      'cf-access-jwt-assertion': await issuer.sign({ ...team, ...options }),
+      'user-agent': userAgent,
+    })
+
   it('finds the account of the person whom Cloudflare Access let in', async () => {
-    const issuer = await createIssuer()
-    vi.stubGlobal('fetch', () => Promise.resolve(Response.json(issuer.certs)))
-    vi.stubEnv('ZERO_TRUST_TEAM_DOMAIN', team.issuer)
-    vi.stubEnv('ZERO_TRUST_AUD', team.audience)
-    const signIn = async (email: string, audience = team.audience) => {
-      const token = await issuer.sign({ ...team, audience, email })
-      const headers = new Headers({ 'cf-access-jwt-assertion': token })
-      return (await payload.auth({ headers })).user
-    }
+    const signIn = async (email: string, audience = team.audience) =>
+      (await payload.auth({ headers: await present({ email, audience }) })).user
 
     expect(await signIn('Editor@Example.com')).toMatchObject({ id: editor.id, role: 'editor' })
     expect(await signIn('stranger@example.com')).toBeNull()
     expect(await signIn(editor.email, 'another-application')).toBeNull()
     expect((await payload.auth({ headers: new Headers() })).user).toBeNull()
+  })
+
+  it('is reported once, however many requests come with it', async () => {
+    const email = 'newcomer@example.com'
+    const { id } = await payload.create({
+      collection: 'users',
+      data: { ...accounts.editor, email },
+    })
+    const reports = () =>
+      messages.mock.calls.map(([{ text }]) => text).filter((text) => text.includes(email))
+    const at = (time: string) => new Date(`2026-01-01T${time}.000Z`)
+    const iPhone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 20_1 like Mac OS X)'
+    const open = async (options: Partial<TokenOptions>, userAgent?: string) => {
+      const headers = await present({ email, ...options }, userAgent)
+      await Promise.all([1, 2, 3].map(() => payload.auth({ headers })))
+    }
+
+    await open({ signedInAt: at('10:00:00'), country: 'GE' }, iPhone)
+    await vi.waitFor(() => {
+      expect(reports()).toHaveLength(1)
+    })
+    expect(reports()[0]).toMatch(
+      /^Вход в админку сайта: newcomer@example\.com\nУстройство: iPhone\nСтрана: Грузия\n/,
+    )
+
+    // Somebody signed in earlier and comes to the admin panel only now. Tor has a code of its own, which is not a country.
+    await open({ signedInAt: at('09:00:00'), country: 'T1' })
+    await vi.waitFor(() => {
+      expect(reports()).toHaveLength(2)
+    })
+    expect(reports()[1]).toContain(
+      'Устройство: не удалось определить\nСтрана: не удалось определить',
+    )
+
+    // Both devices go on.
+    await open({ signedInAt: at('10:00:00') }, iPhone)
+    await open({ signedInAt: at('09:00:00') })
+    const { lastSignIn } = await payload.delete({ collection: 'users', id })
+    expect(lastSignIn).toBe(at('10:00:00').toISOString())
+    expect(reports()).toHaveLength(2)
+  })
+
+  it('of a person without an account is not an account', async () => {
+    const { D1 } = (await getCloudflare()).env
+    expect(await hasAccount(D1, await present({ email: 'Editor@Example.com' }))).toBe(true)
+    expect(await hasAccount(D1, await present({ email: 'stranger@example.com' }))).toBe(false)
+    expect(await hasAccount(D1, new Headers())).toBe(false)
+  })
+
+  it('cannot be hidden: nobody changes its time by hand', async () => {
+    const change = { data: { lastSignIn: '2030-01-01T00:00:00.000Z' }, overrideAccess: false }
+    const { lastSignIn } = await payload.update({
+      collection: 'users',
+      id: admin.id,
+      user: admin,
+      ...change,
+    })
+    expect(lastSignIn).not.toBe(change.data.lastSignIn)
   })
 
   it('is not needed for development, but only on the same computer', async () => {

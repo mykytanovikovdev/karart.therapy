@@ -8,6 +8,13 @@ export const notifications = {
   details: (name: string, method: string) => `Имя: ${name}\nГде удобнее общаться: ${method}`,
   open: 'Открыть заявку',
   openAll: 'Открыть заявки',
+  signIn: {
+    text: (email: string, device: string, country: string) =>
+      `Вход в админку сайта: ${email}\nУстройство: ${device}\nСтрана: ${country}\n\n` +
+      'Если это были не вы и не тот, кому вы дали доступ, сразу напишите тому, кто делал сайт: ' +
+      'он закроет этот вход. Потом смените пароль этой почты Google.',
+    unknown: 'не удалось определить',
+  },
   backup: {
     failed:
       'Ночная копия сайта не сохранилась. Сайт работает, на нём ничего не пропало. ' +

@@ -17,7 +17,8 @@ button → saves the draft → /api/preview/on?path=/about → cookie of draft m
    mode](https://nextjs.org/docs/app/guides/draft-mode) of Next.js. In this mode a page is rendered for every
    request and is not stored.
 3. `getViewer` in [preview.ts](../src/lib/preview.ts) finds out who asks, and [content.ts](../src/lib/content.ts)
-   reads drafts with the rights of that person.
+   reads drafts with the rights of that person. Cloudflare Access adds its header where it stands: at the admin panel
+   and the API. A page of the site finds the same signed token in the cookie `CF_Authorization`.
 4. [PreviewBar.tsx](../src/components/site/PreviewBar.tsx) reminds that it is a draft and leads to what visitors see.
 
 The whole site is shown with its drafts, not only the page that was opened: the pages share prices,
@@ -37,7 +38,7 @@ send no request for that. Signing out removes the mark.
 
 ## Invariants
 
-1. **The cookie alone opens nothing.** It is the same for everybody and lives until the browser is closed, so every page
+1. **The cookie of the preview alone opens nothing.** It is the same for everybody and lives until the browser is closed, so every page
    checks the account again. After signing out the same browser gets the published site.
 2. **Visitors get static pages.** Without the cookie nothing reads the headers of a request, otherwise Next.js would
    render every page anew.
@@ -68,4 +69,4 @@ fields: a new required field needs nothing else. Insertions in the [story of an 
 Read content for pages only through `content.ts`. After a change in `getViewer` return a person without checking
 the account: the tests must fail.
 
-Last reviewed: 2026-12-29
+Last reviewed: 2026-12-31

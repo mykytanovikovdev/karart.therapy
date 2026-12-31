@@ -4,9 +4,10 @@
 import application from './.open-next/worker.js'
 import { backUp } from './src/lib/backup/backup'
 import { deleteExpiredRequests } from './src/lib/requests/delete-expired'
-import { leaveWww } from './src/lib/main-address'
+import { leadToMainAddress } from './src/lib/main-address'
 import { notifyAboutRest, remindAboutWaiting } from './src/lib/requests/notifications'
-import { getAccessEmail } from './src/security/cloudflare-access'
+import { hasAccount } from './src/security/accounts'
+import { getAccessIdentity, withAccessCookie } from './src/security/cloudflare-access'
 import { guard } from './src/security/guard'
 import { limitMissingPages } from './src/security/missing-pages'
 
@@ -28,17 +29,20 @@ const tasks: Record<string, (env: CloudflareEnv, ctx: ExecutionContext) => Promi
 
 const worker: ExportedHandler<CloudflareEnv> = {
   async fetch(request, env, ctx) {
-    const redirect = leaveWww(request.url, env.SERVER_URL)
+    const redirect = leadToMainAddress(request.url, env.SERVER_URL)
     if (redirect) return redirect
 
-    const isSignedIn = async () => (await getAccessEmail(request.headers)) !== undefined
-    const refusal = await guard(request, isSignedIn)
+    const isSignedIn = async (headers: Headers) => (await getAccessIdentity(headers)) !== undefined
+    const refusal = await guard(request, {
+      isSignedIn: () => isSignedIn(request.headers),
+      hasAccount: () => hasAccount(env.D1, request.headers),
+    })
     if (refusal) return refusal
 
     const answer = limitMissingPages({
       request,
       limiter: env.MISSING_PAGES_LIMITER,
-      isSignedIn,
+      isSignedIn: () => isSignedIn(withAccessCookie(request.headers)),
       open: async () => app.fetch(request, env, ctx),
     })
     // Somebody who hangs up in the middle is counted, too.

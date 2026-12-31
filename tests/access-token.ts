@@ -5,6 +5,8 @@ export interface TokenOptions {
   issuer: string
   audience: string
   email?: string
+  country?: string
+  signedInAt?: Date
   expiresIn?: number
   alg?: string
   kid?: string
@@ -23,10 +25,12 @@ export async function createIssuer(kid = 'key-1') {
   return {
     certs: { keys: [{ ...jwk, kid }] },
     async sign({ issuer, audience, email, expiresIn = 60, alg = 'RS256', ...rest }: TokenOptions) {
-      const exp = Math.floor(Date.now() / 1000) + expiresIn
+      const seconds = (date: Date) => Math.floor(date.getTime() / 1000)
+      const { country, signedInAt = new Date() } = rest
+      const [iat, exp] = [seconds(signedInAt), seconds(new Date()) + expiresIn]
       const signed = [
         encode({ alg, kid: rest.kid ?? kid }),
-        encode({ iss: issuer, aud: [audience], exp, email }),
+        encode({ iss: issuer, aud: [audience], iat, exp, email, country }),
       ].join('.')
       const signature = await crypto.subtle.sign(ALGORITHM, privateKey, Buffer.from(signed))
       return `${signed}.${Buffer.from(signature).toString('base64url')}`

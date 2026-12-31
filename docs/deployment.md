@@ -49,10 +49,11 @@ uses no secrets, so a pull request from a fork has nothing to steal. Actions are
 | Zero Trust → Identity providers              | Google, and One-time PIN as a spare way in                                                                                   |
 | Worker → Settings → Domains & Routes         | The domain and its `www`, which [leads to the domain](../src/lib/main-address.ts)                                            |
 | Domain → Security rules                      | One rate limiting rule: the path does not start with `/_next/`, 200 requests in 10 seconds from one IP, block for 10 seconds |
+| Domain → SSL/TLS → Edge Certificates         | Always Use HTTPS on. The Worker [leads to HTTPS](../src/lib/main-address.ts) by itself, too                                  |
 | Worker → Security → Access                   | The whole Worker, allowed for the owners' addresses                                                                          |
 
 `ZERO_TRUST_TEAM_DOMAIN` and `ZERO_TRUST_AUD` in [wrangler.jsonc](../wrangler.jsonc) tell the Worker whose signature to expect.
-They are not secret. While `ZERO_TRUST_AUD` is empty, the admin panel and the `*.workers.dev` address answer 403 to everybody.
+They are not secret. While `ZERO_TRUST_AUD` is empty, the admin panel answers 403 to everybody.
 
 ## Working with live data
 
@@ -110,4 +111,4 @@ out one deploy later than the code that stopped using it.
   [wrangler.jsonc](../wrangler.jsonc), and the logs show the error of the last night.
 - **A secret from `secrets.required` in [wrangler.jsonc](../wrangler.jsonc) is not set:** the upload is refused.
 
-Last reviewed: 2026-12-30
+Last reviewed: 2026-12-31

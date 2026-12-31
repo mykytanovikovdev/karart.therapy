@@ -43,7 +43,13 @@ async function respond(request: IncomingMessage): Promise<string | undefined> {
   if (url.pathname !== '/token') return undefined
 
   const { email, audience = '' } = Object.fromEntries(url.searchParams)
-  return issuer.sign({ issuer: access.issuer, audience, email, expiresIn: 3600 })
+  return issuer.sign({
+    issuer: access.issuer,
+    audience,
+    email,
+    country: 'GE',
+    expiresIn: 3600,
+  })
 }
 
 createServer((request, response) => {
