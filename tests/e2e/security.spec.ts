@@ -3,7 +3,8 @@ import { MAX_ANONYMOUS_BODY, MAX_EDITOR_BODY } from '@/security/limits'
 
 import { admin } from '../fixtures'
 
-import { accessHeaders } from './access'
+import { accessHeaders, changeHeaders } from './access'
+import { sentMessages } from './telegram'
 import { expect, test } from './visitor'
 
 test('visitors cannot open the admin panel or the API', async ({ request }) => {
@@ -37,6 +38,23 @@ test('a forged identity is refused', async ({ request }) => {
     expect((await request.get('/api/users', { headers })).status()).toBe(403)
   }
   expect((await request.get('/api/users', { headers: real })).status()).toBe(200)
+})
+
+test('a sign-in is reported in Telegram', async ({ request, baseURL }) => {
+  const email = 'newcomer@example.com'
+  const data = { email, role: 'editor' }
+  const created = await request.post('/api/users', {
+    data,
+    headers: await changeHeaders(request, baseURL),
+  })
+  expect(created.ok()).toBe(true)
+
+  const headers = { ...(await accessHeaders(request, email)), 'user-agent': 'Windows NT 10.0' }
+  expect((await request.get('/api/users/me', { headers })).ok()).toBe(true)
+  const start = `Вход в админку сайта: ${email}\nУстройство: Windows\nСтрана: Грузия\n`
+  const isReported = async () =>
+    (await sentMessages(request)).some(({ text }) => text.startsWith(start))
+  await expect.poll(isReported).toBe(true)
 })
 
 test('another site cannot make changes for a signed-in person', async ({ request }) => {

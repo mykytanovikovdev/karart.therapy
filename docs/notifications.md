@@ -27,6 +27,18 @@ The same chat gets messages about the [nightly copy](backup.md) of the site.
 A message holds the name, the way to answer (Telegram, a phone…) and a button that opens the request in the admin panel.
 A message about several requests holds only their number.
 
+### Sign-ins
+
+A sign-in to the admin panel is reported at once: the account, the kind of device and the country.
+[accounts.ts](../src/security/accounts.ts) sends the message. Access gives every sign-in a token of its own with the time
+in it, and the account remembers the latest forty. The first request with an unknown one changes the row and sends the message, so
+a page of the admin panel with its many requests causes one. The latest time alone would not be enough: somebody could sign in,
+wait until the owner of the account does the same, and come unnoticed. Access renews the token when the session ends, and that counts as a
+sign-in, too.
+
+If Telegram does not take this message, it is lost: the time of the sign-in stays in the list of accounts, and Zero Trust →
+Insights → Logs keeps every sign-in.
+
 ## Invariants
 
 1. The request is saved first. Nothing that happens to the message changes the answer to the visitor.
@@ -59,6 +71,8 @@ A message about several requests holds only their number.
 - [telegram.test.ts](../tests/unit/telegram.test.ts) what goes to Telegram and that the token stays out of the logs,
   [worker-config.test.ts](../tests/unit/worker-config.test.ts) that traces are off.
 - [notifications.test.ts](../tests/int/notifications.test.ts) runs at the same moment, refusals, the limit and the reminder.
+- [access.test.ts](../tests/int/access.test.ts) one message for one sign-in, [security.spec.ts](../tests/e2e/security.spec.ts) the
+  same in the built Worker.
 - [booking.spec.ts](../tests/e2e/booking.spec.ts) and [admin.spec.ts](../tests/e2e/admin.spec.ts) the way from the form
   and from every schedule to a stand-in for Telegram.
 
@@ -69,4 +83,4 @@ A message about several requests holds only their number.
   old one off, and change `TELEGRAM_BOT_TOKEN`.
 - **`pnpm dev` sends nothing** while these variables are not set. Keep them out of `.env`.
 
-Last reviewed: 2026-12-30
+Last reviewed: 2026-12-31

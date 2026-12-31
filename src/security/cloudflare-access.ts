@@ -1,5 +1,12 @@
 import { isCurrent, parseJwt } from './jwt'
 
+/** The person whom Cloudflare Access let in, see docs/security.md. */
+export interface AccessIdentity {
+  email: string
+  signedInAt: Date
+  country: unknown
+}
+
 interface CachedKeys {
   keys: Map<string, CryptoKey>
   loadedAt: number
@@ -56,8 +63,7 @@ async function findKey(teamDomain: string, kid: string): Promise<CryptoKey | und
   }
 }
 
-/** Email of the person whom Cloudflare Access let in, see docs/security.md. */
-export async function getAccessEmail(headers: Headers): Promise<string | undefined> {
+export async function getAccessIdentity(headers: Headers): Promise<AccessIdentity | undefined> {
   const { ZERO_TRUST_TEAM_DOMAIN: teamDomain, ZERO_TRUST_AUD: audience } = process.env
   const token = parseJwt(headers.get('cf-access-jwt-assertion'))
   if (!teamDomain || !audience || !token) return undefined
@@ -69,5 +75,8 @@ export async function getAccessEmail(headers: Headers): Promise<string | undefin
 
   const key = await findKey(teamDomain, header.kid)
   if (!key || !(await crypto.subtle.verify(ALGORITHM, key, signature, signed))) return undefined
-  return typeof claims.email === 'string' ? claims.email.toLowerCase() : undefined
+
+  const { email, iat, country } = claims
+  if (typeof email !== 'string' || typeof iat !== 'number') return undefined
+  return { email: email.toLowerCase(), signedInAt: new Date(iat * 1000), country }
 }

@@ -11,6 +11,7 @@ import * as migration_20261229_025932_visitor_letter from './20261229_025932_vis
 import * as migration_20261229_044542_event_pages from './20261229_044542_event_pages';
 import * as migration_20261230_070955_telegram_group from './20261230_070955_telegram_group';
 import * as migration_20261230_112928_request_sender from './20261230_112928_request_sender';
+import * as migration_20261231_090702_last_sign_in from './20261231_090702_last_sign_in';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261230_112928_request_sender.up,
     down: migration_20261230_112928_request_sender.down,
-    name: '20261230_112928_request_sender'
+    name: '20261230_112928_request_sender',
+  },
+  {
+    up: migration_20261231_090702_last_sign_in.up,
+    down: migration_20261231_090702_last_sign_in.down,
+    name: '20261231_090702_last_sign_in'
   },
 ];

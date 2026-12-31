@@ -40,7 +40,9 @@ uploaded files. Drafts, versions, requests and accounts stay closed.
 The first administrator is created in the terminal, see [deployment.md](deployment.md). To give access to
 one more person, add the address to the Access policy and create an account in the admin panel.
 
-To take access away, first delete the account: that works with the next request. Then remove the address
+Every sign-in is reported [in Telegram](notifications.md#sign-ins), and the list of accounts shows the last one.
+
+To take access away, first delete the account: that works with the next request, whatever session is still open. Then remove the address
 from the policy. The Access session itself lives until it expires or is revoked in Zero Trust.
 
 `next dev` has no Access in front of it, so on the same computer it signs in the first administrator of

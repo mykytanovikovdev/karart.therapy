@@ -12,8 +12,8 @@ export const Users: CollectionConfig = {
   admin: {
     group: 'Настройки',
     useAsTitle: 'email',
-    defaultColumns: ['email', 'role', 'updatedAt'],
-    description: 'Кто может войти в эту админку.',
+    defaultColumns: ['email', 'role', 'lastSignIn'],
+    description: 'Кто может войти в эту админку. О каждом входе приходит сообщение в Telegram.',
     hidden: ({ user }) => user.role !== 'admin',
     hideAPIURL: true,
   },
@@ -52,6 +52,23 @@ export const Users: CollectionConfig = {
       admin: {
         description: 'Администратор управляет аккаунтами, редактор — только содержимым сайта.',
       },
+    },
+    {
+      name: 'lastSignIn',
+      type: 'date',
+      label: 'Последний вход',
+      // Both are written past Payload: src/security/accounts.ts
+      access: { create: () => false, update: () => false },
+      admin: {
+        components: { Field: '/components/admin/Answer#Answer' },
+        date: { displayFormat: 'd MMMM yyyy, HH:mm' },
+      },
+    },
+    {
+      name: 'reportedSignIns',
+      type: 'text',
+      access: { create: () => false, read: () => false, update: () => false },
+      admin: { hidden: true },
     },
   ],
 }

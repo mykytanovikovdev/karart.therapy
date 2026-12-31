@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { getAccessEmail } from '@/security/cloudflare-access'
+import { getAccessIdentity } from '@/security/cloudflare-access'
 
 import { createIssuer, type TokenOptions } from '../access-token'
 
@@ -31,15 +31,22 @@ afterEach(() => {
 
 const sign = (options: Partial<TokenOptions> = {}, by = issuer) =>
   by.sign({ issuer: teamDomain, audience, email, ...options })
-const check = (token?: string) =>
-  getAccessEmail(new Headers(token ? { 'cf-access-jwt-assertion': token } : {}))
+const identify = (token?: string) =>
+  getAccessIdentity(new Headers(token ? { 'cf-access-jwt-assertion': token } : {}))
+const check = async (token?: string) => (await identify(token))?.email
 
-describe('getAccessEmail', () => {
+describe('the identity from Cloudflare Access', () => {
   it('accepts a token that Access signed for this application', async () => {
     expect(await check(await sign())).toBe(email)
     expect(fetchKeys).toHaveBeenCalledWith(`${teamDomain}/cdn-cgi/access/certs`, {
       signal: expect.any(AbortSignal) as AbortSignal,
     })
+  })
+
+  it('tells when and where the person signed in', async () => {
+    const signedInAt = new Date('2026-12-31T08:00:00.000Z')
+    const token = await sign({ signedInAt, country: 'GE' })
+    expect(await identify(token)).toEqual({ email, signedInAt, country: 'GE' })
   })
 
   it('rejects a missing or malformed token without asking for keys', async () => {

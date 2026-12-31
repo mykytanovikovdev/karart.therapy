@@ -366,7 +366,7 @@ export interface DocumentFile {
   focalY?: number | null;
 }
 /**
- * Кто может войти в эту админку.
+ * Кто может войти в эту админку. О каждом входе приходит сообщение в Telegram.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
@@ -378,6 +378,8 @@ export interface User {
    * Администратор управляет аккаунтами, редактор — только содержимым сайта.
    */
   role: 'admin' | 'editor';
+  lastSignIn?: string | null;
+  reportedSignIns?: string | null;
   updatedAt: string;
   createdAt: string;
   collection: 'users';
@@ -613,6 +615,8 @@ export interface DocumentsSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   email?: T;
   role?: T;
+  lastSignIn?: T;
+  reportedSignIns?: T;
   updatedAt?: T;
   createdAt?: T;
 }
