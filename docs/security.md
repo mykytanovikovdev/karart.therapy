@@ -127,8 +127,8 @@ properties.
 ## Invariants
 
 1. Nothing reads a request body before the guard has checked its size.
-2. Without a verified identity only public pages and published files are available. `*.workers.dev`,
-   `/admin` and the rest of `/api` are closed.
+2. Without a verified identity only public pages and published files are available. `/admin` and the rest of `/api` are
+   closed.
 3. `/api/renew-site` renders the whole site anew and is closed for everybody outside, also for signed-in people: Access may let in
    a person without an account. Only the schedule in `worker.ts` calls it, around the guard.
 4. A visitor can send something only to the address of the request form. A change is accepted only from a page of this site. Access recognizes a person by a cookie, and a
@@ -141,7 +141,9 @@ properties.
    [limits of their own](request-form.md#how-it-works). Pages that do
    not exist are not stored ([page-cache.md](page-cache.md)), the header that makes Next.js render a page anew is refused, sizes of photos are a [fixed
    list](images.md#invariants).
-9. Deployment happens [from a clean checkout only](deployment.md#decisions-and-alternatives).
+9. The site answers only on its domain. The rate limiting rule belongs to the domain, so `*.workers.dev` and preview
+   addresses, which are off in [wrangler.jsonc](../wrangler.jsonc), would be a way around it.
+10. Deployment happens [from a clean checkout only](deployment.md#decisions-and-alternatives).
 
 Static files (scripts, styles) are served before the Worker and are covered by Access alone.
 
@@ -163,8 +165,8 @@ Static files (scripts, styles) are served before the Worker and are covered by A
 
 ## Failure modes
 
-- **`ZERO_TRUST_AUD` is empty or wrong, or the keys of Access were never loaded:** the admin panel and
-  `*.workers.dev` answer 403 to everybody.
+- **`ZERO_TRUST_AUD` is empty or wrong, or the keys of Access were never loaded:** the admin panel answers 403 to
+  everybody.
 - **Google sign-in does not work:** enable One-time PIN for the Access application, it sends a code to the
   same addresses.
 - **An administrator loses the account:** create one in the terminal again.

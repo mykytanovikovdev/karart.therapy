@@ -52,7 +52,7 @@ uses no secrets, so a pull request from a fork has nothing to steal. Actions are
 | Worker → Security → Access                   | The whole Worker, allowed for the owners' addresses                                                                          |
 
 `ZERO_TRUST_TEAM_DOMAIN` and `ZERO_TRUST_AUD` in [wrangler.jsonc](../wrangler.jsonc) tell the Worker whose signature to expect.
-They are not secret. While `ZERO_TRUST_AUD` is empty, the admin panel and the `*.workers.dev` address answer 403 to everybody.
+They are not secret. While `ZERO_TRUST_AUD` is empty, the admin panel answers 403 to everybody.
 
 ## Working with live data
 
@@ -110,4 +110,4 @@ out one deploy later than the code that stopped using it.
   [wrangler.jsonc](../wrangler.jsonc), and the logs show the error of the last night.
 - **A secret from `secrets.required` in [wrangler.jsonc](../wrangler.jsonc) is not set:** the upload is refused.
 
-Last reviewed: 2026-12-30
+Last reviewed: 2026-12-31

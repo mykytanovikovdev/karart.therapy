@@ -6,7 +6,6 @@ import { MAX_ANONYMOUS_BODY, MAX_EDITOR_BODY } from '@/security/limits'
 
 interface Options {
   method?: string
-  host?: string
   /** `null` sends no header, as a program would. */
   origin?: string | null
   bodySize?: number | 'unknown'
@@ -16,12 +15,12 @@ interface Options {
 
 /** Status of the rejection, or 'passed'. */
 async function send(path: string, options: Options = {}) {
-  const { bodySize, host = 'example.com', origin = `https://${host}`, signedIn = false } = options
+  const { bodySize, origin = 'https://example.com', signedIn = false } = options
   const headers = new Headers(options.headers)
   if (origin !== null) headers.set('origin', origin)
   if (typeof bodySize === 'number') headers.set('content-length', String(bodySize))
 
-  const request = new Request(`https://${host}${path}`, {
+  const request = new Request(`https://example.com${path}`, {
     method: options.method ?? (bodySize === undefined ? 'GET' : 'POST'),
     headers,
     body: bodySize === undefined ? undefined : 'x',
@@ -117,23 +116,6 @@ describe('everybody', () => {
   it('cannot use unusual methods or broken addresses', async () => {
     expect(await send('/', { method: 'PROPFIND', signedIn: true })).toBe(405)
     expect(await send('/%E0%A4%A', { signedIn: true })).toBe(400)
-  })
-})
-
-describe('the technical address', () => {
-  it.each(['site.account.workers.dev', 'SITE.ACCOUNT.WORKERS.DEV', 'site.account.workers.dev.'])(
-    'opens only through Cloudflare Access: %s',
-    async (host) => {
-      for (const path of ['/', '/admin', '/api/media/file/photo.jpg']) {
-        expect(await send(path, { host })).toBe(403)
-        expect(await send(path, { host, signedIn: true })).toBe('passed')
-      }
-      expect(await send(SEND_REQUEST_PATH, { host, bodySize: 10 })).toBe(403)
-    },
-  )
-
-  it('is not confused with a similar domain', async () => {
-    expect(await send('/', { host: 'site.workers.dev.example.com' })).toBe('passed')
   })
 })
 

@@ -32,12 +32,6 @@ const nextConfig: NextConfig = {
         source: '/admin/:path*',
         headers: [{ key: 'Cache-Control', value: 'private, no-store' }],
       },
-      {
-        // The *.workers.dev copy must never compete with the real domain in search results.
-        source: '/:path*',
-        has: [{ type: 'host', value: '.+\\.workers\\.dev' }],
-        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
-      },
     ]),
 }
 
