@@ -64,6 +64,8 @@ of recycled paper: [Paper002](https://ambientcg.com/view?id=Paper002) and
   so the straight line used to flash on every other page. A preload does not help against that, a shape in the styles
   does. The picture adds the fibres and the shadow. The shape lies up to three pixels inside the paper, so it does not
   look out.
+- **The sheets of the prices** are cut by a mask, and without it there is no paper at all. Their outline is in the
+  styles for the same reason: [\_outlines.scss](../src/components/prices/_outlines.scss).
 - **Torn photos** are cut in the browser by [TornPhoto](../src/components/site/TornPhoto.tsx). A mask gives the
   shape, and a frame over the photo has the fibrous rim and the shadow, so any uploaded photo gets a torn edge.
 - **WebP and not AVIF:** Chrome shifts the colors of AVIF slightly, and the edge of a sheet becomes
@@ -76,8 +78,8 @@ new color from the average color of the tile, not from the token of the page: We
 
 ### How to change a torn sheet
 
-The files `tears.module.scss` are traced from the transparency of the pictures. After a change of a picture trace it again, or
-the test of the shape fails.
+The files `tears.module.scss` and `_outlines.scss` are traced from the transparency of the pictures. After a change of a
+picture trace it again, or the test of the shape fails.
 
 ## How it is tested
 

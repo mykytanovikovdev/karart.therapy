@@ -98,6 +98,15 @@ test('paper has its grain and color before the pictures come', async ({ page }) 
   }
 })
 
+test('the sheets of the prices have their outline before the mask comes', async ({ page }) => {
+  await page.route(/\.webp$/, (route) => route.abort())
+  await page.goto('/prices')
+  const outlines = await page
+    .locator('main section > div:first-child')
+    .evaluateAll((papers) => papers.map((paper) => getComputedStyle(paper, '::before').clipPath))
+  expect(outlines.filter((outline) => outline.split(',').length > 20)).toHaveLength(2)
+})
+
 test('the space past the ends of the page has the color of the paper', async ({ page }) => {
   await page.goto('/')
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(251, 249, 244)')

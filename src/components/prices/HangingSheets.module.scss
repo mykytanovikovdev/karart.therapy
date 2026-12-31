@@ -1,4 +1,5 @@
 @use 'mixins' as *;
+@use 'outlines';
 
 .studio {
   padding: 68px 0 90px;
@@ -40,6 +41,7 @@
 .sheet {
   --rim: 6%;
   --shape: url('../../assets/paper/upright-1-mask.webp');
+  --outline: #{outlines.$upright-1};
   --drop: 52px;
 
   position: relative;
@@ -53,6 +55,7 @@
   @media (width >= 480px) {
     --rim: 3.2%;
     --shape: url('../../assets/paper/wide-1-mask.webp');
+    --outline: #{outlines.$wide-1};
 
     padding-inline: calc(var(--rim) + 34px);
   }
@@ -74,18 +77,21 @@
   /* On a narrow screen it hangs on the sheet above. */
   + .sheet {
     --shape: url('../../assets/paper/upright-2-mask.webp');
+    --outline: #{outlines.$upright-2};
     --drop: 74px;
     --muted: #535548;
 
     @media (width >= 480px) {
       --shape: url('../../assets/paper/wide-2-mask.webp');
+      --outline: #{outlines.$wide-2};
     }
 
     @include desktop {
       --drop: 52px;
     }
 
-    .paper::before {
+    .paper::before,
+    .paper::after {
       @include paper('latte');
     }
   }
@@ -144,12 +150,21 @@
   inset: 0;
   filter: drop-shadow(0 2px 5px rgb(90 74 48 / 20%));
 
-  &::before {
+  &::before,
+  &::after {
     @include paper('cream');
 
     content: '';
     position: absolute;
     inset: 0;
+  }
+
+  /* Without the mask there is no paper at all, so its outline is in the styles. */
+  &::before {
+    clip-path: var(--outline);
+  }
+
+  &::after {
     mask: var(--shape) 0 0 / 100% 100% no-repeat;
   }
 }
