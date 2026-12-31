@@ -23,6 +23,7 @@ import type {
 } from '@/payload-types'
 
 import styles from './Article.module.scss'
+import { columnsOf, gallerySizes } from './gallery'
 import { Video } from './Video'
 
 /** A photo as wide as the article. */
@@ -38,7 +39,7 @@ const blocks = {
     return (
       <figure className={`${styles.figure} ${isNarrow ? styles.narrow : ''}`}>
         <div className={styles.photo}>
-          <Photo photo={photo} sizes={isNarrow ? '440px' : WHOLE} />
+          <Photo photo={photo} sizes={isNarrow ? 'min(440px, 100vw)' : WHOLE} />
           <PhotoLink photos={viewedPhoto(photo, caption)} />
         </div>
         {caption && <figcaption>{typograph(caption)}</figcaption>}
@@ -65,11 +66,11 @@ const blocks = {
       <div
         className={styles.gallery}
         data-photos
-        style={{ '--columns': photos.length % 3 ? 2 : 3 } as CSSProperties}
+        style={{ '--columns': columnsOf(photos.length) } as CSSProperties}
       >
         {photos.map((photo, index) => (
           <div key={index}>
-            <Photo photo={photo} sizes={`${onTablet} 420px, 50vw`} isCropped />
+            <Photo photo={photo} sizes={gallerySizes(photo, index, photos.length)} isCropped />
             <PhotoLink photos={viewed} index={index} />
           </div>
         ))}
