@@ -1,8 +1,10 @@
+@use 'grain' as *;
 @use 'mixins' as *;
 
 :root {
   color-scheme: light;
 
+  --grain: #{$grain};
   --page: #fbf9f4;
   --cream: #f0eadd;
   --ink: #28332c;
