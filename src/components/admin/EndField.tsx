@@ -3,7 +3,7 @@
 import { DateTimeField, useFormFields } from '@payloadcms/ui'
 import type { DateFieldClientComponent } from 'payload'
 
-import { asClockTime } from '@/lib/event-date'
+import { asClockTime } from '@/lib/events/date'
 
 /** Only what comes after the beginning can be chosen as the end. */
 export const EndField: DateFieldClientComponent = (props) => {

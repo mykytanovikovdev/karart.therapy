@@ -4,7 +4,7 @@ import type { Field, ServerFieldBase } from 'payload'
 import type { ReactNode } from 'react'
 
 import { ui } from '@/content/ui.ru'
-import { contactLink } from '@/lib/contact-link'
+import { contactLink } from '@/lib/requests/contact-link'
 import type { VisitorRequest } from '@/payload-types'
 
 import styles from './Answer.module.scss'

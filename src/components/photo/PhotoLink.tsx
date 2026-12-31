@@ -3,7 +3,7 @@
 import { useState, type MouseEvent } from 'react'
 import { createPortal } from 'react-dom'
 
-import { ui } from '@/content/ui.ru'
+import { viewer } from '@/content/photo.ru'
 import { PHOTO_WIDTHS, photoUrl, type ViewedPhoto } from '@/lib/photo'
 
 import { PhotoDialog } from './PhotoDialog'
@@ -35,7 +35,7 @@ export function PhotoLink({ photos, index = 0 }: PhotoLinkProps) {
     <>
       <a
         href={photoUrl(photo.filename, Math.max(...PHOTO_WIDTHS))}
-        aria-label={ui.photo.open(photo.alt)}
+        aria-label={viewer.open(photo.alt)}
         aria-haspopup="dialog"
         className={styles.link}
         onClick={open}

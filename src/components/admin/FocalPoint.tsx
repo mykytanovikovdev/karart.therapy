@@ -3,7 +3,7 @@
 import { useField, useFormFields } from '@payloadcms/ui'
 import { useEffect, useMemo, type KeyboardEvent, type MouseEvent } from 'react'
 
-import { ui } from '@/content/ui.ru'
+import { focalPoint } from '@/content/admin.ru'
 
 import styles from './FocalPoint.module.scss'
 
@@ -68,13 +68,13 @@ export function FocalPoint() {
   const objectPosition = `${x}% ${y}%`
   return (
     <div className={styles.field}>
-      <p className={styles.label}>{ui.focalPoint.label}</p>
-      <p className={styles.hint}>{ui.focalPoint.hint}</p>
+      <p className={styles.label}>{focalPoint.label}</p>
+      <p className={styles.hint}>{focalPoint.hint}</p>
       <div className={styles.photos}>
         <button
           type="button"
           className={styles.photo}
-          aria-label={ui.focalPoint.position(x, y)}
+          aria-label={focalPoint.position(x, y)}
           onClick={onClick}
           onKeyDown={onKeyDown}
         >
@@ -83,7 +83,7 @@ export function FocalPoint() {
           <span className={styles.point} style={{ left: `${x}%`, top: `${y}%` }} />
         </button>
         <figure className={styles.crops}>
-          <figcaption>{ui.focalPoint.crops}</figcaption>
+          <figcaption>{focalPoint.crops}</figcaption>
           {[styles.tall, styles.wide].map((shape) => (
             // eslint-disable-next-line @next/next/no-img-element -- the same preview
             <img key={shape} className={shape} src={url} alt="" style={{ objectPosition }} />

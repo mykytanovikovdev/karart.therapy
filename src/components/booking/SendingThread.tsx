@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 import { NeedleShape } from '@/components/site/NeedleShape'
-import { ui } from '@/content/ui.ru'
+import { booking } from '@/content/booking.ru'
 import { typograph } from '@/lib/typograph'
 
 import styles from './SendingThread.module.scss'
@@ -82,7 +82,7 @@ export function SendingThread({ stage, isTapNeeded }: SendingThreadProps) {
     }
   }, [stage, isDone])
 
-  const { stages } = ui.booking
+  const { stages } = booking
   const waiting = isLong ? stages.long : stages[stage]
   const text = isTapNeeded ? stages.tap : waiting
 

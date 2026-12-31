@@ -7,11 +7,11 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { getPlatformProxy } from 'wrangler'
 
 import { ui } from '@/content/ui.ru'
-import { backUp } from '@/lib/backup'
-import { openBackupStorage } from '@/lib/backup-storage'
+import { backUp } from '@/lib/backup/backup'
+import { openBackupStorage } from '@/lib/backup/storage'
 import { getCloudflare } from '@/lib/cloudflare'
-import { copyDatabase, type DatabaseCopy } from '@/lib/database-copy'
-import { restoreBackup } from '@/lib/restore-backup'
+import { copyDatabase, type DatabaseCopy } from '@/lib/backup/database-copy'
+import { restoreBackup } from '@/lib/backup/restore'
 import { sendMessage } from '@/lib/telegram'
 
 import { createFakeStorage, key } from '../backup-storage'

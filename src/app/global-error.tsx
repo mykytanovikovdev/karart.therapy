@@ -1,7 +1,7 @@
 'use client'
 
 import { FailureMessage, type FailureProps } from '@/components/site/FailureMessage'
-import { ui } from '@/content/ui.ru'
+import { failure } from '@/content/failure.ru'
 import { fontVariables } from '@/lib/fonts'
 import '@/styles/global.scss'
 
@@ -10,7 +10,7 @@ export default function GlobalError(props: FailureProps) {
   return (
     <html lang="ru" className={fontVariables}>
       <body>
-        <title>{ui.failure.title}</title>
+        <title>{failure.title}</title>
         <main>
           <FailureMessage {...props} />
         </main>

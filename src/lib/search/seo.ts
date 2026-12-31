@@ -10,7 +10,7 @@ import type { GenerateDescription, GenerateTitle, GenerateURL } from '@payloadcm
 import type { HomePage, Method } from '@/payload-types'
 
 import { pageTitle } from './page-title'
-import { methodPath, pagePaths, type PageSlug } from './paths'
+import { methodPath, pagePaths, type PageSlug } from '../paths'
 
 type Page = Partial<Pick<HomePage, 'title' | 'lead'>> & Partial<Pick<Method, 'slug'>>
 

@@ -9,8 +9,8 @@ import type { Block, FlattenedField, RichTextField, RichTextFieldValidation } fr
 import { richText } from 'payload/shared'
 
 import { line, matching, paragraphs, photo } from '@/fields'
-import { textFeatures } from '@/lib/editor'
-import { YOUTUBE_LINK } from '@/lib/youtube'
+import { textFeatures } from '@/lib/admin/editor'
+import { YOUTUBE_LINK } from '@/lib/events/youtube'
 
 const caption = line('caption', 'Подпись', { required: false })
 

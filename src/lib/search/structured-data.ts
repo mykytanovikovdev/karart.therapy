@@ -1,8 +1,8 @@
 import { ui } from '@/content/ui.ru'
 import type { AboutPage, ContactsPage } from '@/payload-types'
 
-import type { Site } from './content'
-import { pagePaths } from './paths'
+import type { Site } from '../content'
+import { pagePaths } from '../paths'
 import { siteAddress } from './site-address'
 
 const website = ({ settings: { name } }: Site) => ({

@@ -7,7 +7,7 @@ import { Invitation } from '@/components/page/Invitation'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { PageIntro } from '@/components/site/PageIntro'
 import { getMethods, getPage } from '@/lib/content'
-import { pageMetadata } from '@/lib/metadata'
+import { pageMetadata } from '@/lib/search/metadata'
 import { methodPath } from '@/lib/paths'
 import { typograph } from '@/lib/typograph'
 

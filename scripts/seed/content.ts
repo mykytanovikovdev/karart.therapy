@@ -1,7 +1,7 @@
 import { buildDefaultEditorState } from '@payloadcms/richtext-lexical'
 import type { Payload, RequiredDataFromCollectionSlug } from 'payload'
 
-import { REQUEST_LIFETIME_DAYS } from '@/lib/delete-expired-requests'
+import { REQUEST_LIFETIME_DAYS } from '@/lib/requests/delete-expired'
 
 import { heading, insertion, paragraph, story } from './story'
 

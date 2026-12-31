@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { writeLetter } from '@/lib/letter'
+import { writeLetter } from '@/lib/requests/letter'
 
 const contacts = { telegram: 'https://t.me/example', instagram: 'https://instagram.com/a?b=1&c="' }
 const event = {

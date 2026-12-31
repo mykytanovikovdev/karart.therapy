@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { hasStory } from '@/lib/event-story'
+import { hasStory } from '@/lib/events/story'
 
 import { insertion, paragraph, story } from '../../scripts/seed/story'
 

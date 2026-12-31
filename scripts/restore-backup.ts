@@ -4,8 +4,8 @@ import path from 'node:path'
 
 import { getPlatformProxy } from 'wrangler'
 
-import { openBackupStorage } from '../src/lib/backup-storage.ts'
-import { restoreBackup } from '../src/lib/restore-backup.ts'
+import { openBackupStorage } from '../src/lib/backup/storage.ts'
+import { restoreBackup } from '../src/lib/backup/restore.ts'
 
 const { BACKUP_KEY_ID: id, BACKUP_KEY: secret } = process.env
 const [databaseId, bucket, day] = process.argv.slice(2)

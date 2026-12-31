@@ -9,7 +9,7 @@ import { Section } from '@/components/page/Section'
 import { Statement } from '@/components/page/Statement'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { getPage } from '@/lib/content'
-import { pageMetadata } from '@/lib/metadata'
+import { pageMetadata } from '@/lib/search/metadata'
 import { typograph } from '@/lib/typograph'
 
 import styles from './page.module.scss'

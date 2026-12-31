@@ -8,7 +8,7 @@ import { Photo } from '@/components/site/Photo'
 import { isLoaded } from '@/lib/content'
 import { viewedPhoto } from '@/lib/photo'
 import { typograph } from '@/lib/typograph'
-import { youtubeVideo } from '@/lib/youtube'
+import { youtubeVideo } from '@/lib/events/youtube'
 import type {
   BesideBlock,
   ColumnsBlock,

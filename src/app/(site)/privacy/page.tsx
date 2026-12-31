@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { ReadingPage } from '@/components/site/ReadingPage'
 import { getPage } from '@/lib/content'
-import { pageMetadata } from '@/lib/metadata'
+import { pageMetadata } from '@/lib/search/metadata'
 
 export const generateMetadata = () => pageMetadata('privacy')
 

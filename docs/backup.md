@@ -13,7 +13,7 @@ every night → snapshot of D1 → new and changed files of R2 → the snapshot 
            ↘ failed → message in Telegram
 ```
 
-[backup.ts](../src/lib/backup.ts) runs in the `scheduled` handler of [worker.ts](../worker.ts).
+[backup.ts](../src/lib/backup/backup.ts) runs in the `scheduled` handler of [worker.ts](../worker.ts).
 
 | In the bucket              | What                               | Kept                                                                                                  |
 | -------------------------- | ---------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -29,7 +29,7 @@ says that copies are kept. **If that message does not come, something is broken*
 
 1. **Requests of visitors are not copied,** only their empty table: they may hold health data, and no other company needs
    to have them. That includes the table in which a migration rebuilds them. A new collection with private data goes to
-   `COPIED_WITHOUT_ROWS` in [database-copy.ts](../src/lib/database-copy.ts); a test fails until somebody decides. The
+   `COPIED_WITHOUT_ROWS` in [database-copy.ts](../src/lib/backup/database-copy.ts); a test fails until somebody decides. The
    addresses of the accounts are copied.
 2. **The key of the Worker cannot delete or read,** and the Worker refuses one that can. It can add and hide files. Whoever
    steals it leaves at least 30 days to notice: hidden and replaced versions stay that long.

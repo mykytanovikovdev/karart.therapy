@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { stripMetadata } from '@/lib/strip-metadata'
+import { stripMetadata } from '@/lib/admin/strip-metadata'
 
 import { jpeg, png, webp } from '../fixtures'
 import { photoFromPhone, segment } from '../photo-from-phone'

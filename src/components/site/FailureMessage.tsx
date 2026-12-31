@@ -1,4 +1,4 @@
-import { ui } from '@/content/ui.ru'
+import { failure } from '@/content/failure.ru'
 
 import button from './ButtonLink.module.scss'
 import { PageIntro } from './PageIntro'
@@ -9,9 +9,9 @@ export interface FailureProps {
 }
 
 export const FailureMessage = ({ retry }: FailureProps) => (
-  <PageIntro title={ui.failure.title} lead={ui.failure.text}>
+  <PageIntro title={failure.title} lead={failure.text}>
     <button type="button" className={button.button} onClick={retry}>
-      {ui.failure.retry}
+      {failure.retry}
     </button>
   </PageIntro>
 )

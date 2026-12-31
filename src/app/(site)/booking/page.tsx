@@ -5,7 +5,7 @@ import { Paragraphs } from '@/components/page/Paragraphs'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { getFirstMeeting, getPage } from '@/lib/content'
 import { withFirstMeeting } from '@/lib/first-meeting'
-import { pageMetadata } from '@/lib/metadata'
+import { pageMetadata } from '@/lib/search/metadata'
 
 export const generateMetadata = () => pageMetadata('booking')
 

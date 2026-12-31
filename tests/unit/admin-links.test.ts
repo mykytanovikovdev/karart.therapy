@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { editLinks, siteLink } from '@/lib/admin-links'
+import { editLinks, siteLink } from '@/lib/admin/links'
 import { pagePaths } from '@/lib/paths'
 
 const hrefs = (pathname: string) => editLinks(pathname).map(({ href }) => href)

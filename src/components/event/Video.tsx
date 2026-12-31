@@ -2,8 +2,8 @@
 
 import { useState, type MouseEvent, type ReactNode } from 'react'
 
-import { ui } from '@/content/ui.ru'
-import type { YouTubeVideo } from '@/lib/youtube'
+import { video } from '@/content/photo.ru'
+import type { YouTubeVideo } from '@/lib/events/youtube'
 
 import styles from './Video.module.scss'
 
@@ -28,7 +28,7 @@ export function Video({ id, isUpright, caption, children }: VideoProps) {
         <iframe
           ref={(player) => player?.focus()}
           src={`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0`}
-          title={named(ui.events.player)}
+          title={named(video.player)}
           allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
         />
       ) : (
@@ -36,7 +36,7 @@ export function Video({ id, isUpright, caption, children }: VideoProps) {
           {children}
           <a
             href={`https://www.youtube.com/watch?v=${id}`}
-            aria-label={named(ui.events.watch)}
+            aria-label={named(video.watch)}
             onClick={play}
           >
             <svg viewBox="0 0 24 28" aria-hidden>

@@ -1,4 +1,4 @@
-import { TURNSTILE_ACTION } from '@/lib/turnstile-widget'
+import { TURNSTILE_ACTION } from '@/lib/requests/turnstile-widget'
 
 interface Verdict {
   success: boolean

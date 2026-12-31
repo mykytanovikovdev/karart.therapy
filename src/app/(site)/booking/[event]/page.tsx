@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation'
 import { BookingColumns } from '@/components/booking/BookingColumns'
 import { ui } from '@/content/ui.ru'
 import { getBookableEvent, getPage, getSite } from '@/lib/content'
-import { eventPlace, formatEventDate } from '@/lib/event-booking'
-import { bookingMetadata } from '@/lib/metadata'
+import { eventPlace, formatEventDate } from '@/lib/events/booking'
+import { bookingMetadata } from '@/lib/search/metadata'
 import { typograph } from '@/lib/typograph'
 
 /** Rendered and stored on the first visit: events appear and end between builds. */

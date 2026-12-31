@@ -1,13 +1,13 @@
-import { ui } from '@/content/ui.ru'
+import { editing } from '@/content/editing.ru'
 
-import { pagePaths, type PageSlug } from './paths'
+import { pagePaths, type PageSlug } from '../paths'
 
 interface EditLink {
   href: string
   label: string
 }
 
-const { menu } = ui.editing
+const { menu } = editing
 const list = (slug: string, label: string): EditLink => ({
   href: `/admin/collections/${slug}`,
   label,

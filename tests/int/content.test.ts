@@ -3,7 +3,7 @@ import { createLocalReq, getPayload, ValidationError, type Payload } from 'paylo
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { pagePaths, type PageSlug } from '@/lib/paths'
-import { generateTitle, generateURL } from '@/lib/seo'
+import { generateTitle, generateURL } from '@/lib/search/seo'
 import type { EventItem, Service, User } from '@/payload-types'
 
 import { pdf, seed } from '../../scripts/seed/content'

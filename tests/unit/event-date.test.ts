@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { asClockTime, formatEventDay, formatEventTime } from '@/lib/event-date'
+import { asClockTime, formatEventDay, formatEventTime } from '@/lib/events/date'
 
 it('the date and the time of an event are those of the office', () => {
   // In UTC it is still the day before.

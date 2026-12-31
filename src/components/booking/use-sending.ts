@@ -1,7 +1,7 @@
 import { useRef, useState, type RefObject } from 'react'
 
 import { SEND_REQUEST_PATH } from '@/lib/paths'
-import { TOKEN_FIELD, type Mistakes, type Outcome, type Reply } from '@/lib/request-form'
+import { TOKEN_FIELD, type Mistakes, type Outcome, type Reply } from '@/lib/requests/form'
 
 import { createPersonCheck, type PersonCheck } from './turnstile'
 

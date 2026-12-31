@@ -5,7 +5,7 @@ import {
   type NumberField,
 } from 'payload'
 
-import { stripMetadata } from '@/lib/strip-metadata'
+import { stripMetadata } from '@/lib/admin/strip-metadata'
 
 import { anyone, signedIn } from './access'
 import { refuseUsedPhoto } from './photo-usage'

@@ -14,7 +14,7 @@ import { ui } from '@/content/ui.ru'
 import { getPage, getServices } from '@/lib/content'
 import { formatPrice } from '@/lib/first-meeting'
 import { toLines } from '@/lib/lines'
-import { pageMetadata } from '@/lib/metadata'
+import { pageMetadata } from '@/lib/search/metadata'
 import { REQUESTS_ID } from '@/lib/paths'
 import { typograph } from '@/lib/typograph'
 

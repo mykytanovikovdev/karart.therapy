@@ -3,15 +3,15 @@ import { getPayload, type Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { POST } from '@/app/(site)/booking/send/route'
-import { confirmRequest } from '@/lib/confirm-request'
-import { notifyAbout } from '@/lib/notifications'
+import { confirmRequest } from '@/lib/requests/confirm'
+import { notifyAbout } from '@/lib/requests/notifications'
 import type { EventItem } from '@/payload-types'
 import { MAX_REQUESTS_A_DAY, MAX_REQUESTS_A_DAY_FROM_ONE } from '@/security/limits'
 import { isHuman } from '@/security/turnstile'
 
 vi.mock('@/security/turnstile', () => ({ isHuman: vi.fn() }))
-vi.mock('@/lib/notifications', () => ({ notifyAbout: vi.fn() }))
-vi.mock('@/lib/confirm-request', () => ({ confirmRequest: vi.fn() }))
+vi.mock('@/lib/requests/notifications', () => ({ notifyAbout: vi.fn() }))
+vi.mock('@/lib/requests/confirm', () => ({ confirmRequest: vi.fn() }))
 
 const answers = {
   name: 'Мария Выдуманная',

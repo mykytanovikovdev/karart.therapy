@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import type { StoredFile } from '../src/lib/backup-storage.ts'
+import type { StoredFile } from '../src/lib/backup/storage.ts'
 
 const HOUR = 60 * 60 * 1000
 

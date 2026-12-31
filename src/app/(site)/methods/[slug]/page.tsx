@@ -18,7 +18,7 @@ import { ButtonLink } from '@/components/site/ButtonLink'
 import { ui } from '@/content/ui.ru'
 import { getFirstMeeting, getMethods, getMethodSlugs, getPage, isLoaded } from '@/lib/content'
 import { withFirstMeeting } from '@/lib/first-meeting'
-import { methodMetadata } from '@/lib/metadata'
+import { methodMetadata } from '@/lib/search/metadata'
 import { methodPath, pagePaths } from '@/lib/paths'
 import { typograph } from '@/lib/typograph'
 

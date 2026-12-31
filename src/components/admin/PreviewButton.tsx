@@ -9,8 +9,8 @@ import {
 } from '@payloadcms/ui'
 import { useEffect, useRef } from 'react'
 
-import { ui } from '@/content/ui.ru'
-import { hasStory } from '@/lib/event-story'
+import { preview } from '@/content/editing.ru'
+import { hasStory } from '@/lib/events/story'
 import { eventPath, METHOD_SLUG, methodPath } from '@/lib/paths'
 import type { EventItem } from '@/payload-types'
 
@@ -65,7 +65,7 @@ export function PreviewButton({ path }: { path: string }) {
     // The last typed words may make the form modified only now.
     await new Promise((resolve) => setTimeout(resolve, settling()))
     if (hasChanges.current) {
-      tab.document.body.textContent = ui.preview.saving
+      tab.document.body.textContent = preview.saving
       if (!(await saveDraft())) {
         tab.close()
         return
@@ -83,7 +83,7 @@ export function PreviewButton({ path }: { path: string }) {
         disabled={disabled || isSaving}
         onClick={() => void open()}
       >
-        {ui.preview.open}
+        {preview.open}
       </Button>
     </div>
   )

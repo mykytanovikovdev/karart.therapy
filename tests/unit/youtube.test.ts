@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { youtubeVideo } from '@/lib/youtube'
+import { youtubeVideo } from '@/lib/events/youtube'
 
 const id = 'a-B_3456789'
 

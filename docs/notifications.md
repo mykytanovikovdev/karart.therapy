@@ -19,7 +19,7 @@ request saved → answer to the visitor
 | Every 15 minutes   | One reminder about requests that are still new a day after their message. Each is reminded of once |
 
 The first starts in [route.ts](<../src/app/(site)/booking/send/route.ts>), the others in the `scheduled` handler of
-[worker.ts](../worker.ts). What to send is in [notifications.ts](../src/lib/notifications.ts), how in
+[worker.ts](../worker.ts). What to send is in [notifications.ts](../src/lib/requests/notifications.ts), how in
 [telegram.ts](../src/lib/telegram.ts).
 
 The same chat gets messages about the [nightly copy](backup.md) of the site.
