@@ -17,12 +17,12 @@ admin panel, without a developer, and cannot break the layout.
   a photo beside a text, several photos, a video, two columns, a question and a line between parts.
 - [Article.tsx](../src/components/event/Article.tsx) shows it as one column. She chooses what a text is, and the site how it looks.
 - An event without a story has no page: the list shows no link, and the address answers 404
-  ([event-story.ts](../src/lib/event-story.ts)).
+  ([story.ts](../src/lib/events/story.ts)).
 - When an event is over, it leaves the list at night. Its page stays with a note and is closed for search engines.
 
 ### Video
 
-The link to YouTube is checked by [youtube.ts](../src/lib/youtube.ts), which takes only the identifier from it. A page shows
+The link to YouTube is checked by [youtube.ts](../src/lib/events/youtube.ts), which takes only the identifier from it. A page shows
 its own cover. The player loads from `youtube-nocookie.com` after a tap on it, and without scripts the cover is a plain link.
 
 ### Photos
@@ -75,7 +75,7 @@ Gaps in a draft and the protection of photos need nothing: they read the same fi
 
 [content.test.ts](../tests/int/content.test.ts) covers mistakes in insertions and photos in use,
 [preview.test.ts](../tests/int/preview.test.ts) who sees a draft, [youtube.test.ts](../tests/unit/youtube.test.ts) links,
-[site.spec.ts](../tests/e2e/site.spec.ts) the page, its photos and video, and addresses that must not open,
+[events.spec.ts](../tests/e2e/events.spec.ts) the page, its photos and video, and addresses that must not open,
 [admin.spec.ts](../tests/e2e/admin.spec.ts) writing a story. Enlarging with two fingers has no test: check it on a phone after
 a change in the dialog.
 

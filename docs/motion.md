@@ -56,7 +56,7 @@ Elements that the thread needs are marked with `data-thread` in the sections.
 ## How it is checked
 
 [thread.test.ts](../tests/unit/thread.test.ts) covers the way and the pace,
-[site.spec.ts](../tests/e2e/site.spec.ts) the scene, the keyboard, a reload, less motion, lost scripts
+[home.spec.ts](../tests/e2e/home.spec.ts) the scene, the keyboard, a reload, less motion, lost scripts
 and a screen that became too small.
 Smoothness on a real phone is checked by hand: in Safari and in the browser of Telegram.
 

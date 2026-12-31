@@ -1,0 +1,10 @@
+@use 'mixins' as *;
+
+.thread,
+.shine {
+  @include thread;
+}
+
+.shine {
+  @include thread-shine;
+}

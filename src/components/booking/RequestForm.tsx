@@ -10,7 +10,8 @@ import {
 } from 'react'
 
 import button from '@/components/site/ButtonLink.module.scss'
-import { ui } from '@/content/ui.ru'
+import { booking } from '@/content/booking.ru'
+import { pages } from '@/content/navigation.ru'
 import { pagePaths } from '@/lib/paths'
 import {
   EVENT_FIELD,
@@ -20,7 +21,7 @@ import {
   TRAP_FIELD,
   type Mistakes,
   type Outcome,
-} from '@/lib/request-form'
+} from '@/lib/requests/form'
 import { typograph } from '@/lib/typograph'
 
 import { described, Field, Mistake } from './Field'
@@ -28,7 +29,7 @@ import styles from './RequestForm.module.scss'
 import { SendingThread } from './SendingThread'
 import { useSending } from './use-sending'
 
-type ContactMethod = keyof typeof ui.booking.contactMethods
+type ContactMethod = keyof typeof booking.contactMethods
 
 const CONTACT_INPUT = {
   telegram: { type: 'text', autoComplete: 'off' },
@@ -42,8 +43,8 @@ const MeetingQuestions = ({ mistakes }: { mistakes: Mistakes }) => (
   <>
     <Field
       name="preferredTime"
-      label={ui.booking.preferredTime}
-      hint={ui.booking.preferredTimeHint}
+      label={booking.preferredTime}
+      hint={booking.preferredTimeHint}
       mistake={mistakes.preferredTime}
     >
       <input
@@ -55,8 +56,8 @@ const MeetingQuestions = ({ mistakes }: { mistakes: Mistakes }) => (
     <div className={styles.extra}>
       <Field
         name="message"
-        label={ui.booking.message}
-        hint={ui.booking.messageHint}
+        label={booking.message}
+        hint={booking.messageHint}
         mistake={mistakes.message}
         isOptional
       >
@@ -66,13 +67,13 @@ const MeetingQuestions = ({ mistakes }: { mistakes: Mistakes }) => (
         />
       </Field>
       <div className={styles.pair}>
-        <Field name="age" label={ui.booking.age} mistake={mistakes.age} isOptional>
+        <Field name="age" label={booking.age} mistake={mistakes.age} isOptional>
           <input {...described('age', mistakes.age)} inputMode="numeric" maxLength={3} />
         </Field>
-        <Field name="gender" label={ui.booking.gender} isOptional>
+        <Field name="gender" label={booking.gender} isOptional>
           <select {...described('gender')}>
-            <option value="">{ui.booking.noGender}</option>
-            {Object.entries(ui.booking.genders).map(([value, label]) => (
+            <option value="">{booking.noGender}</option>
+            {Object.entries(booking.genders).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
@@ -157,8 +158,7 @@ export function RequestForm({ telegram, eventId, introduction, thanks }: Request
     )
   }
 
-  const { booking } = ui
-  const telegramLink = telegram && <a href={telegram}>{ui.contacts.telegram}</a>
+  const telegramLink = telegram && <a href={telegram}>{booking.telegram}</a>
 
   return (
     <div className={styles.columns}>
@@ -264,7 +264,7 @@ export function RequestForm({ telegram, eventId, introduction, thanks }: Request
               {typograph(eventId ? booking.eventConsent : booking.consent)}
             </label>{' '}
             <a href={pagePaths.privacy} target="_blank">
-              {ui.pages.privacy}
+              {pages.privacy}
             </a>
             <Mistake name="consent">{mistakes.consent}</Mistake>
           </div>

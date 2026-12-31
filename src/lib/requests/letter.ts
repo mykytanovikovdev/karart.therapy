@@ -1,8 +1,8 @@
-import { ui } from '../content/ui.ru'
-import type { ContactsPage, EventItem, SiteSettings } from '../payload-types'
+import { ui } from '../../content/ui.ru'
+import type { ContactsPage, EventItem, SiteSettings } from '../../payload-types'
 
-import { formatEventDate } from './event-booking'
-import { typograph } from './typograph'
+import { formatEventDate } from '../events/booking'
+import { typograph } from '../typograph'
 
 export type BookedEvent = Pick<EventItem, 'title' | 'startsAt' | 'endsAt'>
 

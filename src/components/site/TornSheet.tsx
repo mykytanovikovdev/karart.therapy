@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 
-import type { Sheet } from './sheets'
+import { onTablet } from './media'
+import type { Sheet } from './sheet'
 import styles from './TornSheet.module.scss'
 
 /**
@@ -13,7 +14,7 @@ export const TornSheet = ({ sheet: { phone, wide, large, tear, top } }: { sheet:
     style={{ '--phone': `${top.phone}vw`, '--wide': `${top.wide}vw` } as CSSProperties}
   >
     <source
-      media="(width >= 760px)"
+      media={onTablet}
       srcSet={`${wide.src} ${wide.width}w, ${large.src} ${large.width}w`}
       sizes="100vw"
       width={wide.width}

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { ui } from '@/content/ui.ru'
+import { booking } from '@/content/booking.ru'
 import { typograph } from '@/lib/typograph'
 
 import styles from './Field.module.scss'
@@ -34,7 +34,7 @@ interface FieldProps {
 export const Field = ({ name, label, isOptional, hint, mistake, children }: FieldProps) => (
   <div className={styles.field}>
     <label htmlFor={name} className={styles.label}>
-      {label} {isOptional && <span className={styles.optional}>{ui.booking.optional}</span>}
+      {label} {isOptional && <span className={styles.optional}>{booking.optional}</span>}
     </label>
     {children}
     <Mistake name={name}>{mistake}</Mistake>

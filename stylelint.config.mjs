@@ -10,6 +10,13 @@ const config = {
       { message: (selector) => `Expected "${selector}" to be camelCase` },
     ],
   },
+  overrides: [
+    {
+      files: ['src/app/(payload)/custom.scss'],
+      // Names that Payload has given.
+      rules: { 'selector-class-pattern': null, 'selector-id-pattern': null },
+    },
+  ],
 }
 
 export default config

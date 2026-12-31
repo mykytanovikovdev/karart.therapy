@@ -28,10 +28,10 @@ import { ServicesPage } from '@/globals/ServicesPage'
 import { SiteSettings } from '@/globals/SiteSettings'
 import { editorWording, seoWording, wording } from '@/content/payload.ru'
 import { getCloudflare } from '@/lib/cloudflare'
-import { editor } from '@/lib/editor'
+import { editor } from '@/lib/admin/editor'
 import { workersLogger } from '@/lib/logger'
 import { revalidateOnPublish } from '@/lib/revalidate'
-import { seo } from '@/lib/seo'
+import { seo } from '@/lib/search/seo'
 import { MAX_FILE_SIZE } from '@/security/limits'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))

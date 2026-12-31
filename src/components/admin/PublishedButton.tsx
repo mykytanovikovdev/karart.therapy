@@ -10,7 +10,7 @@ import {
 } from '@payloadcms/ui'
 import { useEffect, useRef, type MouseEvent } from 'react'
 
-import { ui } from '@/content/ui.ru'
+import { published } from '@/content/admin.ru'
 
 import { useSettling } from './use-settling'
 
@@ -54,7 +54,7 @@ export function PublishedButton() {
   const isPublished = !isModified && hasPublishedDoc && unpublishedVersionCount === 0
   return (
     <div ref={own} onClickCapture={wait}>
-      <PublishButton label={isPublished ? ui.published : undefined} />
+      <PublishButton label={isPublished ? published : undefined} />
     </div>
   )
 }

@@ -15,13 +15,14 @@ form → guard → 3 a minute from one address → trap → fields → Turnstile
 | -------------- | ------------------------------------------------------------- | --------------------------------------------------------------------- |
 | Guard          | [guard.ts](../src/security/guard.ts)                          | Other sites, other methods and bodies over 32 KB                      |
 | Rate limit     | `REQUEST_RATE_LIMITER` in [wrangler.jsonc](../wrangler.jsonc) | Many attempts from one address                                        |
-| Trap           | `TRAP_FIELD` in [request-form.ts](../src/lib/request-form.ts) | Programs that fill in every field. They are told that all is well     |
-| Fields         | [request-form.ts](../src/lib/request-form.ts)                 | Gaps, long texts and people under 18                                  |
+| Trap           | `TRAP_FIELD` in [form.ts](../src/lib/requests/form.ts)        | Programs that fill in every field. They are told that all is well     |
+| Fields         | [form.ts](../src/lib/requests/form.ts)                        | Gaps, long texts and people under 18                                  |
 | Turnstile      | [turnstile.ts](../src/security/turnstile.ts)                  | Programs in general                                                   |
 | Limits per day | [limits.ts](../src/security/limits.ts)                        | One address that would use up the limit of all, and a flood from many |
 
 The cheap checks go first: Turnstile costs a request to Cloudflare, and the last step a query to the database.
-The order is in [route.ts](<../src/app/(site)/booking/send/route.ts>).
+The order is in [route.ts](<../src/app/(site)/booking/send/route.ts>), and the last step, with the limits of the day, in
+[accept.ts](../src/lib/requests/accept.ts).
 
 The browser runs the same rules for the fields before it sends anything.
 
@@ -43,7 +44,7 @@ form does not ask about the time, because the event has one, nor about the reaso
 before a private meeting. The server does not read these answers either when a request names an event, so data about
 health cannot get in around the form. The age is required here and optional for a meeting: nobody talks to a person
 before an event, and it is for adults only. About the event the form sends only the number, and the server takes the name and
-the date from the database ([event-booking.ts](../src/lib/event-booking.ts)). They are saved as a text: what a person has
+the date from the database ([booking.ts](../src/lib/events/booking.ts)). They are saved as a text: what a person has
 agreed to stays in the request when the event moves or is deleted.
 
 A place can be booked until the event begins. Pages are renewed at night, so a form that is still open after that is
@@ -53,7 +54,7 @@ refused by the server.
 
 Answers are stored as they were typed (only email addresses become lowercase) and shown only as text: React escapes them, the database gets them as values
 and not as a part of a query, and a contact becomes a link only when it is surely a name, a number or an address
-([contact-link.ts](../src/lib/contact-link.ts)). Nothing is cut out of HTML: people may write `<3`. What is removed are
+([contact-link.ts](../src/lib/requests/contact-link.ts)). Nothing is cut out of HTML: people may write `<3`. What is removed are
 characters that cannot be seen. They could break a name into several lines or turn a text backwards, and so
 fake a message to the owner.
 
@@ -111,10 +112,10 @@ condition: a request that arrived a moment ago would go too, and nobody has seen
 
 ## How to change it safely
 
-- A new field needs a rule in `request-form.ts`, a field in [Requests.ts](../src/collections/Requests.ts) and a
+- A new field needs a rule in [form.ts](../src/lib/requests/form.ts), a field in [Requests.ts](../src/collections/Requests.ts) and a
   migration.
 - A new domain has to be added to the widget in the Cloudflare dashboard (Turnstile → the widget → Hostnames) and to
   `SERVER_URL`. Without either every request is refused.
 - `pnpm dev` uses the [test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/) of Cloudflare.
 
-Last reviewed: 2026-12-30
+Last reviewed: 2026-12-31

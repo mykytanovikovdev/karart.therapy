@@ -1,5 +1,3 @@
-@use 'mixins' as *;
-
 .block {
   display: grid;
   gap: 6px;
@@ -24,13 +22,6 @@
 }
 
 /* Hidden until the script measures it. */
-.thread,
-.shine {
-  @include thread;
-
+.seam {
   stroke-dasharray: 0 999;
-}
-
-.shine {
-  @include thread-shine;
 }

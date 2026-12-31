@@ -1,14 +1,13 @@
 import type { Payload, Where } from 'payload'
 
+import { DAY, timeAgo } from '@/lib/time'
 import { MAX_LETTERS_A_DAY, MAX_LETTERS_A_DAY_TO_ONE } from '@/security/limits'
 
 import { writeLetter, type BookedEvent } from './letter'
 
-const DAY = 24 * 60 * 60 * 1000
-
 /** The request itself is already saved and counts, too. */
 async function hasEnoughLetters(payload: Payload, address: string): Promise<boolean> {
-  const createdAt = { greater_than: new Date(Date.now() - DAY).toISOString() }
+  const createdAt = { greater_than: timeAgo(DAY) }
   const count = async (or: Where[]) =>
     (await payload.count({ collection: 'requests', where: { createdAt, or } })).totalDocs
 

@@ -1,9 +1,4 @@
-import {
-  DATABASE_FOLDER,
-  FILES_FOLDER,
-  type BackupStorage,
-  type StoredFile,
-} from './backup-storage.ts'
+import { DATABASE_FOLDER, FILES_FOLDER, type BackupStorage, type StoredFile } from './storage.ts'
 import { restoreDatabase, type DatabaseCopy } from './database-copy.ts'
 
 /** The newest content of every name at that moment, also when it was replaced or deleted later. */

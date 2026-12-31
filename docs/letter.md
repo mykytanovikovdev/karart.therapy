@@ -13,8 +13,8 @@ request saved → page says thank you
 ```
 
 The letter goes to the contact when a person has chosen email, otherwise to the optional field «Email для
-подтверждения». Without either there is no letter. [confirm-request.ts](../src/lib/confirm-request.ts) sends it after the
-answer to the visitor, [letter.ts](../src/lib/letter.ts) writes it, and the words are in
+подтверждения». Without either there is no letter. [confirm.ts](../src/lib/requests/confirm.ts) sends it after the
+answer to the visitor, [letter.ts](../src/lib/requests/letter.ts) writes it, and the words are in
 [ui.ru.ts](../src/content/ui.ru.ts). The name of the sender and the links come from the admin panel.
 
 [Cloudflare Email Service](https://developers.cloudflare.com/email-service/) sends it through the binding `EMAIL`. The

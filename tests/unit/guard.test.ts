@@ -37,6 +37,20 @@ it.each([false, true])('nobody renders a page anew, signed in: %s', async (signe
   expect(await send('/about', { headers, signedIn })).toBe(400)
 })
 
+it.each([false, true])(
+  'nobody renews the whole site from outside, signed in: %s',
+  async (signedIn) => {
+    for (const path of [
+      '/api/renew-site',
+      '/api//renew-site/',
+      '/api/%72enew-site',
+      '/api/renew-site/x',
+    ]) {
+      expect(await send(path, { signedIn, bodySize: 0 })).toBe(404)
+    }
+  },
+)
+
 describe('visitors', () => {
   it.each([
     '/',

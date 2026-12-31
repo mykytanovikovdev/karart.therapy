@@ -22,7 +22,8 @@ export const pageCache: Cache = {
   },
 
   async set(key, value, type) {
-    if ('meta' in value && value.meta?.status === 404) return
+    // Also a page that was taken off the site: what is left of it must not come back.
+    if ('meta' in value && value.meta?.status === 404) return r2Cache.delete(key)
     const renderedAt = startedAt.get(getCloudflareContext().ctx) ?? Date.now()
     await r2Cache.set(key, { ...value, renderedAt } as typeof value, type)
   },

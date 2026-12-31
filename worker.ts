@@ -2,10 +2,10 @@
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore
 import application from './.open-next/worker.js'
-import { backUp } from './src/lib/backup'
-import { deleteExpiredRequests } from './src/lib/delete-expired-requests'
+import { backUp } from './src/lib/backup/backup'
+import { deleteExpiredRequests } from './src/lib/requests/delete-expired'
 import { leaveWww } from './src/lib/main-address'
-import { notifyAboutRest, remindAboutWaiting } from './src/lib/notifications'
+import { notifyAboutRest, remindAboutWaiting } from './src/lib/requests/notifications'
 import { getAccessEmail } from './src/security/cloudflare-access'
 import { guard } from './src/security/guard'
 import { limitMissingPages } from './src/security/missing-pages'

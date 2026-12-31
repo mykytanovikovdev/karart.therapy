@@ -3,7 +3,7 @@ import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { getCloudflare } from '@/lib/cloudflare'
-import { notifyAbout, notifyAboutRest, remindAboutWaiting } from '@/lib/notifications'
+import { notifyAbout, notifyAboutRest, remindAboutWaiting } from '@/lib/requests/notifications'
 import { sendMessage } from '@/lib/telegram'
 import type { VisitorRequest } from '@/payload-types'
 import { MAX_NOTIFICATIONS_AN_HOUR } from '@/security/limits'

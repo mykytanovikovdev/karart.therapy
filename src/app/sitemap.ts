@@ -1,9 +1,9 @@
 import type { MetadataRoute } from 'next'
 
 import { getMethods, getPage, getUpcomingEvents } from '@/lib/content'
-import { hasStory } from '@/lib/event-story'
+import { hasStory } from '@/lib/events/story'
 import { eventPath, methodPath, pagePaths, type PageSlug } from '@/lib/paths'
-import { siteAddress } from '@/lib/site-address'
+import { siteAddress } from '@/lib/search/site-address'
 
 /** Published pages only. Renewed together with them, see docs/search.md. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { bookableEvent, eventPlace, eventWithId, isBookable, isOver } from '@/lib/event-booking'
+import { bookableEvent, eventPlace, eventWithId, isBookable, isOver } from '@/lib/events/booking'
 import type { ContactsPage } from '@/payload-types'
 
 const inHours = (hours: number) => new Date(Date.now() + hours * 3_600_000).toISOString()

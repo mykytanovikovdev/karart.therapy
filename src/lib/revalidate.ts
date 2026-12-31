@@ -9,9 +9,13 @@ export const revalidateSite = () => {
   revalidatePath('/', 'layout')
 }
 
-/** The status alone does not tell a saved draft from a page that was taken off the site. */
-const afterChange = ({ req }: { req: PayloadRequest }) => {
-  if (req.query.draft !== 'true') revalidateSite()
+/**
+ * The status alone does not tell a saved draft from a page that was taken off the site. The query does not either:
+ * several entries published at once arrive with `draft=true`.
+ */
+const afterChange = ({ doc, req }: { doc: { _status?: string }; req: PayloadRequest }) => {
+  const isDraftSaved = req.query.draft === 'true' && doc._status !== 'published'
+  if (!isDraftSaved) revalidateSite()
 }
 
 /** Scripts and tests change content outside Next.js, where there is nothing to revalidate. */

@@ -1,13 +1,8 @@
-import { ui } from '../content/ui.ru'
+import { ui } from '../../content/ui.ru'
 
-import {
-  DATABASE_FOLDER,
-  FILES_FOLDER,
-  openBackupStorage,
-  type BackupStorage,
-} from './backup-storage'
+import { DATABASE_FOLDER, FILES_FOLDER, openBackupStorage, type BackupStorage } from './storage'
 import { copyDatabase } from './database-copy'
-import { sendMessage } from './telegram'
+import { sendMessage } from '../telegram'
 
 async function listFiles(bucket: R2Bucket): Promise<R2Object[]> {
   const files: R2Object[] = []

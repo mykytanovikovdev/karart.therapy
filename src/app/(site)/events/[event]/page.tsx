@@ -7,14 +7,15 @@ import { TextLink } from '@/components/page/TextLink'
 import { PhotoLink } from '@/components/photo/PhotoLink'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { ButtonLink } from '@/components/site/ButtonLink'
+import { onDesktop } from '@/components/site/media'
 import { Scrap } from '@/components/site/Scrap'
 import { TornPhoto } from '@/components/site/TornPhoto'
 import { ui } from '@/content/ui.ru'
 import { getEvent, getPage, getSite, isLoaded } from '@/lib/content'
-import { eventPlace, isBookable, isOver } from '@/lib/event-booking'
-import { formatEventDay, formatEventTime } from '@/lib/event-date'
-import { hasStory } from '@/lib/event-story'
-import { eventMetadata } from '@/lib/metadata'
+import { eventPlace, isBookable, isOver } from '@/lib/events/booking'
+import { formatEventDay, formatEventTime } from '@/lib/events/date'
+import { hasStory } from '@/lib/events/story'
+import { eventMetadata } from '@/lib/search/metadata'
 import { eventBookingPath, eventPath, pagePaths } from '@/lib/paths'
 import { viewedPhoto } from '@/lib/photo'
 import { typograph } from '@/lib/typograph'
@@ -61,7 +62,7 @@ export default async function EventPage({ params }: PageProps<'/events/[event]'>
               <TornPhoto
                 photo={cover}
                 tear="upright-1"
-                sizes="(width >= 1040px) 440px, 78vw"
+                sizes={`${onDesktop} 440px, 78vw`}
                 isFirst
               />
               <PhotoLink photos={viewedPhoto(cover)} />

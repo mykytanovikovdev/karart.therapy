@@ -2,9 +2,9 @@ import greenScrap from '@/assets/paper/scrap-green.webp'
 import latteScrap from '@/assets/paper/scrap-latte.webp'
 import linenScrap from '@/assets/paper/scrap-linen.webp'
 import { ButtonLink } from '@/components/site/ButtonLink'
+import { onTablet } from '@/components/site/media'
 import { Photo } from '@/components/site/Photo'
 import { Scrap } from '@/components/site/Scrap'
-import { edges } from '@/components/site/sheets'
 import { TornEdge } from '@/components/site/TornSheet'
 import { TornPhoto } from '@/components/site/TornPhoto'
 import { ui } from '@/content/ui.ru'
@@ -14,8 +14,9 @@ import { typograph } from '@/lib/typograph'
 import type { HomePage } from '@/payload-types'
 
 import styles from './Hero.module.scss'
+import { homeEdges } from './sheets'
 
-const SMALL_PHOTO = '(width >= 760px) 190px, 40vw'
+const SMALL_PHOTO = `${onTablet} 190px, 40vw`
 
 export function Hero({ page }: { page: HomePage }) {
   const { title, slogan, lead, portrait, photo, photoAbove } = page
@@ -45,7 +46,7 @@ export function Hero({ page }: { page: HomePage }) {
           {isLoaded(portrait) && (
             <Photo
               photo={portrait}
-              sizes="(width >= 760px) 330px, 60vw"
+              sizes={`${onTablet} 330px, 60vw`}
               isFirst
               className={styles.portrait}
             />
@@ -60,7 +61,7 @@ export function Hero({ page }: { page: HomePage }) {
           )}
         </div>
       </div>
-      <TornEdge sheets={edges.heroEnd} at="end" />
+      <TornEdge sheets={homeEdges.heroEnd} at="end" />
     </section>
   )
 }

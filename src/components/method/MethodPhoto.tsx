@@ -1,3 +1,4 @@
+import { onDesktop } from '@/components/site/media'
 import { Scrap } from '@/components/site/Scrap'
 import { TornPhoto } from '@/components/site/TornPhoto'
 import type { Media, Method } from '@/payload-types'
@@ -11,8 +12,8 @@ export const MethodPhoto = ({ theme, photo }: { theme: Method['theme']; photo: M
     <Scrap image={materials[theme].scrap} isLazy className={styles.scrap} />
     <TornPhoto
       photo={photo}
-      tear={theme === 'photo' || theme === 'sand' || theme === 'cloth' ? 'wide-2' : 'wide-1'}
-      sizes="(width >= 1040px) 500px, 100vw"
+      tear={materials[theme].photoTear}
+      sizes={`${onDesktop} 500px, 100vw`}
     />
   </div>
 )

@@ -1,11 +1,15 @@
 import type { CheckboxFieldValidation, CollectionConfig, Field } from 'payload'
 
 import { ui } from '@/content/ui.ru'
-import { REQUEST_LIFETIME_DAYS } from '@/lib/delete-expired-requests'
+import { REQUEST_LIFETIME_DAYS } from '@/lib/requests/delete-expired'
 
-import { ADULT_AGE, MAX_AGE, MAX_LENGTH } from '@/lib/request-form'
+import { ADULT_AGE, MAX_AGE, MAX_LENGTH } from '@/lib/requests/form'
 
 import { nobody, signedIn } from './access'
+
+/** The form offers the same lists. */
+const toOptions = (labels: Record<string, string>) =>
+  Object.entries(labels).map(([value, label]) => ({ value, label }))
 
 /** What a visitor has written stays as it was sent. */
 const sent = <T extends Field>(field: T, component = 'Answer'): T => ({
@@ -14,7 +18,7 @@ const sent = <T extends Field>(field: T, component = 'Answer'): T => ({
   admin: { ...field.admin, components: { Field: `/components/admin/Answer#${component}` } },
 })
 
-/** When the bot wrote about the request, see src/lib/notifications.ts. */
+/** When the bot wrote about the request, see src/lib/requests/notifications.ts. */
 const mark = (name: string): Field => ({
   name,
   type: 'date',
@@ -75,12 +79,7 @@ export const Requests: CollectionConfig = {
       type: 'select',
       label: 'Где удобнее общаться',
       required: true,
-      options: [
-        { label: 'Telegram', value: 'telegram' },
-        { label: 'WhatsApp', value: 'whatsapp' },
-        { label: 'Телефон', value: 'phone' },
-        { label: 'Email', value: 'email' },
-      ],
+      options: toOptions(ui.booking.contactMethods),
     }),
     sent(
       {
@@ -115,11 +114,7 @@ export const Requests: CollectionConfig = {
       name: 'gender',
       type: 'select',
       label: 'Пол',
-      options: [
-        { label: 'Женский', value: 'female' },
-        { label: 'Мужской', value: 'male' },
-        { label: 'Другой', value: 'other' },
-      ],
+      options: toOptions(ui.booking.genders),
     }),
     sent({
       name: 'consent',
@@ -129,7 +124,7 @@ export const Requests: CollectionConfig = {
       validate: isGiven,
     }),
     sent({ name: 'createdAt', type: 'date', label: 'Когда пришла', index: true }),
-    // For the limit of a day, and removed after it: see src/lib/delete-expired-requests.ts.
+    // For the limit of a day, and removed after it: see src/lib/requests/delete-expired.ts.
     {
       name: 'sender',
       type: 'text',

@@ -1,4 +1,4 @@
-import { ui } from '@/content/ui.ru'
+import { booking } from '@/content/booking.ru'
 import type { VisitorRequest } from '@/payload-types'
 
 export const ADULT_AGE = 18
@@ -17,8 +17,7 @@ export const TOKEN_FIELD = 'token'
 /** Holds the number of an event. With it only the contact, the age and the consent are read. */
 export const EVENT_FIELD = 'event'
 
-const CONTACT_METHODS = ['telegram', 'whatsapp', 'phone', 'email'] as const
-const GENDERS = ['female', 'male', 'other'] as const
+const keysOf = <T extends string>(labels: Record<T, string>) => Object.keys(labels) as T[]
 
 type Answers = Pick<
   VisitorRequest,
@@ -71,12 +70,14 @@ function readMeetingAnswers(form: FormData) {
   return {
     preferredTime: readText(form, 'preferredTime') || undefined,
     message: readParagraphs(form, 'message') || undefined,
-    gender: GENDERS.find((gender) => gender === form.get('gender')),
+    gender: keysOf(booking.genders).find((gender) => gender === form.get('gender')),
   }
 }
 
 export function readAnswers(form: FormData): Answers {
-  const contactMethod = CONTACT_METHODS.find((method) => method === form.get('contactMethod'))
+  const contactMethod = keysOf(booking.contactMethods).find(
+    (method) => method === form.get('contactMethod'),
+  )
   const isEmail = contactMethod === 'email'
   const age = readText(form, 'age')
   return {
@@ -107,7 +108,7 @@ const isContact = (method: VisitorRequest['contactMethod'], contact: string): bo
 
 /** Nobody talks to a person before an event, so there the age has to be given. */
 function findAgeMistake(age: Answers['age'], isForEvent: boolean): string | undefined {
-  const { mistakes } = ui.booking
+  const { mistakes } = booking
   if (typeof age !== 'number') return isForEvent ? mistakes.eventAge : undefined
   if (!Number.isInteger(age) || age < 1 || age > MAX_AGE) {
     return isForEvent ? mistakes.eventAge : mistakes.age
@@ -120,7 +121,7 @@ export function findMistakes(form: FormData): Mistakes {
   const { name, contactMethod, contact, confirmationEmail, preferredTime, age, consent } =
     readAnswers(form)
   const isForEvent = readText(form, EVENT_FIELD) !== ''
-  const { mistakes } = ui.booking
+  const { mistakes } = booking
   const found: Mistakes = {}
 
   if (!name) found.name = mistakes.name

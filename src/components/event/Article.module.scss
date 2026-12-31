@@ -10,6 +10,8 @@
   font-size: 18px;
   line-height: 1.7;
 
+  --arrow: var(--ink);
+
   @include desktop {
     padding-block: 72px 80px;
     font-size: 20px;
@@ -68,7 +70,7 @@
     line-height: 1.35;
   }
 
-  > :is(.figure, .gallery, .beside, .columns, .question) {
+  > :is(.figure, .gallery, .beside, .columns, details) {
     margin-top: 40px;
 
     + * {
@@ -76,7 +78,7 @@
     }
   }
 
-  > .question + .question {
+  > details + details {
     margin-top: 0;
   }
 }
@@ -204,51 +206,5 @@
   @include tablet {
     grid-template-columns: 1fr 1fr;
     gap: 40px;
-  }
-}
-
-.question {
-  border-top: 1px solid var(--line);
-
-  &:not(:has(+ &)) {
-    border-bottom: 1px solid var(--line);
-  }
-
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    min-height: 64px;
-    padding-block: 12px;
-    font-weight: 500;
-    line-height: 1.4;
-    cursor: pointer;
-    list-style: none;
-
-    &::-webkit-details-marker {
-      display: none;
-    }
-
-    &::after {
-      content: '';
-      flex: none;
-      width: 12px;
-      height: 12px;
-      margin-right: 4px;
-      border: solid var(--ink);
-      border-width: 0 2px 2px 0;
-      transform: translateY(-3px) rotate(45deg);
-    }
-  }
-
-  &[open] summary::after {
-    transform: translateY(3px) rotate(225deg);
-  }
-
-  > div {
-    display: grid;
-    gap: 14px;
-    padding-bottom: 24px;
   }
 }

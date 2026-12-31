@@ -3,9 +3,9 @@
 import { usePathname } from 'next/navigation'
 import { useSyncExternalStore } from 'react'
 
-import { ui } from '@/content/ui.ru'
-import { editLinks } from '@/lib/admin-links'
-import { isEditorHere } from '@/lib/editor-mark'
+import { editing } from '@/content/editing.ru'
+import { editLinks } from '@/lib/admin/links'
+import { isEditorHere } from '@/lib/admin/editor-mark'
 
 import styles from './EditMenu.module.scss'
 
@@ -22,14 +22,14 @@ export function EditMenu() {
   if (others.length === 0) {
     return (
       <a className={styles.button} href={first.href}>
-        {ui.editing.edit}
+        {editing.edit}
       </a>
     )
   }
   return (
     <>
       <button type="button" className={styles.button} popoverTarget={MENU_ID}>
-        {ui.editing.edit}
+        {editing.edit}
       </button>
       <ul id={MENU_ID} popover="auto" role="list" className={styles.menu}>
         {links.map(({ href, label }) => (

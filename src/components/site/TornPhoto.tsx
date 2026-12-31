@@ -25,9 +25,11 @@ const tears = {
   'wide-2': { mask: wide2Mask, frame: wide2Frame },
 } satisfies Record<string, Record<'mask' | 'frame', StaticImageData>>
 
+export type Tear = keyof typeof tears
+
 interface TornPhotoProps {
   photo: Media
-  tear: keyof typeof tears
+  tear: Tear
   sizes: string
   isFirst?: boolean
   className?: string

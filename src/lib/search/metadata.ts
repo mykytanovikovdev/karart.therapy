@@ -3,12 +3,12 @@ import type { Metadata } from 'next'
 import { ui } from '@/content/ui.ru'
 import type { Method } from '@/payload-types'
 
-import { getBookableEvent, getEvent, getMethods, getPage, getSite, isLoaded } from './content'
-import { formatEventDate, isOver } from './event-booking'
-import { hasStory } from './event-story'
+import { getBookableEvent, getEvent, getMethods, getPage, getSite, isLoaded } from '../content'
+import { formatEventDate, isOver } from '../events/booking'
+import { hasStory } from '../events/story'
 import { pageTitle } from './page-title'
-import { eventBookingPath, eventPath, methodPath, pagePaths, type PageSlug } from './paths'
-import { photoUrl } from './photo'
+import { eventBookingPath, eventPath, methodPath, pagePaths, type PageSlug } from '../paths'
+import { photoUrl } from '../photo'
 
 type Described = Pick<Method, 'title' | 'lead' | 'meta'>
 

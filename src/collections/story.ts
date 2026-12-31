@@ -9,8 +9,8 @@ import type { Block, FlattenedField, RichTextField, RichTextFieldValidation } fr
 import { richText } from 'payload/shared'
 
 import { line, matching, paragraphs, photo } from '@/fields'
-import { textFeatures } from '@/lib/editor'
-import { YOUTUBE_LINK } from '@/lib/youtube'
+import { LINK_RULE, textFeatures } from '@/lib/admin/editor'
+import { YOUTUBE_LINK } from '@/lib/events/youtube'
 
 const caption = line('caption', 'Подпись', { required: false })
 
@@ -124,9 +124,10 @@ const labels = new Map(
   [...insertionFields.values()].flat().map(({ name, label }) => [name, label as string]),
 )
 
-/** The editor names the empty fields of an insertion in English and by their names in the code. */
+/** The editor answers in English and with names from the code. */
 const isStory: RichTextFieldValidation = async (value, options) => {
   const result = await richText(value, options)
+  if (String(result).startsWith('link')) return `В тексте есть ссылка с ошибкой. ${LINK_RULE}.`
   const [, names] = /invalid: (.+)$/.exec(String(result)) ?? []
   if (!names) return result
   const empty = names.split(', ').map((name) => `«${labels.get(name) ?? name}»`)

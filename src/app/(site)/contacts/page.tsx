@@ -10,14 +10,15 @@ import { TextLink } from '@/components/page/TextLink'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { ButtonLink } from '@/components/site/ButtonLink'
 import { JsonLd } from '@/components/site/JsonLd'
+import { onTablet } from '@/components/site/media'
 import { Scrap } from '@/components/site/Scrap'
 import { TornPhoto } from '@/components/site/TornPhoto'
 import { ui } from '@/content/ui.ru'
 import { getPage, getSite, isLoaded } from '@/lib/content'
-import { pageMetadata } from '@/lib/metadata'
+import { pageMetadata } from '@/lib/search/metadata'
 import { formatHours } from '@/lib/opening-hours'
 import { pagePaths } from '@/lib/paths'
-import { contactFacts } from '@/lib/structured-data'
+import { contactFacts } from '@/lib/search/structured-data'
 import { typograph } from '@/lib/typograph'
 
 import styles from './page.module.scss'
@@ -69,7 +70,7 @@ export default async function ContactsPage() {
                 key={photo.id}
                 photo={photo}
                 tear={index === 0 ? 'wide-1' : 'wide-2'}
-                sizes="(width >= 760px) min(50vw, 600px), 100vw"
+                sizes={`${onTablet} min(50vw, 600px), 100vw`}
               />
             ))}
           </div>

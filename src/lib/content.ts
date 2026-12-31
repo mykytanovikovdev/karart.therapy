@@ -4,7 +4,7 @@ import { cache } from 'react'
 
 import type { Config, ContactsPage, EventItem, Service, SiteSettings } from '@/payload-types'
 
-import { bookableEvent, eventWithId } from './event-booking'
+import { bookableEvent, eventWithId } from './events/booking'
 import type { PageSlug } from './paths'
 import { fillGaps, getViewer } from './preview'
 

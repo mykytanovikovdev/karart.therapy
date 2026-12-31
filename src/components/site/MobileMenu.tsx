@@ -2,7 +2,7 @@
 
 import { useRef, type MouseEvent, type ReactNode } from 'react'
 
-import { ui } from '@/content/ui.ru'
+import { menu } from '@/content/navigation.ru'
 
 import styles from './MobileMenu.module.scss'
 
@@ -28,17 +28,17 @@ export function MobileMenu({ children }: { children: ReactNode }) {
   return (
     <>
       <button type="button" className={styles.toggle} aria-haspopup="dialog" onClick={open}>
-        {ui.menu.open}
+        {menu.open}
         <Icon path="M4 8h16M4 16h16" />
       </button>
-      <dialog ref={dialog} tabIndex={-1} className={styles.menu} aria-label={ui.menu.open}>
+      <dialog ref={dialog} tabIndex={-1} className={styles.menu} aria-label={menu.open}>
         <div className={styles.bar}>
           <button type="button" className={styles.toggle} onClick={close}>
-            {ui.menu.close}
+            {menu.close}
             <Icon path="M6 6l12 12M18 6L6 18" />
           </button>
         </div>
-        <nav className={styles.links} aria-label={ui.menu.label} onClick={closeOnLink}>
+        <nav className={styles.links} aria-label={menu.label} onClick={closeOnLink}>
           {children}
         </nav>
       </dialog>

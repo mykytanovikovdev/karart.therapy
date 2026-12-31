@@ -1,7 +1,7 @@
-import { useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 
 import { SEND_REQUEST_PATH } from '@/lib/paths'
-import { TOKEN_FIELD, type Mistakes, type Outcome, type Reply } from '@/lib/request-form'
+import { TOKEN_FIELD, type Mistakes, type Outcome, type Reply } from '@/lib/requests/form'
 
 import { createPersonCheck, type PersonCheck } from './turnstile'
 
@@ -29,6 +29,8 @@ async function post(body: FormData): Promise<Ending> {
   return isExplained ? { outcome, mistakes } : { outcome: 'unavailable' }
 }
 
+const ignore = () => undefined
+
 const pause = (duration: number) => new Promise((resolve) => setTimeout(resolve, duration))
 
 /** Sends the form after Cloudflare has checked that a person fills it in. */
@@ -38,6 +40,16 @@ export function useSending(checkBox: RefObject<HTMLDivElement | null>) {
   const personCheck = useRef<Promise<PersonCheck>>(undefined)
   /** The same answers keep their number, so that a repeated attempt does not become a second request. */
   const attempt = useRef<{ answers: string; id: string }>(undefined)
+
+  /** Also when the person leaves without sending: the check would go on for a form that is gone. */
+  const stopChecking = () => {
+    const check = personCheck.current
+    personCheck.current = undefined
+    void check?.then(({ remove }) => {
+      remove()
+    }, ignore)
+  }
+  useEffect(() => stopChecking, [])
 
   /** Its script is heavy, so it loads when a person begins to fill in the form. */
   const prepare = (): Promise<PersonCheck> => {
@@ -76,8 +88,8 @@ export function useSending(checkBox: RefObject<HTMLDivElement | null>) {
     const ending = await deliver(body)
     if (ending.outcome === 'sent') {
       setStage('done')
-      const [check] = await Promise.all([personCheck.current, pause(DONE_PAUSE)])
-      check?.remove()
+      await pause(DONE_PAUSE)
+      stopChecking()
     } else {
       setStage(undefined)
     }

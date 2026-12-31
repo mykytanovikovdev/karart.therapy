@@ -1,4 +1,4 @@
-import { TURNSTILE_ACTION, TURNSTILE_SITE } from '@/lib/turnstile-widget'
+import { TURNSTILE_ACTION, TURNSTILE_SITE } from '@/lib/requests/turnstile-widget'
 
 interface Api {
   render: (container: HTMLElement, options: Record<string, unknown>) => string

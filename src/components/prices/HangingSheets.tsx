@@ -5,6 +5,8 @@ import largeTile from '@/assets/paper/tile-light.webp'
 import phoneTile from '@/assets/paper/tile-light-phone.webp'
 import narrowShape from '@/assets/paper/upright-1-mask.webp'
 import wideShape from '@/assets/paper/wide-1-mask.webp'
+import { onTablet, TABLET } from '@/components/site/media'
+import { ThreadLine } from '@/components/site/ThreadLine'
 import { ui } from '@/content/ui.ru'
 import { formatPrice } from '@/lib/first-meeting'
 import { typograph } from '@/lib/typograph'
@@ -20,14 +22,9 @@ const ROPE =
 const TIE =
   'M13 18C7 5 0 8 1 14s8 6 12 4c4 2 11 2 12-4S19 5 13 18Zm0 0c-1 5-4 9-7 11m7-11c1 5 4 9 7 11M13 18C12 34 14 48 13 66S12 100 13 140'
 
-const Thread = ({ path }: { path: string }) =>
-  [styles.thread, styles.shine].map((className) => (
-    <path key={className} d={path} className={className} />
-  ))
-
 const Tie = () => (
   <svg viewBox="0 0 26 84" preserveAspectRatio="xMidYMin" className={styles.tie} aria-hidden>
-    <Thread path={TIE} />
+    <ThreadLine d={TIE} className={styles.line} />
   </svg>
 )
 
@@ -35,8 +32,8 @@ const Tie = () => (
 const FIRST_SHEET = [
   [narrowShape, '(width < 480px)'],
   [wideShape, '(width >= 480px)'],
-  [phoneTile, '(width < 760px)'],
-  [largeTile, '(width >= 760px)'],
+  [phoneTile, `(width < ${TABLET}px)`],
+  [largeTile, onTablet],
 ] as const
 
 interface SheetProps {
@@ -77,7 +74,7 @@ export function HangingSheets({ children }: { children: ReactNode }) {
     <div className={styles.studio}>
       <div className={styles.sheets}>
         <svg viewBox="0 0 1000 28" preserveAspectRatio="none" className={styles.rope} aria-hidden>
-          <Thread path={ROPE} />
+          <ThreadLine d={ROPE} className={styles.line} />
         </svg>
         {children}
       </div>

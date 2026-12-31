@@ -1,12 +1,12 @@
-import { edges } from '@/components/site/sheets'
 import { TornEdge } from '@/components/site/TornSheet'
 import { typograph } from '@/lib/typograph'
 
 import styles from './Steps.module.scss'
+import { homeEdges } from './sheets'
 
 export const Steps = ({ title, steps }: { title: string; steps: string[] }) => (
   <section className={styles.section} data-thread="steps">
-    <TornEdge sheets={edges.stepsStart} />
+    <TornEdge sheets={homeEdges.stepsStart} />
     <div className={styles.columns}>
       <h2 data-thread="steps-title">{typograph(title)}</h2>
       <ol>

@@ -11,7 +11,7 @@ import {
   type MouseEvent,
 } from 'react'
 
-import { ui } from '@/content/ui.ru'
+import { viewer } from '@/content/photo.ru'
 import type { ViewedPhoto } from '@/lib/photo'
 import { typograph } from '@/lib/typograph'
 
@@ -106,7 +106,7 @@ export function PhotoDialog({ photos, first, previews, onClose }: PhotoDialogPro
     <dialog
       ref={dialog}
       tabIndex={-1}
-      aria-label={ui.photo.viewer}
+      aria-label={viewer.label}
       className={styles.dialog}
       onClose={onClose}
       onKeyDown={leaf}
@@ -131,7 +131,7 @@ export function PhotoDialog({ photos, first, previews, onClose }: PhotoDialogPro
           <div className={styles.pages}>
             <button
               type="button"
-              aria-label={ui.photo.previous}
+              aria-label={viewer.previous}
               aria-disabled={current === 0}
               onClick={() => {
                 show(current - 1)
@@ -139,10 +139,10 @@ export function PhotoDialog({ photos, first, previews, onClose }: PhotoDialogPro
             >
               <Icon path="M15 5l-7 7 7 7" />
             </button>
-            <span aria-live="polite">{ui.photo.count(current + 1, photos.length)}</span>
+            <span aria-live="polite">{viewer.count(current + 1, photos.length)}</span>
             <button
               type="button"
-              aria-label={ui.photo.next}
+              aria-label={viewer.next}
               aria-disabled={current === photos.length - 1}
               onClick={() => {
                 show(current + 1)
@@ -153,7 +153,7 @@ export function PhotoDialog({ photos, first, previews, onClose }: PhotoDialogPro
           </div>
         )}
       </div>
-      <button type="button" aria-label={ui.photo.close} className={styles.close} onClick={close}>
+      <button type="button" aria-label={viewer.close} className={styles.close} onClick={close}>
         <Icon path="M6 6l12 12M18 6L6 18" />
       </button>
     </dialog>

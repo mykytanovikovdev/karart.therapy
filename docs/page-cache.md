@@ -43,11 +43,12 @@ first visitor of each gets it rendered anew.
 ### Pages that do not exist are not stored
 
 Next.js stores a 404 like any page. There is no end of addresses like `/methods/anything`, and [every write to
-R2 is paid for](https://developers.cloudflare.com/r2/pricing/).
+R2 is paid for](https://developers.cloudflare.com/r2/pricing/). A deletion is free, so a page that was taken off the site
+leaves R2 with the first visit. Otherwise it could be shown again while D1, which knows that it is outdated, does not answer.
 
 ## How it is tested
 
-[site.spec.ts](../tests/e2e/site.spec.ts) publishes while a visitor is opening the page, and asks twice for an
+[publishing.spec.ts](../tests/e2e/publishing.spec.ts) publishes while a visitor is opening the page, and asks twice for an
 address that does not exist. [page-cache.test.ts](../tests/unit/page-cache.test.ts) covers the wrapper itself.
 
 ## How to change it safely
@@ -55,4 +56,4 @@ address that does not exist. [page-cache.test.ts](../tests/unit/page-cache.test.
 After an update of OpenNext check that both corrections are still needed and still work: replace the wrapper
 with the original cache, and the browser tests must fail.
 
-Last reviewed: 2026-12-29
+Last reviewed: 2026-12-31

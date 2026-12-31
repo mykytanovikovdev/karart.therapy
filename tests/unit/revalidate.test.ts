@@ -30,11 +30,13 @@ afterEach(() => {
 
 describe.each(['services', 'home'])('a change of "%s"', (slug) => {
   it.each([
-    ['published or taken off the site', {}, 1],
-    ['saved as a draft', { draft: 'true' }, 0],
-  ])('%s', async (_name, query, times) => {
+    ['published', {}, 'published', 1],
+    ['published together with others', { draft: 'true' }, 'published', 1],
+    ['taken off the site', {}, 'draft', 1],
+    ['saved as a draft', { draft: 'true' }, 'draft', 0],
+  ])('%s', async (_name, query, _status, times) => {
     const hooks = await hooksOf(slug)
-    for (const hook of hooks?.afterChange ?? []) hook({ req: { query } })
+    for (const hook of hooks?.afterChange ?? []) hook({ doc: { _status }, req: { query } })
     expect(revalidatePath.mock.calls).toEqual(Array(times).fill(['/', 'layout']))
   })
 })

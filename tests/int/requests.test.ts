@@ -3,7 +3,7 @@ import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { getCloudflare } from '@/lib/cloudflare'
-import { deleteExpiredRequests } from '@/lib/delete-expired-requests'
+import { deleteExpiredRequests } from '@/lib/requests/delete-expired'
 import type { User, VisitorRequest } from '@/payload-types'
 
 import * as accounts from '../fixtures'

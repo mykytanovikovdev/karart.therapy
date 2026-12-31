@@ -23,7 +23,12 @@ export default defineConfig({
   use: { baseURL: url, trace: 'retain-on-failure' },
   projects: [
     { name: 'phone', use: { ...devices['iPhone 15'], browserName: 'chromium' } },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] }, dependencies: ['phone'] },
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'] },
+      // They open no pages, so the size of the screen changes nothing.
+      testIgnore: ['security.spec.ts', 'images.spec.ts', 'addresses.spec.ts'],
+    },
   ],
   webServer: [
     { command: 'node tests/e2e/outside-services.ts', url: `${access.issuer}/cdn-cgi/access/certs` },

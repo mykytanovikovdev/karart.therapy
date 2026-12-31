@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 
 import { Columns } from '@/components/page/Columns'
+import { Question } from '@/components/page/Question'
 import { Section } from '@/components/page/Section'
 import { TextLink } from '@/components/page/TextLink'
 import { HangingSheets, Sheet } from '@/components/prices/HangingSheets'
@@ -10,7 +11,7 @@ import { FormattedText } from '@/components/site/FormattedText'
 import { PageIntro } from '@/components/site/PageIntro'
 import { ui } from '@/content/ui.ru'
 import { getPage, getServices } from '@/lib/content'
-import { pageMetadata } from '@/lib/metadata'
+import { pageMetadata } from '@/lib/search/metadata'
 import { pagePaths } from '@/lib/paths'
 import { hasText } from '@/lib/text-sections'
 import { typograph } from '@/lib/typograph'
@@ -54,12 +55,11 @@ export default async function PricesPage() {
         <h2>{typograph(faq.title)}</h2>
         <div className={styles.questions}>
           {faq.items.map(({ id, question, answer }) => (
-            <details key={id}>
-              <summary>{typograph(question)}</summary>
+            <Question key={id} question={question}>
               <div className={styles.answer}>
                 <FormattedText content={answer} />
               </div>
-            </details>
+            </Question>
           ))}
         </div>
       </Section>

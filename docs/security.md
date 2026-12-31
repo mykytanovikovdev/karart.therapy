@@ -64,7 +64,7 @@ A request holds a name, a contact and sometimes a few words about the reason, wh
 - **Nobody changes what the visitor wrote.** An editor changes the status and nothing else.
 - **A request lives for 90 days.** Every night the `scheduled` handler of [worker.ts](../worker.ts) deletes the
   older ones, answered or not. The number is in
-  [delete-expired-requests.ts](../src/lib/delete-expired-requests.ts) and not in the settings of the site:
+  [delete-expired.ts](../src/lib/requests/delete-expired.ts) and not in the settings of the site:
   the privacy policy promises it, and a typing mistake there would delete everything.
 - **A deleted request stays in the history of D1** until [Time
   Travel](https://developers.cloudflare.com/d1/reference/time-travel/) forgets it, up to 30 days more. After
@@ -86,7 +86,7 @@ A request holds a name, a contact and sometimes a few words about the reason, wh
   Logs may hold the addresses of all visitors for several days.
 - **The address of a request is random.** A number would go to the next visitor after a deletion.
 - **The button that answers a visitor is a link made of text typed by a stranger.**
-  [contact-link.ts](../src/lib/contact-link.ts) builds it only from what is surely a name, a number or an
+  [contact-link.ts](../src/lib/requests/contact-link.ts) builds it only from what is surely a name, a number or an
   address.
 
 ## Invented addresses
@@ -114,7 +114,7 @@ about the refusal by itself.
 
 Phones write the place, the time and the device into a photo, and the original file is public. Every
 uploaded photo loses that data before it is stored:
-[src/lib/strip-metadata.ts](../src/lib/strip-metadata.ts). It keeps only what changes the picture: the
+[src/lib/admin/strip-metadata.ts](../src/lib/admin/strip-metadata.ts). It keeps only what changes the picture: the
 rotation of a JPEG and the color profile. The picture is not compressed again. A damaged file is refused,
 because there is no way to tell what it contains.
 
@@ -129,17 +129,19 @@ properties.
 1. Nothing reads a request body before the guard has checked its size.
 2. Without a verified identity only public pages and published files are available. `*.workers.dev`,
    `/admin` and the rest of `/api` are closed.
-3. A visitor can send something only to the address of the request form. A change is accepted only from a page of this site. Access recognizes a person by a cookie, and a
+3. `/api/renew-site` renders the whole site anew and is closed for everybody outside, also for signed-in people: Access may let in
+   a person without an account. Only the schedule in `worker.ts` calls it, around the guard.
+4. A visitor can send something only to the address of the request form. A change is accepted only from a page of this site. Access recognizes a person by a cookie, and a
    browser would send it with a request from any other site, too.
-4. Nothing under `/_next` reaches the application. OpenNext turns `/_next/data/<build>/api/users.json`
+5. Nothing under `/_next` reaches the application. OpenNext turns `/_next/data/<build>/api/users.json`
    into `/api/users` after the guard, which would lift every rule for the API.
-5. A new collection or global is closed by default: its access rules are written out and tested.
-6. A format is accepted for upload only if `strip-metadata.ts` can clean it. AVIF and HEIC are not.
-7. Visitors cannot make the site write to R2, D1 or Images without a limit: each write is paid for. Requests have
+6. A new collection or global is closed by default: its access rules are written out and tested.
+7. A format is accepted for upload only if `strip-metadata.ts` can clean it. AVIF and HEIC are not.
+8. Visitors cannot make the site write to R2, D1 or Images without a limit: each write is paid for. Requests have
    [limits of their own](request-form.md#how-it-works). Pages that do
    not exist are not stored ([page-cache.md](page-cache.md)), the header that makes Next.js render a page anew is refused, sizes of photos are a [fixed
    list](images.md#invariants).
-8. Deployment happens [from a clean checkout only](deployment.md#decisions-and-alternatives).
+9. Deployment happens [from a clean checkout only](deployment.md#decisions-and-alternatives).
 
 Static files (scripts, styles) are served before the Worker and are covered by Access alone.
 
@@ -185,4 +187,4 @@ Static files (scripts, styles) are served before the Worker and are covered by A
 - When visitors need to send something else, allow the exact method and path in `isPublic` of the guard.
 - After any change here, break the rule by hand and make sure a test fails.
 
-Last reviewed: 2026-12-30
+Last reviewed: 2026-12-31

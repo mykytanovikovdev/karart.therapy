@@ -2,7 +2,7 @@ import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
-import { confirmRequest } from '@/lib/confirm-request'
+import { confirmRequest } from '@/lib/requests/confirm'
 import type { VisitorRequest } from '@/payload-types'
 import { MAX_LETTERS_A_DAY, MAX_LETTERS_A_DAY_TO_ONE } from '@/security/limits'
 

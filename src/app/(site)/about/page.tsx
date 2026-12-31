@@ -12,12 +12,13 @@ import { TextLink } from '@/components/page/TextLink'
 import { Breadcrumbs } from '@/components/site/Breadcrumbs'
 import { ButtonLink } from '@/components/site/ButtonLink'
 import { JsonLd } from '@/components/site/JsonLd'
+import { onDesktop } from '@/components/site/media'
 import { TornPhoto } from '@/components/site/TornPhoto'
 import { ui } from '@/content/ui.ru'
 import { getPage, getSite, isLoaded } from '@/lib/content'
-import { pageMetadata } from '@/lib/metadata'
+import { pageMetadata } from '@/lib/search/metadata'
 import { pagePaths, requestsPath } from '@/lib/paths'
-import { profileFacts } from '@/lib/structured-data'
+import { profileFacts } from '@/lib/search/structured-data'
 import { typograph } from '@/lib/typograph'
 
 import styles from './page.module.scss'
@@ -34,7 +35,7 @@ export default async function AboutPage() {
       <TornPhoto
         photo={photo}
         tear="tall"
-        sizes="(width >= 1040px) 300px, 60vw"
+        sizes={`${onDesktop} 300px, 60vw`}
         isFirst
         className={styles.photo}
       />

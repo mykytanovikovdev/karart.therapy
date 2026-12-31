@@ -5,7 +5,7 @@ import type { Site } from '@/lib/content'
 
 import styles from './Footer.module.scss'
 import { footerPages } from './navigation'
-import { footerSheets } from './sheets'
+import { footerSheets } from './footer-sheets'
 import { TornSheet } from './TornSheet'
 
 export const Footer = ({ settings: { name, tagline }, contacts }: Site) => (

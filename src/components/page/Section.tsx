@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react'
 
-import { edges, type Sheet } from '@/components/site/sheets'
+import type { Sheet } from '@/components/site/sheet'
 import { TornEdge } from '@/components/site/TornSheet'
 
 import styles from './Section.module.scss'
+import { edges } from './sheets'
 
 interface SectionProps {
   /** Without it the section goes on with the paper of the page. */

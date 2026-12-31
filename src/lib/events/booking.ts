@@ -2,7 +2,7 @@ import type { Where } from 'payload'
 
 import type { ContactsPage, EventItem } from '@/payload-types'
 
-import { formatEventDay, formatEventTime } from './event-date'
+import { formatEventDay, formatEventTime } from './date'
 
 /** A place can be booked until the event begins. */
 export const isBookable = ({ startsAt }: Pick<EventItem, 'startsAt'>): boolean =>

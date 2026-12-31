@@ -13,8 +13,8 @@ import { ui } from '@/content/ui.ru'
 import { getFirstMeeting, getMethods, getPage, getSite, isLoaded } from '@/lib/content'
 import { withFirstMeeting } from '@/lib/first-meeting'
 import { toLines } from '@/lib/lines'
-import { pageMetadata } from '@/lib/metadata'
-import { siteFacts } from '@/lib/structured-data'
+import { pageMetadata } from '@/lib/search/metadata'
+import { siteFacts } from '@/lib/search/structured-data'
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: ui.placeholder.title, ...(await pageMetadata('home')) }

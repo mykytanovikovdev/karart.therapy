@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { contactLink } from '@/lib/contact-link'
+import { contactLink } from '@/lib/requests/contact-link'
 
 describe('the button that answers a visitor', () => {
   it.each([

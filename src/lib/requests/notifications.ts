@@ -1,10 +1,10 @@
-import { ui } from '../content/ui.ru'
-import type { VisitorRequest } from '../payload-types'
-import { MAX_NOTIFICATIONS_AN_HOUR } from '../security/limits'
+import { ui } from '../../content/ui.ru'
+import type { VisitorRequest } from '../../payload-types'
+import { MAX_NOTIFICATIONS_AN_HOUR } from '../../security/limits'
 
-import { hasBot, sendMessage, type Message } from './telegram'
+import { hasBot, sendMessage, type Message } from '../telegram'
+import { DAY, HOUR, timeAgo } from '../time'
 
-const HOUR = 60 * 60 * 1000
 const REQUESTS_PATH = '/admin/collections/requests'
 
 interface Row {
@@ -17,8 +17,6 @@ interface Words {
   one: string
   many: (count: number) => string
 }
-
-const ago = (time: number) => new Date(Date.now() - time).toISOString()
 
 function describe(rows: Row[], { one, many }: Words): Message {
   const { details, open, openAll } = ui.notifications
@@ -69,7 +67,7 @@ export const notifyAbout = (db: D1Database, id: string) =>
     ui.notifications.arrived,
     'id = ? AND (SELECT count(*) FROM requests WHERE notified_at > ?) < ?',
     id,
-    ago(HOUR),
+    timeAgo(HOUR),
     MAX_NOTIFICATIONS_AN_HOUR,
   )
 
@@ -78,4 +76,4 @@ export const notifyAboutRest = (db: D1Database) =>
   announce(db, 'notified_at', ui.notifications.arrived, 'TRUE')
 
 export const remindAboutWaiting = (db: D1Database) =>
-  announce(db, 'reminded_at', ui.notifications.waiting, 'notified_at < ?', ago(24 * HOUR))
+  announce(db, 'reminded_at', ui.notifications.waiting, 'notified_at < ?', timeAgo(DAY))

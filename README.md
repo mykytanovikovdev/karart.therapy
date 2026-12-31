@@ -74,8 +74,13 @@ src/
   collections/         lists (services, methods, events), requests, files and accounts
   globals/             pages of the site, one global for each
   fields/              building blocks of both
-  content/             interface strings, our own and corrected ones of Payload
-  lib/cloudflare.ts    access to D1, R2 and Images in every environment
+  content/             interface strings by area, and corrected ones of Payload
+  lib/requests/        the way of a request: the form, limits, messages, the letter, deletion
+  lib/events/          dates, booking and stories of events
+  lib/search/          titles, structured data and links for search engines
+  lib/admin/           the editor, links between the site and the panel, cleaning of photos
+  lib/backup/          the nightly copy and the restore, see docs/backup.md
+  lib/                 what the rest shares: content, addresses, the page cache, typography
   migrations/          database schema history
   security/            request guard, limits and security headers, see docs/security.md
   payload.config.ts
@@ -130,7 +135,7 @@ corrected in [payload.ru.ts](src/content/payload.ru.ts). Controls that only a de
   computed name: bundled, it adds 10 MB and the Worker stops building.
 - **Versions are exact.** Payload, Next.js, OpenNext and wrangler depend on each other closely.
   Update them together, in a separate pull request, and run `pnpm preview`.
-- **Overrides.** [pnpm-workspace.yaml](pnpm-workspace.yaml) replaces a vulnerable transitive package. Remove the override
+- **Overrides.** [pnpm-workspace.yaml](pnpm-workspace.yaml) replaces vulnerable transitive packages. Remove an override
   when the package that pins it catches up.
 - **Payload asks browsers about the dark theme** with `Critical-CH`, and Chrome then loads the first page twice.
   [next.config.ts](next.config.ts) leaves that to the admin panel.
@@ -156,4 +161,9 @@ the application. See [docs/security.md](docs/security.md). How requests of visit
 Every response on `*.workers.dev` carries `X-Robots-Tag: noindex`, so the technical address never
 competes with the real domain. The rule depends on the host name and needs no change at launch.
 
-Last reviewed: 2026-12-30
+## Licence
+
+The code is public to be read: it shows how the site is built. All rights are reserved, and it is not an open source
+project. The scans of paper are [CC0](docs/images.md#paper), the fonts are under the SIL Open Font License.
+
+Last reviewed: 2026-12-31

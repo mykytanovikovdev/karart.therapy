@@ -1,3 +1,5 @@
+import { ThreadLine } from '@/components/site/ThreadLine'
+
 import styles from './Envelope.module.scss'
 
 const CHECK = 'M130 118C137 124 142 130 147 136 155 120 166 106 180 92'
@@ -15,9 +17,7 @@ export const Envelope = () => (
         d="M150 84c12-2 21 2 28 10s11 16 9 27-7 20-17 25-20 7-30 3-20-10-24-20-4-20 2-29 19-14 32-16z"
         className={styles.patch}
       />
-      {[styles.thread, styles.shine].map((className) => (
-        <path key={className} d={CHECK} pathLength={1} className={className} />
-      ))}
+      <ThreadLine d={CHECK} pathLength={1} className={styles.check} />
     </svg>
   </div>
 )

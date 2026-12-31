@@ -66,9 +66,8 @@ async function persist<T>(call: () => Promise<T>): Promise<T> {
 
 /** Backblaze B2, https://www.backblaze.com/apidocs. The key opens a single bucket, see docs/backup.md. */
 export async function openBackupStorage({ id, secret, authorizeUrl = AUTHORIZE_URL }: StorageKey) {
-  const session = await send(authorizeUrl, {
-    headers: { authorization: `Basic ${btoa(`${id}:${secret}`)}` },
-  })
+  const headers = { authorization: `Basic ${btoa(`${id}:${secret}`)}` }
+  const session = await persist(() => send(authorizeUrl, { headers }))
   const { authorizationToken: authorization, apiInfo } = await session.json<Session>()
   const { apiUrl, downloadUrl, allowed } = apiInfo.storageApi
   const [bucket, another] = allowed.buckets ?? []

@@ -1,3 +1,5 @@
+import { DESKTOP, TABLET } from '@/components/site/media'
+
 import { ring, wave, type Point } from './curve'
 
 export interface Line {
@@ -15,9 +17,6 @@ interface Box {
   x: number
   y: number
 }
-
-const DESKTOP = 1040
-const TABLET = 760
 
 /** Places of the elements that the thread goes by, in pixels from the corner of the page content. */
 export function measure(root: HTMLElement) {

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 
 import { admin } from '../fixtures'
 
-import { accessHeaders } from './access'
+import { accessHeaders, signIn } from './access'
 import { expect, test } from './visitor'
 
 const edit = (page: Page) => page.getByText('Править', { exact: true })
@@ -12,7 +12,7 @@ test('an editor goes from a page of the site to its texts until signing out', as
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await expect(edit(page)).toHaveCount(0)
 
-  await page.setExtraHTTPHeaders(await accessHeaders(page.request, admin.email))
+  await signIn(page)
   await page.goto('/admin')
   await expect(page.getByTitle('Выйти')).toBeAttached()
 
