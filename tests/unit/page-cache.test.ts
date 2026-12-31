@@ -16,6 +16,10 @@ vi.mock('@opennextjs/cloudflare/overrides/incremental-cache/r2-incremental-cache
       stored.set(key, { value, lastModified: Date.now() })
       return Promise.resolve()
     },
+    delete: (key: string) => {
+      stored.delete(key)
+      return Promise.resolve()
+    },
   },
 }))
 
@@ -43,7 +47,10 @@ it('a page from a build is as old as its file', async () => {
   expect(await pageCache.get('/about', 'cache')).toEqual({ value: page, lastModified: 500 })
 })
 
-it('a page that does not exist is not stored', async () => {
-  await pageCache.set('/methods/unknown', { ...page, meta: { status: 404 } }, 'cache')
+it('a page that does not exist is not stored, and neither is what it was before', async () => {
+  const missing = { ...page, meta: { status: 404 } }
+  await pageCache.set('/methods/unknown', missing, 'cache')
+  await pageCache.set('/events/1', page, 'cache')
+  await pageCache.set('/events/1', missing, 'cache')
   expect(stored.size).toBe(0)
 })
