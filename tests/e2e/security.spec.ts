@@ -81,7 +81,7 @@ test('pages carry security headers', async ({ request }) => {
       'content-security-policy': expect.stringMatching(
         /default-src 'self'.*frame-ancestors 'none'/,
       ),
-      'strict-transport-security': expect.any(String),
+      'strict-transport-security': 'max-age=31536000; includeSubDomains',
       'x-content-type-options': 'nosniff',
     })
     expect(response.headers()['content-security-policy']).not.toContain('unsafe-eval')

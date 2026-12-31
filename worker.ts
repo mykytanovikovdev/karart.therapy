@@ -4,7 +4,7 @@
 import application from './.open-next/worker.js'
 import { backUp } from './src/lib/backup/backup'
 import { deleteExpiredRequests } from './src/lib/requests/delete-expired'
-import { leaveWww } from './src/lib/main-address'
+import { leadToMainAddress } from './src/lib/main-address'
 import { notifyAboutRest, remindAboutWaiting } from './src/lib/requests/notifications'
 import { getAccessEmail } from './src/security/cloudflare-access'
 import { guard } from './src/security/guard'
@@ -28,7 +28,7 @@ const tasks: Record<string, (env: CloudflareEnv, ctx: ExecutionContext) => Promi
 
 const worker: ExportedHandler<CloudflareEnv> = {
   async fetch(request, env, ctx) {
-    const redirect = leaveWww(request.url, env.SERVER_URL)
+    const redirect = leadToMainAddress(request.url, env.SERVER_URL)
     if (redirect) return redirect
 
     const isSignedIn = async () => (await getAccessEmail(request.headers)) !== undefined
