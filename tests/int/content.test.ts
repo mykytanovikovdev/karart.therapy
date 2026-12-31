@@ -326,6 +326,25 @@ describe('mistakes that must not be published', () => {
     expect(error).toBe(field && `Во вставке не заполнено или заполнено с ошибкой: ${field}.`)
   })
 
+  it.each(['javascript:alert(1)', 'http://example.com', '//evil.com', 'data:text/html,x'])(
+    'in a link of a text: %s',
+    async (url) => {
+      const id = await first('events')
+      const link = {
+        type: 'link',
+        version: 3,
+        fields: { linkType: 'custom', url },
+        children: [{ type: 'text', version: 1, text: 'Чай' }],
+      }
+      const data = { story: story({ ...paragraph(''), children: [link] }) }
+      const saved = payload.update({ collection: 'events', id, data })
+      await expect(saved).rejects.toHaveProperty(
+        'data.errors.0.message',
+        expect.stringMatching(/^В тексте есть ссылка с ошибкой/),
+      )
+    },
+  )
+
   it.each([
     ['sand-therapy', undefined],
     ['Песок', ['slug']],
