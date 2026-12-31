@@ -130,7 +130,7 @@ corrected in [payload.ru.ts](src/content/payload.ru.ts). Controls that only a de
   computed name: bundled, it adds 10 MB and the Worker stops building.
 - **Versions are exact.** Payload, Next.js, OpenNext and wrangler depend on each other closely.
   Update them together, in a separate pull request, and run `pnpm preview`.
-- **Overrides.** [pnpm-workspace.yaml](pnpm-workspace.yaml) replaces a vulnerable transitive package. Remove the override
+- **Overrides.** [pnpm-workspace.yaml](pnpm-workspace.yaml) replaces vulnerable transitive packages. Remove an override
   when the package that pins it catches up.
 - **Payload asks browsers about the dark theme** with `Critical-CH`, and Chrome then loads the first page twice.
   [next.config.ts](next.config.ts) leaves that to the admin panel.
@@ -156,4 +156,9 @@ the application. See [docs/security.md](docs/security.md). How requests of visit
 Every response on `*.workers.dev` carries `X-Robots-Tag: noindex`, so the technical address never
 competes with the real domain. The rule depends on the host name and needs no change at launch.
 
-Last reviewed: 2026-12-30
+## Licence
+
+The code is public to be read: it shows how the site is built. All rights are reserved, and it is not an open source
+project. The scans of paper are [CC0](docs/images.md#paper), the fonts are under the SIL Open Font License.
+
+Last reviewed: 2026-12-31
