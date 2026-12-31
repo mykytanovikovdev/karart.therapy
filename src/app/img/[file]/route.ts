@@ -1,5 +1,6 @@
 import { getCloudflare } from '@/lib/cloudflare'
 import { PHOTO_WIDTHS } from '@/lib/photo'
+import { siteAddress } from '@/lib/search/site-address'
 
 const QUALITY = 75
 const FORMATS = ['image/avif', 'image/webp'] as const
@@ -8,7 +9,7 @@ const notFound = () => new Response('Not found.', { status: 404 })
 
 /** Smaller copies of uploaded photos: docs/images.md. */
 export async function GET(request: Request): Promise<Response> {
-  const { origin, pathname, searchParams } = new URL(request.url)
+  const { pathname, searchParams } = new URL(request.url)
   const width = PHOTO_WIDTHS.find((allowed) => String(allowed) === searchParams.get('w'))
   if (!width) return new Response('Unsupported width.', { status: 400 })
 
@@ -25,7 +26,7 @@ export async function GET(request: Request): Promise<Response> {
   const format = FORMATS.find((type) => accept.includes(type)) ?? 'image/jpeg'
 
   // The key is the content, not the name: a new photo can take the name of a deleted one.
-  const key = `${origin}/img/${photo.etag}/${width}/${format}`
+  const key = siteAddress(`/img/${photo.etag}/${width}/${format}`)
   // `next dev` runs in Node.js, which has no Cache API.
   const cache = (globalThis as unknown as { caches?: { default: Cache } }).caches?.default
   const cached = await cache?.match(key)
