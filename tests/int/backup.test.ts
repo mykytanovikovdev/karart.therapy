@@ -222,14 +222,15 @@ describe('the copy of the site', () => {
   })
 
   it('survives a storage that is busy for a moment', async () => {
-    storage.failures.push(503, 503)
+    storage.failures.b2_authorize_account = [503]
+    storage.failures.b2_upload_file = [503, 503]
     await backUp(site)
     expect(storage.versions).toHaveLength(FILES.length + 1)
     expect(sendMessage).not.toHaveBeenCalled()
   })
 
   it('is reported when it fails, and has no database without its files', async () => {
-    storage.failures.push(503, 503, 503)
+    storage.failures.b2_upload_file = [503, 503, 503]
     await expect(backUp(site)).rejects.toThrow('b2_upload_file: 503 service_unavailable')
     expect(storage.versions).toHaveLength(0)
     expect(sendMessage).toHaveBeenCalledExactlyOnceWith({ text: ui.notifications.backup.failed })

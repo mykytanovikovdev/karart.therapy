@@ -10,7 +10,8 @@ export const key = { id: 'tests-only', secret: 'tests-only' }
 export function createFakeStorage(origin: string) {
   const versions: (StoredFile & { body: ArrayBuffer; type: string })[] = []
   /** Answers of the next uploads, before they work again. */
-  const failures: number[] = []
+  /** What the operations answer next instead of working. */
+  const failures: Record<string, number[]> = {}
   const capabilities = ['listFiles', 'writeFiles']
   const buckets = [{ id: 'bucket' }]
   let clock = Date.now()
@@ -59,8 +60,6 @@ export function createFakeStorage(origin: string) {
   }
 
   async function upload(request: Request): Promise<Response> {
-    const failure = failures.shift()
-    if (failure) return Response.json({ code: 'service_unavailable' }, { status: failure })
     const body = await request.arrayBuffer()
     const { headers } = request
     if (
@@ -78,6 +77,8 @@ export function createFakeStorage(origin: string) {
     const { pathname, searchParams } = new URL(request.url)
     const operation = pathname.split('/').at(-1)
     const authorization = request.headers.get('authorization')
+    const failure = failures[operation ?? '']?.shift()
+    if (failure) return Response.json({ code: 'service_unavailable' }, { status: failure })
     if (operation === 'b2_authorize_account') {
       if (authorization !== `Basic ${btoa(`${key.id}:${key.secret}`)}`) {
         return Response.json({ code: 'unauthorized' }, { status: 401 })
