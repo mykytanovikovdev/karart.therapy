@@ -47,7 +47,7 @@ test.describe('a torn sheet', () => {
   test('has a shape that lies on the paper of the picture', async ({ page }) => {
     for (const path of pages) {
       await page.goto(path)
-      const outside = await page.locator('picture:visible').evaluateAll((pictures) =>
+      const sheets = await page.locator('picture:visible').evaluateAll((pictures) =>
         Promise.all(
           pictures.map(async (picture) => {
             const wide = picture.querySelector('source')?.srcset.split(' ')[0]
@@ -67,11 +67,12 @@ test.describe('a torn sheet', () => {
               const at = [Math.min(x * width, width - 1), y * height] as const
               return (context?.getImageData(...at, 1, 1).data[3] ?? 0) < 200
             })
-            return { src: image.src, bare: bare.length / points.length }
+            return { src: image.src, points: points.length, bare: bare.length }
           }),
         ),
       )
-      expect(outside.filter(({ bare }) => bare > 0.05)).toEqual([])
+      expect(sheets.length).toBeGreaterThan(2)
+      expect(sheets.filter(({ points, bare }) => points < 20 || bare > points / 20)).toEqual([])
     }
   })
 })

@@ -1,4 +1,5 @@
 import { SEND_REQUEST_PATH } from '@/lib/paths'
+import { MAX_ANONYMOUS_BODY, MAX_EDITOR_BODY } from '@/security/limits'
 
 import { admin } from '../fixtures'
 
@@ -57,14 +58,17 @@ test('the data addresses of Next.js are not a way around the guard', async ({ re
   }
 })
 
-test('large requests from visitors are turned away', async ({ request, baseURL }) => {
+test('large requests are turned away', async ({ request, baseURL }) => {
   const headers = { origin: String(baseURL) }
-  const data = 'x'.repeat(1024 * 1024)
-  expect((await request.post(SEND_REQUEST_PATH, { data, headers })).status()).toBe(413)
-  expect((await request.post('/', { data, headers })).status()).toBe(403)
+  const signedIn = { ...headers, ...(await accessHeaders(request, admin.email)) }
+  const data = (size: number) => Buffer.alloc(size)
+  const post = async (path: string, options: { data: Buffer; headers: Record<string, string> }) =>
+    (await request.post(path, options)).status()
 
-  const file = { name: 'big.png', mimeType: 'image/png', buffer: Buffer.alloc(5 * 1024 * 1024) }
-  expect((await request.post('/api/media', { multipart: { file }, headers })).status()).toBe(403)
+  const forVisitors = { data: data(MAX_ANONYMOUS_BODY + 1), headers }
+  expect(await post(SEND_REQUEST_PATH, forVisitors)).toBe(413)
+  const forEditors = { data: data(MAX_EDITOR_BODY + 1), headers: signedIn }
+  expect(await post('/api/media', forEditors)).toBe(413)
 })
 
 test('pages carry security headers', async ({ request }) => {

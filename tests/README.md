@@ -18,6 +18,7 @@ Not covered: visual appearance, the contrast of text on paper (axe cannot see a 
 
 ```bash
 pnpm test
+pnpm exec playwright install chromium    # once
 pnpm build:worker && pnpm test:e2e
 ```
 
