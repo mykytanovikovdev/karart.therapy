@@ -42,7 +42,8 @@ publication](page-cache.md) renews both.
 
 ## How it is tested
 
-[site.spec.ts](../tests/e2e/site.spec.ts): the list follows a publication, events that are over are not in it, pictures and
+[publishing.spec.ts](../tests/e2e/publishing.spec.ts), [addresses.spec.ts](../tests/e2e/addresses.spec.ts) and
+[events.spec.ts](../tests/e2e/events.spec.ts): the list follows a publication, events that are over are not in it, pictures and
 icons open, `*.workers.dev` is not indexed.
 
 ## How to change it safely

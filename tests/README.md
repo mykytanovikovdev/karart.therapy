@@ -45,7 +45,7 @@ all migrations to it, so tests never touch development data and also check the m
 - **Pages from another database.** A build renders pages from the development database. Before a test reads
   the content of a page, something has to be published: that renews the whole site.
 - **The first visit after a publication** may still show the old page, because Next.js opens links in advance and shares
-  the render ([page-cache.md](../docs/page-cache.md)). Use `openRenewed` from [site.spec.ts](e2e/site.spec.ts).
+  the render ([page-cache.md](../docs/page-cache.md)). Use `openRenewed` from [pages.ts](e2e/pages.ts).
 - **Signing in.** Browser tests do not go through Google. [outside-services.ts](e2e/outside-services.ts) plays
   Cloudflare Access: it signs tokens for `accessHeaders()` and publishes the keys for the Worker.
 - **Limits count by address.** [visitor.ts](e2e/visitor.ts) gives every browser test an address of its own: import `test` from

@@ -1,14 +1,14 @@
 import type { APIRequestContext, Page } from '@playwright/test'
 
-import { admin, jpeg, png } from '../fixtures'
+import { jpeg, png } from '../fixtures'
 
-import { accessHeaders } from './access'
+import { changeHeaders } from './access'
 import { expect, test } from './visitor'
 
 const avif = { accept: 'image/avif,image/webp,*/*' }
 
 async function editor(request: APIRequestContext, baseURL: string | undefined) {
-  const headers = { ...(await accessHeaders(request, admin.email)), origin: String(baseURL) }
+  const headers = await changeHeaders(request, baseURL)
   return {
     upload: async (name: string, mimeType: string, buffer: Buffer): Promise<number> => {
       const response = await request.post('/api/media', {

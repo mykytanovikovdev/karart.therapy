@@ -1,4 +1,3 @@
-import type { Page } from '@playwright/test'
 import { unstable_readConfig } from 'wrangler'
 
 import type { EventItem, VisitorRequest } from '@/payload-types'
@@ -6,15 +5,11 @@ import type { EventItem, VisitorRequest } from '@/payload-types'
 import { admin, jpeg } from '../fixtures'
 import { photoFromPhone } from '../photo-from-phone'
 
-import { accessHeaders } from './access'
+import { accessHeaders, changeHeaders, signIn } from './access'
 import { copiedFiles } from './backup'
 import { COPY_EVERY_NIGHT, EVERY_NIGHT, runSchedule } from './schedule'
 import { sentMessages } from './telegram'
 import { expect, test } from './visitor'
-
-async function signIn(page: Page, email: string) {
-  await page.setExtraHTTPHeaders(await accessHeaders(page.request, email))
-}
 
 test('a photo from a phone is published upright and without coordinates', async ({
   page,
@@ -25,7 +20,7 @@ test('a photo from a phone is published upright and without coordinates', async 
   page.on('console', (message) => {
     if (/content security policy/i.test(message.text())) blockedByPolicy.push(message.text())
   })
-  await signIn(page, admin.email)
+  await signIn(page)
 
   // Phones and people name files in Russian, with spaces.
   const name = `Моё фото ${testInfo.project.name}.jpg`
@@ -64,7 +59,7 @@ test('the main place of a photo is set with a finger, a mouse or arrows', async 
   page,
   hasTouch,
 }) => {
-  await signIn(page, admin.email)
+  await signIn(page)
   await page.goto('/admin/collections/media/create')
   await page
     .locator('input[type="file"]')
@@ -90,7 +85,7 @@ test('a document can be downloaded by a visitor', async ({
   playwright,
   baseURL,
 }, testInfo) => {
-  await signIn(page, admin.email)
+  await signIn(page)
   const name = `Согласие ${testInfo.project.name}.pdf`
   const buffer = Buffer.from('%PDF-1.4\nxref\n%%EOF')
   await page.goto('/admin/collections/documents/create')
@@ -113,7 +108,7 @@ test.describe('far from Batumi', () => {
   test.use({ timezoneId: 'Europe/Lisbon' })
 
   test('an event is published with the time of Batumi', async ({ page }) => {
-    await signIn(page, admin.email)
+    await signIn(page)
     await page.goto('/admin/collections/events/create')
     await page.getByLabel('Название').fill('Группа')
     for (const [field, value] of [
@@ -224,7 +219,7 @@ test('the story of an event is written like in Word and looked at before publica
 })
 
 test('an event cannot end before it begins', async ({ page }) => {
-  await signIn(page, admin.email)
+  await signIn(page)
   await page.goto('/admin/collections/events/create')
   const input = (field: string) =>
     page.locator(`#field-${field} .react-datepicker__input-container input`)
@@ -247,7 +242,7 @@ test('an event cannot end before it begins', async ({ page }) => {
 
 test('an editor works with photos but not with accounts', async ({ page }, testInfo) => {
   const email = `${testInfo.project.name}@example.com`
-  await signIn(page, admin.email)
+  await signIn(page)
   await page.goto('/admin/collections/users/create')
   await page.getByLabel('Почта Google').fill(email)
   await page.locator('#action-save').click()
@@ -263,7 +258,7 @@ test('an editor works with photos but not with accounts', async ({ page }, testI
 })
 
 test('a new request is read, answered and marked', async ({ page, baseURL }) => {
-  await signIn(page, admin.email)
+  await signIn(page)
   await page.goto('/admin')
   await page.getByRole('link', { name: 'Новые заявки ждут ответа: 1' }).click()
   await expect(page.getByPlaceholder('Искать по полю «Имя»')).toBeVisible()
@@ -324,7 +319,7 @@ test('the site is copied to another storage at night', async ({ request }) => {
 })
 
 test('the start page leads to everyday tasks and says where things are', async ({ page }) => {
-  await signIn(page, admin.email)
+  await signIn(page)
   await page.goto('/admin')
   await expect(
     page.getByRole('link', {
@@ -343,7 +338,7 @@ test('the start page leads to everyday tasks and says where things are', async (
 })
 
 test('the menu follows the order of the site', async ({ page }) => {
-  await signIn(page, admin.email)
+  await signIn(page)
   await page.goto('/admin')
   expect(await page.locator('.nav__link').allTextContents()).toEqual([
     'Заявки',
@@ -369,7 +364,7 @@ test('the menu follows the order of the site', async ({ page }) => {
 })
 
 test('a mistake in the address leaves the menu in place', async ({ page }) => {
-  await signIn(page, admin.email)
+  await signIn(page)
   expect((await page.goto('/admin/nothing/here'))?.status()).toBe(404)
   await expect(page.locator('.nav__link').first()).toBeAttached()
 })
@@ -378,9 +373,9 @@ test('lists show no technical controls, but several photos can still be chosen',
   page,
   baseURL,
 }, testInfo) => {
-  await signIn(page, admin.email)
+  await signIn(page)
   const uploaded = await page.request.post('/api/media', {
-    headers: { ...(await accessHeaders(page.request, admin.email)), origin: String(baseURL) },
+    headers: await changeHeaders(page.request, baseURL),
     multipart: {
       file: { name: `choice-${testInfo.project.name}.jpg`, mimeType: 'image/jpeg', buffer: jpeg },
       _payload: JSON.stringify({ alt: 'Кисти на столе' }),

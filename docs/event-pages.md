@@ -75,7 +75,7 @@ Gaps in a draft and the protection of photos need nothing: they read the same fi
 
 [content.test.ts](../tests/int/content.test.ts) covers mistakes in insertions and photos in use,
 [preview.test.ts](../tests/int/preview.test.ts) who sees a draft, [youtube.test.ts](../tests/unit/youtube.test.ts) links,
-[site.spec.ts](../tests/e2e/site.spec.ts) the page, its photos and video, and addresses that must not open,
+[events.spec.ts](../tests/e2e/events.spec.ts) the page, its photos and video, and addresses that must not open,
 [admin.spec.ts](../tests/e2e/admin.spec.ts) writing a story. Enlarging with two fingers has no test: check it on a phone after
 a change in the dialog.
 

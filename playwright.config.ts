@@ -27,7 +27,7 @@ export default defineConfig({
       name: 'desktop',
       use: { ...devices['Desktop Chrome'] },
       // They open no pages, so the size of the screen changes nothing.
-      testIgnore: ['security.spec.ts', 'images.spec.ts'],
+      testIgnore: ['security.spec.ts', 'images.spec.ts', 'addresses.spec.ts'],
     },
   ],
   webServer: [

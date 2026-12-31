@@ -48,7 +48,7 @@ leaves R2 with the first visit. Otherwise it could be shown again while D1, whic
 
 ## How it is tested
 
-[site.spec.ts](../tests/e2e/site.spec.ts) publishes while a visitor is opening the page, and asks twice for an
+[publishing.spec.ts](../tests/e2e/publishing.spec.ts) publishes while a visitor is opening the page, and asks twice for an
 address that does not exist. [page-cache.test.ts](../tests/unit/page-cache.test.ts) covers the wrapper itself.
 
 ## How to change it safely

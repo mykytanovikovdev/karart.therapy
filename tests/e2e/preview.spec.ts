@@ -1,13 +1,7 @@
-import type { BrowserContext } from '@playwright/test'
-
 import { admin } from '../fixtures'
 
-import { accessHeaders } from './access'
+import { accessHeaders, signIn } from './access'
 import { expect, test } from './visitor'
-
-const signIn = async (context: BrowserContext) => {
-  await context.setExtraHTTPHeaders(await accessHeaders(context.request, admin.email))
-}
 
 test('an editor looks at a draft on the site, and visitors do not see it', async ({
   page,

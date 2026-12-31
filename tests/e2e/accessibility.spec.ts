@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 
-import { listedPages } from './listed-pages'
+import { listedPages } from './pages'
 import { renewSite } from './renew-site'
 import { expect, test } from './visitor'
 

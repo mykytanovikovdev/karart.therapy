@@ -3,9 +3,7 @@ import type { APIRequestContext, Page, Route } from '@playwright/test'
 import { SEND_REQUEST_PATH } from '@/lib/paths'
 import type { VisitorRequest } from '@/payload-types'
 
-import { admin } from '../fixtures'
-
-import { accessHeaders } from './access'
+import { changeHeaders, signIn } from './access'
 import { sentMessages, telegram } from './telegram'
 import { person, playTurnstile } from './turnstile'
 import { addressOf, expect, test } from './visitor'
@@ -20,7 +18,7 @@ const answers = {
 
 /** Also deletes them: the tests of the admin panel count the requests that wait for an answer. */
 async function takeRequests(request: APIRequestContext, baseURL: string | undefined, name: string) {
-  const headers = { origin: String(baseURL), ...(await accessHeaders(request, admin.email)) }
+  const headers = await changeHeaders(request, baseURL)
   const params = { 'where[name][equals]': name }
   const response = await request.get('/api/requests', { params, headers })
   const { docs } = (await response.json()) as { docs: VisitorRequest[] }
@@ -55,7 +53,7 @@ test('several requests are deleted at once, and the others stay', async ({
     expect(response.ok()).toBe(true)
   }
 
-  await page.setExtraHTTPHeaders(await accessHeaders(request, admin.email))
+  await signIn(page)
   await page.goto('/admin/collections/requests')
   const row = (number: number) => page.getByRole('row').filter({ hasText: nameOf(number) })
   await row(1).getByRole('checkbox').click()
@@ -249,6 +247,18 @@ test.describe('the form', () => {
     expect(ids[2]).not.toBe(ids[0])
   })
 
+  test('stops the check when the person leaves without sending', async ({ page }) => {
+    await playTurnstile(page, person)
+    await page.goto('/booking')
+    await page.getByLabel('Как тебя зовут').fill('Мария')
+    const removed = () => page.evaluate(() => (window as { removedChecks?: number }).removedChecks)
+    await expect.poll(() => page.evaluate(() => 'turnstile' in window)).toBe(true)
+    expect(await removed()).toBeUndefined()
+    await page.getByRole('contentinfo').getByRole('link', { name: 'Контакты' }).click()
+    await expect(page).toHaveURL('/contacts')
+    await expect.poll(removed).toBe(1)
+  })
+
   test('does not wait for ever when Cloudflare does not answer', async ({ page }) => {
     await page.clock.install()
     await page.route('https://challenges.cloudflare.com/**', () => undefined)
@@ -336,7 +346,7 @@ test('scripts in the answers stay a text in the admin panel', async ({
   })
   expect(response.status()).toBe(200)
 
-  await page.setExtraHTTPHeaders(await accessHeaders(request, admin.email))
+  await signIn(page)
   await page.goto('/admin/collections/requests')
   await page.getByRole('link', { name }).click()
   await expect(page.getByText(`"'>${attack}`)).toBeVisible()

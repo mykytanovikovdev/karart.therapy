@@ -26,7 +26,7 @@ export async function playTurnstile(page: Page, token?: string): Promise<void> {
         ${token ? `options.callback(${JSON.stringify(token)})` : "options['error-callback']()"}
       },
       reset() {},
-      remove() {},
+      remove: () => { window.removedChecks = (window.removedChecks ?? 0) + 1 },
     }`
   await page.route('https://challenges.cloudflare.com/**', (route) =>
     route.fulfill({ contentType: 'text/javascript', body }),
