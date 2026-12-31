@@ -1,7 +1,15 @@
 import { ui } from '../content/ui.ru'
 import { hasBot, sendMessage } from '../lib/telegram'
 
-import type { AccessIdentity } from './cloudflare-access'
+import { getAccessIdentity, type AccessIdentity } from './cloudflare-access'
+
+/** Access may let in a person who has no account. */
+export async function hasAccount(db: D1Database, headers: Headers): Promise<boolean> {
+  const identity = await getAccessIdentity(headers)
+  if (!identity) return false
+  const account = db.prepare('SELECT 1 FROM users WHERE email = ?').bind(identity.email)
+  return (await account.first()) !== null
+}
 
 const DEVICES = ['iPhone', 'iPad', 'Android', 'Mac', 'Windows', 'Linux']
 const COUNTRY = /^[A-Z]{2}$/

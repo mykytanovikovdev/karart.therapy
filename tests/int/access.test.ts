@@ -2,8 +2,10 @@ import config from '@payload-config'
 import { getPayload, type Payload } from 'payload'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { getCloudflare } from '@/lib/cloudflare'
 import { sendMessage } from '@/lib/telegram'
 import type { User } from '@/payload-types'
+import { hasAccount } from '@/security/accounts'
 
 import { createIssuer, type TokenOptions } from '../access-token'
 import * as accounts from '../fixtures'
@@ -147,6 +149,13 @@ describe('sign-in', () => {
     const { lastSignIn } = await payload.delete({ collection: 'users', id })
     expect(lastSignIn).toBe(at('10:00:00').toISOString())
     expect(reports()).toHaveLength(2)
+  })
+
+  it('of a person without an account is not an account', async () => {
+    const { D1 } = (await getCloudflare()).env
+    expect(await hasAccount(D1, await present({ email: 'Editor@Example.com' }))).toBe(true)
+    expect(await hasAccount(D1, await present({ email: 'stranger@example.com' }))).toBe(false)
+    expect(await hasAccount(D1, new Headers())).toBe(false)
   })
 
   it('cannot be hidden: nobody changes its time by hand', async () => {

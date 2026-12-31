@@ -85,6 +85,8 @@ test('large requests are turned away', async ({ request, baseURL }) => {
 
   const forVisitors = { data: data(MAX_ANONYMOUS_BODY + 1), headers }
   expect(await post(SEND_REQUEST_PATH, forVisitors)).toBe(413)
+  const stranger = { ...headers, ...(await accessHeaders(request, 'stranger@example.com')) }
+  expect(await post('/api/media', { ...forVisitors, headers: stranger })).toBe(413)
   const forEditors = { data: data(MAX_EDITOR_BODY + 1), headers: signedIn }
   expect(await post('/api/media', forEditors)).toBe(413)
 })

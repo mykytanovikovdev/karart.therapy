@@ -6,6 +6,7 @@ import { backUp } from './src/lib/backup/backup'
 import { deleteExpiredRequests } from './src/lib/requests/delete-expired'
 import { leadToMainAddress } from './src/lib/main-address'
 import { notifyAboutRest, remindAboutWaiting } from './src/lib/requests/notifications'
+import { hasAccount } from './src/security/accounts'
 import { getAccessIdentity } from './src/security/cloudflare-access'
 import { guard } from './src/security/guard'
 import { limitMissingPages } from './src/security/missing-pages'
@@ -32,7 +33,10 @@ const worker: ExportedHandler<CloudflareEnv> = {
     if (redirect) return redirect
 
     const isSignedIn = async () => (await getAccessIdentity(request.headers)) !== undefined
-    const refusal = await guard(request, isSignedIn)
+    const refusal = await guard(request, {
+      isSignedIn,
+      hasAccount: () => hasAccount(env.D1, request.headers),
+    })
     if (refusal) return refusal
 
     const answer = limitMissingPages({

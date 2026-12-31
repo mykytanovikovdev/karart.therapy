@@ -34,13 +34,19 @@ function isPublic(method: string, path: string): boolean {
   return !isInside(path, '/api') || PUBLIC_FILE.test(path)
 }
 
+interface Sender {
+  /** Through Cloudflare Access, with or without an account. */
+  isSignedIn: () => Promise<boolean>
+  hasAccount: () => Promise<boolean>
+}
+
 /**
  * Returns a rejection, or nothing when the request may go on. Must not read the body: that is the
  * point of the guard, see docs/security.md.
  */
 export async function guard(
   request: Request,
-  isSignedIn: () => Promise<boolean>,
+  { isSignedIn, hasAccount }: Sender,
 ): Promise<Response | undefined> {
   const { method } = request
   const isChange = CHANGING_METHODS.has(method)
@@ -56,8 +62,7 @@ export async function guard(
   // For everybody: Access may let in a person who has no account.
   if (isInside(path, INTERNAL_PATH)) return reject(404, 'Not found.')
 
-  const signedIn = await isSignedIn()
-  if (!signedIn && !isPublic(method, path)) {
+  if (!isPublic(method, path) && !(await isSignedIn())) {
     return reject(403, 'You are not allowed to perform this action.')
   }
 
@@ -74,7 +79,7 @@ export async function guard(
     // Browsers always send the length. Without it the size is unknown until the body is read.
     const length = Number(request.headers.get('content-length') ?? Number.NaN)
     if (!Number.isInteger(length) || length < 0) return reject(411, 'Content-Length is required.')
-    if (length > (signedIn ? MAX_EDITOR_BODY : MAX_ANONYMOUS_BODY)) {
+    if (length > MAX_EDITOR_BODY || (length > MAX_ANONYMOUS_BODY && !(await hasAccount()))) {
       return reject(413, 'The request is too large.')
     }
   }

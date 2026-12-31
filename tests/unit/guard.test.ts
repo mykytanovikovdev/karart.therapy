@@ -10,12 +10,15 @@ interface Options {
   origin?: string | null
   bodySize?: number | 'unknown'
   signedIn?: boolean
+  /** Access lets in by the address, and an account is a separate thing. */
+  hasAccount?: boolean
   headers?: Record<string, string>
 }
 
 /** Status of the rejection, or 'passed'. */
 async function send(path: string, options: Options = {}) {
   const { bodySize, origin = 'https://example.com', signedIn = false } = options
+  const { hasAccount = signedIn } = options
   const headers = new Headers(options.headers)
   if (origin !== null) headers.set('origin', origin)
   if (typeof bodySize === 'number') headers.set('content-length', String(bodySize))
@@ -25,7 +28,10 @@ async function send(path: string, options: Options = {}) {
     headers,
     body: bodySize === undefined ? undefined : 'x',
   })
-  const rejection = await guard(request, () => Promise.resolve(signedIn))
+  const rejection = await guard(request, {
+    isSignedIn: () => Promise.resolve(signedIn),
+    hasAccount: () => Promise.resolve(hasAccount),
+  })
   // The point of the guard: nothing is read from the request before the decision.
   expect(request.bodyUsed).toBe(false)
   return rejection?.status ?? 'passed'
@@ -150,6 +156,12 @@ describe('request size', () => {
     const upload = { signedIn: true, bodySize: MAX_EDITOR_BODY }
     expect(await send('/api/media', upload)).toBe('passed')
     expect(await send('/api/media', { ...upload, bodySize: MAX_EDITOR_BODY + 1 })).toBe(413)
+  })
+
+  it('is small for a person without an account, whom Access let in', async () => {
+    const stranger = { signedIn: true, hasAccount: false }
+    expect(await send('/api/media', { ...stranger, bodySize: MAX_ANONYMOUS_BODY })).toBe('passed')
+    expect(await send('/api/media', { ...stranger, bodySize: MAX_ANONYMOUS_BODY + 1 })).toBe(413)
   })
 
   it('must be known in advance', async () => {
